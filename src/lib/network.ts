@@ -455,6 +455,9 @@ const PARISH_CENTRES: Record<string, string[]> = {
   camacha: ['Largo da Achada', 'Igreja da Camacha'],
   // the stops of Ilha are only "Via" places of line 138 (no timetable stop to count); Achada do Marques lies 1.5 km up the road
   ilha: ['Ilha'],
+  // the village is the stop "Ponta Pargo" (line 142; "Ponta Pargo (Salão)" of line 80 is the same place); Cabo, 2.4 km further north, is only the terminus of line 142
+  // yet is served by more directions (line 80 passes it too), so the busiest-stop rule alone picked Cabo
+  'ponta do pargo': ['Ponta Pargo', 'Ponta Pargo (Salão)'],
 };
 
 const centreCache = new WeakMap<Network, Map<string, Set<number>>>();

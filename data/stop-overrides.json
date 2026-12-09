@@ -1193,8 +1193,8 @@
         "id": "rodoeste",
         "terminal": "Terminal Autocarros Rodoeste",
         "operator": "Rodoeste (west)",
-        "lat": 32.64721,
-        "lon": -16.90725,
+        "lat": 32.64718701144707,
+        "lon": -16.907171470189127,
         "lines": [
           "3",
           "4",
@@ -1252,8 +1252,8 @@
         "id": "sam",
         "terminal": "Terminal SAM (Edifício 2000 / Av. do Mar)",
         "operator": "SAM (east)",
-        "lat": 32.64715,
-        "lon": -16.9061,
+        "lat": 32.646945414784796,
+        "lon": -16.906944916532222,
         "lines": [
           "20",
           "111",

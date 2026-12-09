@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PARISH_PREFIX, buildNetwork, servicesFor, suggest } from '../src/lib/network';
+import { PARISH_PREFIX, buildNetwork, parishCentre, servicesFor, suggest } from '../src/lib/network';
 import { CITY_CENTRE_M, runSearch } from '../src/lib/plannerSearch';
 import { metres } from '../shared/geo.mjs';
 import { shortEnds } from '../src/components/LineView';
@@ -153,4 +153,18 @@ describe.skipIf(!existsSync(file))('parish as a destination, short trips (real d
     expect(shortened.length).toBeGreaterThan(0);
     expect(shortened.every((c) => c!.end || c!.start)).toBe(true);
   });
+  it('"Funchal" -> "Ponta do Pargo (all stops)" alights in the village (Ponta Pargo), not at the terminus Cabo 2.4 km further on', () => {
+    const pargo = suggest(net, data.lines, 'ponta do pargo').find((s) => s.group)!;
+    const city = suggest(net, data.lines, 'funchal').find((s) => s.group)!;
+    expect([...parishCentre(net, pargo.key)].map((i) => net.nodes[i].key).sort()).toEqual(['ponta pargo', 'ponta pargo salao']);
+    for (const at of [8 * 60, 14 * 60]) {
+      const r = runSearch(net, trips, { text: 'Funchal', key: city.key }, { text: 'Ponta do Pargo', key: pargo.key }, at, false)!;
+      const first = [...r.plan.direct, ...r.plan.transfers].slice(0, 5);
+      expect(first.length).toBeGreaterThan(0);
+      for (const it of first) {
+        const last = it.legs.at(-1)!;
+        expect(net.nodes[last.trip.nodes[last.toPos]].key).toMatch(/^ponta pargo/);
+      }
+    }
+  }, 60_000);
 });

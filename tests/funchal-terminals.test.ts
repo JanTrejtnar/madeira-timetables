@@ -19,9 +19,15 @@ describe.skipIf(!existsSync(file))('Funchal terminals (real data)', () => {
     const ids = new Set(['rodoeste', 'sam', 'teleferico', 'cam'].flatMap((t) => terminal(t).map((n) => n.id)));
     expect(ids.size).toBe(['rodoeste', 'sam', 'teleferico', 'cam'].reduce((n, t) => n + terminal(t).length, 0));
   });
+  it('puts the SAM and Rodoeste terminals on the platforms given by the maintainer', () => {
+    const at = (id: string) => terminal(id).filter((n) => n.lat !== undefined);
+    const near = (id: string, lat: number, lon: number) => at(id).some((n) => Math.abs(n.lat! - lat) < 2e-5 && Math.abs(n.lon! - lon) < 2e-5);
+    expect(near('sam', 32.646945414784796, -16.906944916532222)).toBe(true);
+    expect(near('rodoeste', 32.64718701144707, -16.907171470189127)).toBe(true);
+  });
   it('links the terminals on foot, never faster than the distance allows', () => {
     expect(walk('rodoeste', 'sam')).toBe(2);
-    expect(walk('sam', 'teleferico')).toBe(5);
+    expect(walk('sam', 'teleferico')).toBe(6); // the SAM platform (32.646945, -16.906945) is ~380 m from Teleférico: distance / 70 m per minute
     expect(walk('rodoeste', 'teleferico')).toBeGreaterThanOrEqual(5);
     expect(walk('teleferico', 'cam')).toBeGreaterThanOrEqual(8);
     expect(walk('sam', 'cam')).toBeGreaterThanOrEqual(10);
