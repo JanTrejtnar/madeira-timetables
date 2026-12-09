@@ -16,7 +16,7 @@ import { cleanTexts } from './lib-text.mjs';
 import { addViaPlaces, attachViaRoutes } from './lib-via.mjs';
 import { attachRoutes } from './lib-routes.mjs';
 import { addTerminalStops, estimateTerminals } from './lib-terminals.mjs';
-import { enrichStops, fillSparseStops, enrichedKm, addPlannerDepartures, pinPatternStops, splitDirectionsByNote } from './lib-enrich.mjs';
+import { enrichStops, fillSparseStops, enrichedKm, addPlannerDepartures, pinPatternStops, splitDirectionsByNote, extendByNote } from './lib-enrich.mjs';
 import { applyOverrides, applyFunchalTerminals, terminalWalks } from './lib-overrides.mjs';
 import { applyGtfs, assignMunicipalities, gtfsAsLine } from './lib-gtfs.mjs';
 import { buildPois } from './lib-pois.mjs';
@@ -122,6 +122,9 @@ const enriched = enrichStops(data.lines, ROOT, enrichReport);
 enrichedKm(data.lines, path.join(ROOT, 'data', 'shapes'));
 const plannerTimes = addPlannerDepartures(data.lines, ROOT);
 console.log('directions without printed departures given the planner trips:', plannerTimes);
+// trips that run on past the printed terminus (line 3 "FG": Fajã das Galinhas): a direction of their own, one derived stop longer; its road line is drawn like the others
+console.log('directions extended past the printed terminus (derived stop):', extendByNote(data.lines, ROOT));
+attachRoutes(data.lines, ROOT);
 console.log('terminal-only directions given the planner stops:', enriched, 'of', enrichReport.length);
 if (process.env.ENRICH_REPORT) for (const r of enrichReport) console.log(`  ${r.ok ? 'OK  ' : 'MISS'} ${r.line} ${r.from} > ${r.to}: ${r.why}`);
 console.log('terminal-only directions given stops / routed and estimated:', terminalStops.done, '/', terminalTimes, '- terminals unknown for:', terminalStops.skipped.length);

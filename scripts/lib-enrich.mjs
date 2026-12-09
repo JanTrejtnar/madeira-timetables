@@ -345,3 +345,68 @@ export function fillSparseStops(lines, root) {
   }
   return { n, report };
 }
+
+/**
+ * Trips that run on beyond the printed terminus. Line 3 (Rodoeste web sheet): trips noted "FG" start or end at Fajã das Galinhas, 1.2 km past
+ * Castelejo. The sheet gives no stop list for that stretch, so the new direction is the main direction plus ONE appended stop, the official
+ * SIGA stop of the same name (code 12927, used by lines 96 / 159 / 261 / 262); precision `name_match` (shown as an estimate), the stretch
+ * and its time (distance x 1.4 / 20 km/h, at least 2 min) are derived. The printed time of a trip towards Funchal belongs to Castelejo
+ * (header "PARTIDA CASTELEJO"), so it leaves Fajã das Galinhas that many minutes earlier. Run after the planner stops are in place.
+ * Returns the number of directions added.
+ */
+const EXTEND_BY_NOTE = {
+  3: { note: 'FG', code: '12927', name: 'Fajã das Galinhas', forward: { from: 'FUNCHAL', to: 'CASTELEJO' }, back: { from: 'CASTELEJO', to: 'FUNCHAL' } },
+};
+const ROAD_FACTOR = 1.4;
+const KMH = 20;
+const shiftTime = (t, d) => {
+  const m = (((+t.slice(0, 2) * 60 + +t.slice(3) + d) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
+export function extendByNote(lines, root) {
+  const file = path.join(root, 'data', 'siga-patterns.json');
+  if (!existsSync(file)) return 0;
+  const { stops: table } = JSON.parse(readFileSync(file, 'utf8'));
+  let n = 0;
+  for (const l of lines) {
+    const rule = EXTEND_BY_NOTE[l.number];
+    const row = rule && table[rule.code];
+    if (!row) continue;
+    for (const d of [...l.directions]) {
+      const isFwd = String(d.from).toUpperCase() === rule.forward.from && String(d.to).toUpperCase() === rule.forward.to;
+      const isBack = String(d.from).toUpperCase() === rule.back.from && String(d.to).toUpperCase() === rule.back.to;
+      if ((!isFwd && !isBack) || d.stops.length < 3 || !d.stopOffsets) continue;
+      const moved = {};
+      for (const [day, list] of Object.entries(d.departures)) {
+        const m = list.filter((x) => x.notes?.includes(rule.note));
+        if (!m.length) continue;
+        moved[day] = m;
+        d.departures[day] = list.filter((x) => !x.notes?.includes(rule.note));
+        if (!d.departures[day].length) delete d.departures[day];
+      }
+      if (!Object.keys(moved).length) continue;
+      const end = isFwd ? d.stops.at(-1) : d.stops[0];
+      const dt = Math.max(2, Math.round(((metres(end, row) * ROAD_FACTOR) / 1000 / KMH) * 60));
+      const extra = { code: rule.code, name: rule.name, lat: row[1], lon: row[2], locationPrecision: 'name_match', approx: true };
+      const dep = {};
+      for (const [day, list] of Object.entries(moved)) dep[day] = isFwd ? list : list.map((x) => ({ ...x, t: shiftTime(x.t, -dt) }));
+      const last = d.stopOffsets.at(-1);
+      const nd = {
+        ...d,
+        from: isFwd ? d.from : rule.name,
+        to: isFwd ? rule.name : d.to,
+        stops: isFwd ? [...d.stops, extra] : [extra, ...d.stops],
+        stopOffsets: isFwd ? [...d.stopOffsets, last + dt] : [0, ...d.stopOffsets.map((o) => o + dt)],
+        shapeId: null,
+        shapeRev: undefined,
+        shapeSource: undefined,
+        stopKm: undefined,
+        departures: dep,
+        extendedBy: { stop: rule.name, minutes: dt, derived: true },
+      };
+      l.directions.push(nd);
+      n++;
+    }
+  }
+  return n;
+}

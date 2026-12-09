@@ -80,6 +80,8 @@ export interface Direction {
   /** Estimated minutes from the first stop and km along the route, one per stop (only when isEstimated). */
   stopOffsets?: number[];
   stopKm?: number[];
+  /** the direction is the main one plus a derived last (or first) stop that no official source lists (line 3 "FG": Fajã das Galinhas) */
+  extendedBy?: { stop: string; minutes: number; derived: true };
   speedKmh?: number;
 }
 

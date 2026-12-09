@@ -26,6 +26,10 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
   'termina viagem no Estreito de Câmara de Lobos': ['jízda končí v Estreito de Câmara de Lobos', 'trip ends at Estreito de Câmara de Lobos'],
   'Transbordo junto à entrada para a Estrada da Terra Chã.': ['Přestup u odbočky na Estrada da Terra Chã.', 'Change bus at the junction to Estrada da Terra Chã.'],
   'Transbordo junto à entrada para a Seara Velha de Baixo.': ['Přestup u odbočky na Seara Velha de Baixo.', 'Change bus at the junction to Seara Velha de Baixo.'],
+  'começa ou termina na FAJÃ DAS GALINHAS (horário publicado em rodoeste.com.pt; paragens e horas do troço Castelejo - Fajã das Galinhas derivadas, não oficiais)': [
+    'jízda začíná nebo končí ve Fajã das Galinhas (podle jízdního řádu na rodoeste.com.pt); zastávky a časy úseku Castelejo – Fajã das Galinhas jsou odvozené, ne oficiální',
+    'trip starts or ends at Fajã das Galinhas (per the timetable on rodoeste.com.pt); the stops and times of the Castelejo – Fajã das Galinhas stretch are derived, not official',
+  ],
   'circula pela VIA RÁPIDA': ['jede po rychlostní silnici (VIA RÁPIDA)', 'runs on the expressway (VIA RÁPIDA)'],
   'inicia viagem no Estreito de Câmara de Lobos - PARAGEM DAMASQUEIRO (Estrada João Gonçalves Zarco)': [
     'jízda začíná v Estreito de Câmara de Lobos – zastávka DAMASQUEIRO (Estrada João Gonçalves Zarco)',

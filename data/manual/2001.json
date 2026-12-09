@@ -10,7 +10,8 @@
   "f": "circulação pela carreira 96",
   "g": "com passagem nas Fontes e Corticeiras",
   "h": "circulação pela carreira 137 - Estreito via Covão",
-  "T": "Transbordo no Estreito Câmara de Lobos"
+  "T": "Transbordo no Estreito Câmara de Lobos",
+  "FG": "começa ou termina na FAJÃ DAS GALINHAS (horário publicado em rodoeste.com.pt; paragens e horas do troço Castelejo - Fajã das Galinhas derivadas, não oficiais)"
  },
  "generalNotes": [
   "Não se realizam viagens a 25 de Dezembro",
@@ -32,16 +33,23 @@
       ]
      },
      {
-      "t": "10:30"
+      "t": "10:30",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "11:45",
       "notes": [
-       "b"
+       "b",
+       "FG"
       ]
      },
      {
-      "t": "12:45"
+      "t": "12:45",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "14:15",
@@ -51,15 +59,22 @@
       ]
      },
      {
-      "t": "15:00"
+      "t": "15:00",
+      "notes": [
+       "FG"
+      ]
      },
      {
-      "t": "16:10"
+      "t": "16:10",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "17:30",
       "notes": [
-       "b"
+       "b",
+       "FG"
       ]
      },
      {
@@ -78,7 +93,8 @@
      {
       "t": "18:45",
       "notes": [
-       "b"
+       "b",
+       "FG"
       ]
      },
      {
@@ -90,7 +106,8 @@
      {
       "t": "19:15",
       "notes": [
-       "e"
+       "e",
+       "FG"
       ]
      },
      {
@@ -126,13 +143,15 @@
      {
       "t": "17:30",
       "notes": [
-       "T"
+       "T",
+       "FG"
       ]
      },
      {
       "t": "18:45",
       "notes": [
-       "T"
+       "T",
+       "FG"
       ]
      },
      {
@@ -157,12 +176,16 @@
       ]
      },
      {
-      "t": "14:05"
+      "t": "14:05",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "17:00",
       "notes": [
-       "T"
+       "T",
+       "FG"
       ]
      },
      {
@@ -192,16 +215,21 @@
      {
       "t": "06:45",
       "notes": [
-       "e"
+       "e",
+       "FG"
       ]
      },
      {
-      "t": "07:15"
+      "t": "07:15",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "08:00",
       "notes": [
-       "b"
+       "b",
+       "FG"
       ]
      },
      {
@@ -217,28 +245,35 @@
      {
       "t": "11:40",
       "notes": [
-       "b"
+       "b",
+       "FG"
       ]
      },
      {
       "t": "12:45",
       "notes": [
-       "T"
+       "T",
+       "FG"
       ]
      },
      {
       "t": "13:55",
       "notes": [
-       "d"
+       "d",
+       "FG"
       ]
      },
      {
-      "t": "16:30"
+      "t": "16:30",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "17:25",
       "notes": [
-       "b"
+       "b",
+       "FG"
       ]
      },
      {
@@ -258,7 +293,8 @@
      {
       "t": "08:00",
       "notes": [
-       "T"
+       "T",
+       "FG"
       ]
      },
      {
@@ -294,12 +330,16 @@
     ],
     "sunday": [
      {
-      "t": "15:05"
+      "t": "15:05",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "18:00",
       "notes": [
-       "T"
+       "T",
+       "FG"
       ]
      },
      {
@@ -375,13 +415,19 @@
       "t": "07:30"
      },
      {
-      "t": "08:30"
+      "t": "08:30",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "09:45"
      },
      {
-      "t": "10:45"
+      "t": "10:45",
+      "notes": [
+       "FG"
+      ]
      }
     ]
    },
@@ -395,13 +441,19 @@
    "departures": {
     "sunday": [
      {
-      "t": "06:00"
+      "t": "06:00",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "07:45"
      },
      {
-      "t": "08:55"
+      "t": "08:55",
+      "notes": [
+       "FG"
+      ]
      },
      {
       "t": "10:00"

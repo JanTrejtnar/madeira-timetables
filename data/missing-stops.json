@@ -2290,6 +2290,16 @@
       ]
     },
     {
+      "name": "Fajã das Galinhas",
+      "code": "12927",
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 0,
+      "lines": [
+        "3"
+      ]
+    },
+    {
       "name": "Fontainhas",
       "code": null,
       "status": "settlement_center",

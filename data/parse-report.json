@@ -479,51 +479,65 @@
   {
     "number": "503",
     "id": 79,
-    "family": "cam-school",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/5BCE8B18-50BB-4773-B78D-335E8F0E0B08.pdf'"
+    ]
   },
   {
     "number": "601",
     "id": 80,
-    "family": "siga-grid",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/111.pdf'"
+    ]
   },
   {
     "number": "602",
     "id": 81,
-    "family": "siga-grid",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/112.pdf'"
+    ]
   },
   {
     "number": "604",
     "id": 82,
-    "family": "cam-school",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/CCA02DC2-A77F-43D2-805E-C78895944973.pdf'"
+    ]
   },
   {
     "number": "603",
     "id": 83,
-    "family": "siga-grid",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/114.pdf'"
+    ]
   },
   {
     "number": "625",
     "id": 84,
-    "family": "siga-grid",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/129.pdf'"
+    ]
   },
   {
     "number": "651",
     "id": 89,
-    "family": "siga-grid",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/77.pdf'"
+    ]
   },
   {
     "number": "181",
@@ -537,9 +551,11 @@
   {
     "number": "502",
     "id": 91,
-    "family": "siga-grid",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/85.pdf'"
+    ]
   },
   {
     "number": "082",
@@ -598,9 +614,11 @@
   {
     "number": "201",
     "id": 2000,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_1.pdf'"
+    ]
   },
   {
     "number": "3",
@@ -637,9 +655,11 @@
   {
     "number": "221",
     "id": 2005,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_7furna.pdf'"
+    ]
   },
   {
     "number": "7",
@@ -700,9 +720,11 @@
   {
     "number": "220",
     "id": 2011,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_100.pdf'"
+    ]
   },
   {
     "number": "107",
@@ -769,16 +791,20 @@
   {
     "number": "228",
     "id": 2020,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_148.pdf'"
+    ]
   },
   {
     "number": "250",
     "id": 2021,
-    "family": "passage",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_150.pdf'"
+    ]
   },
   {
     "number": "154",
@@ -792,9 +818,11 @@
   {
     "number": "258",
     "id": 2023,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_158.pdf'"
+    ]
   },
   {
     "number": "159",
@@ -806,23 +834,29 @@
   {
     "number": "260",
     "id": 2025,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_160.pdf'"
+    ]
   },
   {
     "number": "261",
     "id": 2026,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_161.pdf'"
+    ]
   },
   {
     "number": "262",
     "id": 2027,
-    "family": "rod",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_162.pdf'"
+    ]
   },
   {
     "number": "263",
@@ -836,37 +870,47 @@
   {
     "number": "218",
     "id": 2029,
-    "family": "passage",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/rod_164.pdf'"
+    ]
   },
   {
     "number": "551",
     "id": 3000,
-    "family": "cam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/C2.pdf'"
+    ]
   },
   {
     "number": "552",
     "id": 3001,
-    "family": "cam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/C87.pdf'"
+    ]
   },
   {
     "number": "575",
     "id": 3002,
-    "family": "cam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/C88.pdf'"
+    ]
   },
   {
     "number": "553",
     "id": 3003,
-    "family": "cam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/C109.pdf'"
+    ]
   },
   {
     "number": "554",
@@ -880,9 +924,11 @@
   {
     "number": "557",
     "id": 3005,
-    "family": "cam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/C136.pdf'"
+    ]
   },
   {
     "number": "555",
@@ -896,9 +942,11 @@
   {
     "number": "556",
     "id": 3007,
-    "family": "cam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/C157.pdf'"
+    ]
   },
   {
     "number": "20",
@@ -916,21 +964,19 @@
   {
     "number": "701",
     "id": 4001,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "note \"b g\" has no legend text",
-      "note \"a g\" has no legend text",
-      "note \"Até St. Cruz\" has no legend text"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_23.pdf'"
     ]
   },
   {
     "number": "675",
     "id": 4002,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "note \"Até Remedios\" has no legend text"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_25.pdf'"
     ]
   },
   {
@@ -945,16 +991,20 @@
   {
     "number": "501",
     "id": 4004,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_60.pdf'"
+    ]
   },
   {
     "number": "825",
     "id": 4005,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_78.pdf'"
+    ]
   },
   {
     "number": "111",
@@ -966,23 +1016,29 @@
   {
     "number": "702",
     "id": 4007,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_113.pdf'"
+    ]
   },
   {
     "number": "703",
     "id": 4008,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_113rs.pdf'"
+    ]
   },
   {
     "number": "505",
     "id": 4009,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_128.pdf'"
+    ]
   },
   {
     "number": "725",
@@ -996,73 +1052,74 @@
   {
     "number": "704",
     "id": 4011,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "dropped a weekday trip whose times go backwards (21:30 22:30 22:25)",
-      "note \"rs\" has no legend text",
-      "note \"SC\" has no legend text",
-      "note \"J\" has no legend text",
-      "note \"4\" has no legend text"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_156.pdf'"
     ]
   },
   {
     "number": "726",
     "id": 4012,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_201.pdf'"
+    ]
   },
   {
     "number": "727",
     "id": 4013,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "note \"Via Misericordia\" has no legend text"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_202.pdf'"
     ]
   },
   {
     "number": "525",
     "id": 4014,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "note \"Até Achada\" has no legend text",
-      "note \"Ate Achada\" has no legend text"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_203.pdf'"
     ]
   },
   {
     "number": "526",
     "id": 4015,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_204.pdf'"
+    ]
   },
   {
     "number": "527",
     "id": 4016,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "dropped a weekday trip whose times go backwards (07:38 07:30 07:32 07:25 07:55)"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_205.pdf'"
     ]
   },
   {
     "number": "785",
     "id": 4017,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "left out 18:25 of a weekday trip: not in rising order in the printed row (18:20 18:27 18:30 18:35 18:40 18:25)"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_206.pdf'"
     ]
   },
   {
     "number": "785",
     "id": 4018,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_207.pdf'"
+    ]
   },
   {
     "number": "208",
@@ -1076,18 +1133,20 @@
   {
     "number": "528",
     "id": 4020,
-    "family": "sam",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "left out 07:55, 07:40 of a weekday trip: not in rising order in the printed row (07:35 07:55 07:40 08:25)"
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/sam_209.pdf'"
     ]
   },
   {
     "number": "Via Rápida",
     "id": 4021,
-    "family": "sam",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/FC7C67CB-F2C9-413C-ACF2-CAE88280CCBD.pdf'"
+    ]
   },
   {
     "number": "500",
@@ -1128,40 +1187,46 @@
   {
     "number": "991",
     "id": 6000,
-    "family": "cam-school",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/6F124271-558F-4E2C-A067-DFC4E32AC70E.pdf'"
+    ]
   },
   {
     "number": "992",
     "id": 6001,
-    "family": "cam-school",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/09E84134-213E-4827-96B7-3DA6B1DFD935.pdf'"
+    ]
   },
   {
     "number": "993",
     "id": 6002,
-    "family": "cam-school",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/9580F75A-5EFF-4919-85EF-4F03DF5B3B25.pdf'"
+    ]
   },
   {
     "number": "994",
     "id": 6003,
-    "family": "cam-school",
-    "ok": true,
+    "family": "unknown",
+    "ok": false,
     "warnings": [
-      "direction from CENTRO has no printed destination; using \"CENTRO - CALHETA\"",
-      "direction from CALHETA has no printed destination; using \"CENTRO - CALHETA\"",
-      "direction from AEROPORTO has no printed destination; using \"CENTRO - CALHETA\""
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/073A4587-C9C8-4666-B238-A2A31C2466D9.pdf'"
     ]
   },
   {
     "number": "995",
     "id": 6004,
-    "family": "cam-school",
-    "ok": true,
-    "warnings": []
+    "family": "unknown",
+    "ok": false,
+    "warnings": [
+      "parser crashed: ENOENT: no such file or directory, open '/home/user/madeira-timetables/data/raw/pdf/30F6EBE1-D975-4485-BCB4-78CBE5ED37D9.pdf'"
+    ]
   }
 ]
