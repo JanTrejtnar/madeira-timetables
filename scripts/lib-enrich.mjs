@@ -410,3 +410,114 @@ export function extendByNote(lines, root) {
   }
   return n;
 }
+
+/**
+ * Rodoeste prints a connection at Ribeira Brava as two columns of one table: the head runs from the origin to the hub ("Rª Brava" arrival) and a
+ * tail starts at the hub a few minutes later ("Rª Brava" departure) and runs on to the end of the line. A head with no note is the same bus that
+ * goes on (142 Funchal 15:05 > Rª Brava 16:20, then 16:30 > Ponta Pargo); a head of the via-rápida line (VR, "7+142 transb. Rª Brava") is another bus
+ * the traveller changes to the tail at. Either way the printed sheet (rodoeste.com.pt locality PDFs) offers one journey Funchal > Ponta Pargo, but the
+ * planner never changes onto the same line, so none of them could be found. Head and tail are joined into one trip here (every head with every tail
+ * that departs the hub 0-30 min after it arrives, on the same days). A join of a VR piece with a plain one is marked "TR" (change of bus at the hub).
+ * Only the directions listed here, only where the two stops at the hub carry the same name.
+ */
+const JOIN_AT_HUB = { 2004: [0, 1], 2013: [0], 2018: [0], 2019: [0, 1] };
+const JOIN_MAX_WAIT = 30;
+const TRANSFER_NOTE = { key: 'TR', text: 'transbordo na paragem indicada: duas viagens combinadas no mesmo quadro (muda de autocarro)' };
+const toMin = (t) => {
+  const [h, m] = String(t).split(':').map(Number);
+  return h * 60 + m;
+};
+export function joinConnectionPieces(lines) {
+  let n = 0;
+  for (const l of lines) {
+    for (const k of JOIN_AT_HUB[l.id] ?? []) {
+      const d = l.directions[k];
+      if (!d?.trips?.length) continue;
+      const len = d.stops.length;
+      const name = (i) => fold(typeof d.stops[i] === 'string' ? d.stops[i] : d.stops[i].name);
+      const span = (t) => {
+        const idx = t.times.flatMap((x, i) => (x ? [i] : []));
+        return idx.length ? { first: idx[0], last: idx.at(-1) } : null;
+      };
+      const sp = d.trips.map(span);
+      const heads = [];
+      const tails = [];
+      d.trips.forEach((t, i) => {
+        const s = sp[i];
+        if (!s) return;
+        if (s.first === 0 && s.last < len - 2) heads.push(i);
+        if (s.first >= 2 && s.last >= len - 3) tails.push(i);
+      });
+      const usedTail = new Set();
+      const usedHead = new Set();
+      const joined = new Map();
+      for (const h of heads) {
+        const hs = sp[h];
+        const out = [];
+        for (const tl of tails) {
+          const ts = sp[tl];
+          if (ts.first !== hs.last + 1 || name(hs.last) !== name(ts.first)) continue;
+          const gap = toMin(d.trips[tl].times[ts.first]) - toMin(d.trips[h].times[hs.last]);
+          if (gap < 0 || gap > JOIN_MAX_WAIT) continue;
+          if (!d.trips[h].days.every((x) => d.trips[tl].days.includes(x))) continue;
+          const th = d.trips[h];
+          const tt = d.trips[tl];
+          const vr = (t) => (t.notes ?? []).includes('VR');
+          const notes = [...new Set([...(th.notes ?? []), ...(tt.notes ?? [])])];
+          if (vr(th) !== vr(tt)) notes.push(TRANSFER_NOTE.key);
+          out.push({ ...tt, ...th, days: th.days, times: th.times.map((x, i) => (i <= hs.last ? x : tt.times[i])), notes: notes.length ? notes : undefined });
+          usedTail.add(tl);
+          usedHead.add(h);
+        }
+        if (out.length) joined.set(h, out);
+      }
+      if (!joined.size) continue;
+      const trips = [];
+      d.trips.forEach((t, i) => {
+        if (joined.has(i)) trips.push(...joined.get(i));
+        else if (!usedTail.has(i)) trips.push(t);
+      });
+      d.trips = trips;
+      if (trips.some((t) => (t.notes ?? []).includes(TRANSFER_NOTE.key))) l.notes = { ...l.notes, [TRANSFER_NOTE.key]: TRANSFER_NOTE.text };
+      n += joined.size;
+    }
+  }
+  return n;
+}
+
+/**
+ * Connections the Rodoeste sheets print but the SIGA table of the line lacks. Line 142, weekdays 09:00 from Funchal: "7+142 - Rª BRAVA + PONTA PARGO (transb.
+ * Rª Brava)" on rodoeste.com.pt (locality PDFs Ponta do Pargo, Canhas, Estrela Calheta ...: Funchal 09:00, Rª Brava 09:35, Estrela Calheta 10:55). It is the express 7
+ * (35 min Funchal - Rª Brava, like every VR piece of this table) and then the bus of the 08:05 trip, which leaves Rª Brava at 09:35. The times from the hub on are those
+ * of the 08:05 trip, nothing in them is changed; only the 09:00 and the hub arrival are new (derived: 35 min, not printed by SIGA).
+ */
+const ADD_CONNECTION = {
+  2018: { dir: 0, days: ['weekday'], depart: '09:00', hubArrive: '09:35', via: '08:05', notes: ['VR', 'TR', 'CR'], hub: 5 },
+};
+const CONNECTION_NOTE = {
+  key: 'CR',
+  text: 'viagem publicada em rodoeste.com.pt (carreira 7 via rápida + esta carreira, transbordo na Ribeira Brava); a hora de chegada à Ribeira Brava é derivada (35 min como nas viagens equivalentes), não consta do quadro SIGA',
+};
+export function addConnectionTrips(lines) {
+  let n = 0;
+  for (const l of lines) {
+    const rule = ADD_CONNECTION[l.id];
+    const d = rule && l.directions[rule.dir];
+    if (!d?.trips) continue;
+    const base = d.trips.find((t) => t.times[0] === rule.via && t.times.slice(rule.hub + 1).some(Boolean));
+    if (!base || d.trips.some((t) => t.times[0] === rule.depart && t.days.some((x) => rule.days.includes(x)))) continue;
+    const times = base.times.map((x, i) => (i === 0 ? rule.depart : i <= rule.hub ? (i === rule.hub ? rule.hubArrive : null) : x));
+    d.trips.push({ days: rule.days, times, notes: rule.notes });
+    d.trips.sort((a, b) => toMin(a.times.find(Boolean)) - toMin(b.times.find(Boolean)));
+    for (const day of rule.days) {
+      const list = (d.departures[day] ??= []);
+      if (!list.some((e) => e.t === rule.depart)) {
+        list.push({ t: rule.depart, notes: rule.notes });
+        list.sort((a, b) => toMin(a.t) - toMin(b.t));
+      }
+    }
+    l.notes = { ...l.notes, [TRANSFER_NOTE.key]: TRANSFER_NOTE.text, [CONNECTION_NOTE.key]: CONNECTION_NOTE.text };
+    n++;
+  }
+  return n;
+}

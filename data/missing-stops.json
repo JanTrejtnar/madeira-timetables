@@ -26,7 +26,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 8,
-      "tripCount": 171,
+      "tripCount": 161,
       "lines": [
         "107",
         "115",
@@ -43,7 +43,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 8,
-      "tripCount": 80,
+      "tripCount": 75,
       "lines": [
         "115",
         "123",
@@ -60,7 +60,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 8,
-      "tripCount": 79,
+      "tripCount": 74,
       "lines": [
         "115",
         "123",
@@ -93,7 +93,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 7,
-      "tripCount": 77,
+      "tripCount": 72,
       "lines": [
         "115",
         "139",
@@ -109,7 +109,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 7,
-      "tripCount": 57,
+      "tripCount": 52,
       "lines": [
         "115",
         "139",
@@ -140,7 +140,7 @@
       "code": null,
       "status": "settlement_center",
       "lineCount": 6,
-      "tripCount": 77,
+      "tripCount": 75,
       "lines": [
         "111",
         "146",
@@ -155,7 +155,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 6,
-      "tripCount": 51,
+      "tripCount": 47,
       "lines": [
         "107",
         "115",
@@ -170,7 +170,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 6,
-      "tripCount": 48,
+      "tripCount": 44,
       "lines": [
         "107",
         "115",
@@ -185,7 +185,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 5,
-      "tripCount": 49,
+      "tripCount": 45,
       "lines": [
         "107",
         "115",
@@ -225,7 +225,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 4,
-      "tripCount": 39,
+      "tripCount": 35,
       "lines": [
         "107",
         "115",
@@ -238,7 +238,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 4,
-      "tripCount": 31,
+      "tripCount": 29,
       "lines": [
         "107",
         "115",
@@ -251,7 +251,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 4,
-      "tripCount": 28,
+      "tripCount": 26,
       "lines": [
         "107",
         "115",
@@ -288,7 +288,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 3,
-      "tripCount": 65,
+      "tripCount": 63,
       "lines": [
         "139",
         "250",
@@ -384,7 +384,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 3,
-      "tripCount": 26,
+      "tripCount": 24,
       "lines": [
         "107",
         "115",
@@ -396,7 +396,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 3,
-      "tripCount": 26,
+      "tripCount": 24,
       "lines": [
         "107",
         "115",
@@ -420,7 +420,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 3,
-      "tripCount": 23,
+      "tripCount": 22,
       "lines": [
         "115",
         "142",
@@ -432,7 +432,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 3,
-      "tripCount": 23,
+      "tripCount": 21,
       "lines": [
         "107",
         "115",
@@ -444,7 +444,7 @@
       "code": null,
       "status": "settlement_center",
       "lineCount": 3,
-      "tripCount": 15,
+      "tripCount": 14,
       "lines": [
         "107",
         "115",
@@ -512,7 +512,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 2,
-      "tripCount": 28,
+      "tripCount": 27,
       "lines": [
         "139",
         "6"
@@ -523,7 +523,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 2,
-      "tripCount": 28,
+      "tripCount": 27,
       "lines": [
         "139",
         "6"
@@ -534,7 +534,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 2,
-      "tripCount": 28,
+      "tripCount": 27,
       "lines": [
         "139",
         "6"
@@ -545,7 +545,7 @@
       "code": null,
       "status": "corridor_osm_match",
       "lineCount": 2,
-      "tripCount": 28,
+      "tripCount": 27,
       "lines": [
         "139",
         "6"
@@ -556,7 +556,7 @@
       "code": null,
       "status": "corridor_osm_match",
       "lineCount": 2,
-      "tripCount": 28,
+      "tripCount": 27,
       "lines": [
         "139",
         "6"
@@ -578,54 +578,10 @@
       "code": null,
       "status": "interpolated_road_point",
       "lineCount": 2,
-      "tripCount": 22,
+      "tripCount": 21,
       "lines": [
         "142",
         "80"
-      ]
-    },
-    {
-      "name": "Rot. Ledo",
-      "code": null,
-      "status": "interpolated_road_point",
-      "lineCount": 2,
-      "tripCount": 21,
-      "lines": [
-        "115",
-        "142"
-      ]
-    },
-    {
-      "name": "Vila Calheta",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 21,
-      "lines": [
-        "115",
-        "142"
-      ]
-    },
-    {
-      "name": "Cabo",
-      "code": null,
-      "status": "corridor_osm_match",
-      "lineCount": 2,
-      "tripCount": 20,
-      "lines": [
-        "142",
-        "80"
-      ]
-    },
-    {
-      "name": "Fajã Ovelha",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 20,
-      "lines": [
-        "107",
-        "142"
       ]
     },
     {
@@ -640,6 +596,17 @@
       ]
     },
     {
+      "name": "Rot. Ledo",
+      "code": null,
+      "status": "interpolated_road_point",
+      "lineCount": 2,
+      "tripCount": 20,
+      "lines": [
+        "115",
+        "142"
+      ]
+    },
+    {
       "name": "Seixal",
       "code": null,
       "status": "name_match",
@@ -651,7 +618,18 @@
       ]
     },
     {
-      "name": "Prazeres",
+      "name": "Cabo",
+      "code": null,
+      "status": "corridor_osm_match",
+      "lineCount": 2,
+      "tripCount": 19,
+      "lines": [
+        "142",
+        "80"
+      ]
+    },
+    {
+      "name": "Fajã Ovelha",
       "code": null,
       "status": "name_match",
       "lineCount": 2,
@@ -662,11 +640,33 @@
       ]
     },
     {
-      "name": "Raposeira",
+      "name": "Vila Calheta",
       "code": null,
       "status": "name_match",
       "lineCount": 2,
       "tripCount": 19,
+      "lines": [
+        "115",
+        "142"
+      ]
+    },
+    {
+      "name": "Prazeres",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 18,
+      "lines": [
+        "107",
+        "142"
+      ]
+    },
+    {
+      "name": "Raposeira",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 18,
       "lines": [
         "107",
         "142"
@@ -805,17 +805,6 @@
       ]
     },
     {
-      "name": "Paúl Mar",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 11,
-      "lines": [
-        "115",
-        "142"
-      ]
-    },
-    {
       "name": "C.Saúde Calheta",
       "code": null,
       "status": "interpolated_road_point",
@@ -824,6 +813,17 @@
       "lines": [
         "142",
         "80"
+      ]
+    },
+    {
+      "name": "Paúl Mar",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 10,
+      "lines": [
+        "115",
+        "142"
       ]
     },
     {
@@ -1104,7 +1104,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 1,
-      "tripCount": 18,
+      "tripCount": 17,
       "lines": [
         "142"
       ]
@@ -1114,7 +1114,7 @@
       "code": null,
       "status": "interpolated_road_point",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
       ]
@@ -1124,7 +1124,7 @@
       "code": null,
       "status": "name_match",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
       ]
@@ -1134,7 +1134,7 @@
       "code": null,
       "status": "interpolated_road_point",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
       ]
@@ -1144,7 +1144,7 @@
       "code": null,
       "status": "corridor_osm_match",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
       ]
@@ -1154,7 +1154,7 @@
       "code": null,
       "status": "interpolated_road_point",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
       ]
@@ -1164,7 +1164,7 @@
       "code": null,
       "status": "interpolated_road_point",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
       ]
@@ -1174,59 +1174,9 @@
       "code": null,
       "status": "name_match",
       "lineCount": 1,
-      "tripCount": 17,
+      "tripCount": 16,
       "lines": [
         "6"
-      ]
-    },
-    {
-      "name": "Carvalhal",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 16,
-      "lines": [
-        "146"
-      ]
-    },
-    {
-      "name": "L. São João",
-      "code": null,
-      "status": "interpolated",
-      "lineCount": 1,
-      "tripCount": 16,
-      "lines": [
-        "146"
-      ]
-    },
-    {
-      "name": "Levada Poiso",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 16,
-      "lines": [
-        "146"
-      ]
-    },
-    {
-      "name": "Monte",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 16,
-      "lines": [
-        "146"
-      ]
-    },
-    {
-      "name": "Socorro",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 16,
-      "lines": [
-        "146"
       ]
     },
     {
@@ -1237,6 +1187,56 @@
       "tripCount": 15,
       "lines": [
         "221"
+      ]
+    },
+    {
+      "name": "Carvalhal",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 14,
+      "lines": [
+        "146"
+      ]
+    },
+    {
+      "name": "L. São João",
+      "code": null,
+      "status": "interpolated",
+      "lineCount": 1,
+      "tripCount": 14,
+      "lines": [
+        "146"
+      ]
+    },
+    {
+      "name": "Levada Poiso",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 14,
+      "lines": [
+        "146"
+      ]
+    },
+    {
+      "name": "Monte",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 14,
+      "lines": [
+        "146"
+      ]
+    },
+    {
+      "name": "Socorro",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 14,
+      "lines": [
+        "146"
       ]
     },
     {
@@ -1260,26 +1260,6 @@
       ]
     },
     {
-      "name": "C. Sáude Calheta",
-      "code": null,
-      "status": "interpolated_road_point",
-      "lineCount": 1,
-      "tripCount": 10,
-      "lines": [
-        "142"
-      ]
-    },
-    {
-      "name": "F. Penedo",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 10,
-      "lines": [
-        "6"
-      ]
-    },
-    {
       "name": "Maiata",
       "code": null,
       "status": "interpolated_road_point",
@@ -1297,6 +1277,26 @@
       "tripCount": 9,
       "lines": [
         "528"
+      ]
+    },
+    {
+      "name": "C. Sáude Calheta",
+      "code": null,
+      "status": "interpolated_road_point",
+      "lineCount": 1,
+      "tripCount": 9,
+      "lines": [
+        "142"
+      ]
+    },
+    {
+      "name": "F. Penedo",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 1,
+      "tripCount": 9,
+      "lines": [
+        "6"
       ]
     },
     {
@@ -1690,16 +1690,6 @@
       ]
     },
     {
-      "name": "C.S. Calheta",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 3,
-      "lines": [
-        "115"
-      ]
-    },
-    {
       "name": "Caminho de São Cristóvão 57",
       "code": null,
       "status": "manual_osm_match",
@@ -1857,6 +1847,16 @@
       "tripCount": 2,
       "lines": [
         "218"
+      ]
+    },
+    {
+      "name": "C.S. Calheta",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 2,
+      "lines": [
+        "115"
       ]
     },
     {

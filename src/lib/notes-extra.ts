@@ -132,4 +132,12 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
   "De Água d'Alto, às 06h15": ["Z Água d'Alto v 06:15", "From Água d'Alto at 06:15"],
   'Santana 13.10 / 13.25': ['Santana 13.10 / 13.25', 'Santana 13.10 / 13.25'],
   'P. Cruz / Funchal: impresso 14.05 / 14.55 (zřejmě chyba)': ['P. Cruz / Funchal: v tisku 14.05 / 14.55 (zřejmě chyba)', 'P. Cruz / Funchal: printed 14.05 / 14.55 (probably an error)'],
+  'transbordo na paragem indicada: duas viagens combinadas no mesmo quadro (muda de autocarro)': [
+    'přestup na uvedené zastávce: dva spoje spojené v jedné tabulce (vystoupíte a přestoupíte do dalšího autobusu)',
+    'change at the stop shown: two trips combined in one table (you change buses)',
+  ],
+  'viagem publicada em rodoeste.com.pt (carreira 7 via rápida + esta carreira, transbordo na Ribeira Brava); a hora de chegada à Ribeira Brava é derivada (35 min como nas viagens equivalentes), não consta do quadro SIGA': [
+    'spoj z jízdního řádu na rodoeste.com.pt (linka 7 po rychlostní silnici + tato linka, přestup v Ribeira Brava); čas příjezdu do Ribeira Brava je odvozený (35 min jako u stejných spojů), v tabulce SIGA není',
+    'trip published on rodoeste.com.pt (express line 7 + this line, change in Ribeira Brava); the arrival time in Ribeira Brava is derived (35 min, as for the equivalent trips), it is not in the SIGA table',
+  ],
 };
