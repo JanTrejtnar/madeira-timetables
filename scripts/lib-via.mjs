@@ -152,6 +152,26 @@ export const routeKey = (code, dir, after) => `${code}|${dir}|${after}`;
 export const placesSig = (places) => places.map((p) => `${p.lat},${p.lon}`).join(';');
 
 /**
+ * Stretches that some trips of a direction skip entirely: pairs [a, b] of stop indices (both with a position) that a trip calls at one after the
+ * other with only skipped stops between them (a dash in the timetable). An express trip (VR) drives another road there than the stopping trips.
+ */
+export function skipPairs(d) {
+  const pairs = new Map();
+  for (const t of d.trips ?? []) {
+    let prev = -1;
+    t.times.forEach((x, i) => {
+      if (!x) return;
+      if (prev >= 0 && i - prev > 1 && has(d.stops[prev]) && has(d.stops[i])) pairs.set(`${prev}|${i}`, [prev, i]);
+      prev = i;
+    });
+  }
+  return [...pairs.values()];
+}
+export const skipKey = (dir, a, b) => `skip|${dir}|${a}|${b}`;
+/** Identity of a skipped stretch: a stored road route is used only while its two end stops have not moved. */
+export const skipSig = (d, a, b) => `${d.stops[a].lat},${d.stops[a].lon};${d.stops[b].lat},${d.stops[b].lon}`;
+
+/**
  * `line.viaRoutes[code|dir|after] = { a, b, pts }`: the road route through the via places of a stretch (data/via-routes.json,
  * `npm run fetch:via-routes`), replacing the polyline between its points nearest to a and b on the map. Entries of moved places are dropped.
  */
@@ -171,6 +191,14 @@ export function attachViaRoutes(lines, store) {
         }
       });
     }
+    l.directions.forEach((d, di) => {
+      for (const [a, b] of skipPairs(d)) {
+        const e = store.routes?.[`${l.id}|${skipKey(di, a, b)}`];
+        if (!e || e.none || e.sig !== skipSig(d, a, b)) continue;
+        (l.viaRoutes ??= {})[skipKey(di, a, b)] = { a: e.a, b: e.b, pts: e.pts };
+        n++;
+      }
+    });
   }
   return n;
 }

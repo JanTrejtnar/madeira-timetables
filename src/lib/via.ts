@@ -151,6 +151,26 @@ export function detoursFor(routes: ViaRoutes | undefined, dirIndex: number, note
   return out;
 }
 
+/**
+ * Road routes (key `skip|dirIndex|a|b`) of the stretches between stop `a` and stop `b` that a trip drives another way than the stopping trips
+ * (an express trip on the expressway): used only by a trip that calls at `a` and `b` and at no stop between them. `called[i]`: the trip calls at stop i.
+ */
+export function skipDetoursFor(routes: ViaRoutes | undefined, dirIndex: number, called: readonly boolean[]): ViaRoute[] {
+  if (!routes) return [];
+  const out: ViaRoute[] = [];
+  for (const [key, r] of Object.entries(routes)) {
+    const m = /^skip\|(\d+)\|(\d+)\|(\d+)$/.exec(key);
+    if (!m || +m[1] !== dirIndex) continue;
+    const a = +m[2];
+    const b = +m[3];
+    if (!called[a] || !called[b]) continue;
+    let skipsAll = true;
+    for (let i = a + 1; i < b; i++) if (called[i]) skipsAll = false;
+    if (skipsAll) out.push(r);
+  }
+  return out;
+}
+
 const sq = localSq;
 /** The shape with each detour replacing the stretch between its two anchor points (detours that do not fit the shape are ignored). */
 export function spliceDetours(shape: [number, number][], detours: readonly ViaRoute[] | undefined): [number, number][] {

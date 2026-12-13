@@ -3,7 +3,7 @@ import { useT } from '../../i18n';
 import { localStopName } from '../../lib/text';
 import { tripStops } from '../../lib/network';
 import { useFootRoutes, type FootPair } from '../../lib/foot';
-import { detoursFor } from '../../lib/via';
+import { detoursFor, skipDetoursFor } from '../../lib/via';
 import type { Itinerary } from '../../lib/router';
 import type { Picked } from '../../lib/plannerForm';
 import type { MapLayer, MapPin as PickedPin } from '../../types';
@@ -74,7 +74,7 @@ export function useConnectionMap(shared: Shared, selected: { it: Itinerary } | u
       // with a transfer every bus gets its own colour and a place in the legend
       color: legs.length > 1 ? LEG_COLORS[i % LEG_COLORS.length] : lineColor(l.trip.line),
       ...(legs.length > 1 ? { legend: { badge: badgeText(l.trip.line), text: `${localStopName(tripStops(l.trip)[l.fromPos].name, lang)} → ${localStopName(tripStops(l.trip)[l.toPos].name, lang)}` } } : {}),
-      detours: detoursFor(viaRoutes.get(l.trip.line.id), l.trip.dirIndex, l.trip.notes),
+      detours: [...detoursFor(viaRoutes.get(l.trip.line.id), l.trip.dirIndex, l.trip.notes), ...skipDetoursFor(viaRoutes.get(l.trip.line.id), l.trip.dirIndex, l.trip.times.map((x) => x !== null))],
       trip: { stops: tripStops(l.trip).flatMap((s, k) => (s.lat !== undefined && s.lon !== undefined ? [{ at: [s.lat, s.lon] as [number, number], calls: l.trip.times[k] !== null }] : [])) },
       served: { from: 0, to: Math.max(0, ridden(l).length - 1) },
       // only the stops the trip calls at are matched to the polyline (a skipped one may lie on a stretch that was cut away)

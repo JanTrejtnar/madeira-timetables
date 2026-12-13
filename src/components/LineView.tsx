@@ -7,7 +7,7 @@ import { hasGps } from '../lib/precision';
 import { dayKeysOf, keysFor, listFor, timesAtStop, withMinutes, type Timed } from '../lib/departures';
 import { fmtMinutes, toMinutes } from '../lib/time';
 import { useViaRoutes } from '../data';
-import { onRequestPlaces, withVia, detoursFor } from '../lib/via';
+import { onRequestPlaces, withVia, detoursFor, skipDetoursFor } from '../lib/via';
 import { serviceDay, type DayType } from '../lib/holidays';
 import type { DayKey, Departure, Direction, Line, MapFocus, MapLayer, MapPin, Stop } from '../types';
 import { BackBar, Card, Chip, dirLabel, EstTag, LineBadge, Linkified, lineColor, lineRailCls, MapLinks, PdfButton, pdfHref, PrecisionWarning, SectionTitle, type RideEnds, type RideWhen, type Shared } from './common';
@@ -313,7 +313,11 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
   const noteKey = sel?.notes?.join('') ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const viaRoutes = useViaRoutes([line]).get(line.id);
-  const detours = useMemo(() => detoursFor(viaRoutes, dirIndex, sel?.notes), [viaRoutes, dirIndex, noteKey]);
+  // a trip that skips a whole stretch drives the road between its two calls (an express trip on the expressway), not the stopping trips' way
+  const detours = useMemo(
+    () => [...detoursFor(viaRoutes, dirIndex, sel?.notes), ...(sel?.trip ? skipDetoursFor(viaRoutes, dirIndex, stopTimes.map((x) => !!x)) : [])],
+    [viaRoutes, dirIndex, noteKey, stopTimes],
+  );
   // planner start / destination of the ridden stretch: the A / B pins and the walk between the picked point and the stop
   const endStops = useMemo(() => {
     if (!initialRide || !initialEnds || !dir || dirIndex !== (initialDir ?? 0)) return null;
