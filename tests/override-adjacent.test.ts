@@ -25,3 +25,23 @@ describe('overrides with `adjacent`: one stop name can be two places on one line
     expect((lines[0]!.directions[0]!.stops[1] as { lat?: number }).lat).toBeUndefined();
   });
 });
+
+describe('overrides with `before` / `after`: one printed name, two sides of the road', () => {
+  const f = {
+    overrides: [
+      { name: 'Ponta Sol', before: ['Lombada'], after: ['Canhas'], lat: 1, lon: 2, locationPrecision: 'exact' },
+      { name: 'Ponta Sol', before: ['Canhas'], after: ['Lombada'], lat: 3, lon: 4, locationPrecision: 'exact' },
+    ],
+  };
+  it('splits the direction of travel, also at a terminus with one neighbour', () => {
+    const lines = [
+      { number: '142', directions: [{ stops: [stop('Lombada'), stop('Ponta Sol'), stop('Canhas')] }, { stops: [stop('Canhas'), stop('Ponta Sol'), stop('Lombada')] }] },
+      { number: '4', directions: [{ stops: [stop('Lombada'), stop('Ponta Sol')] }, { stops: [stop('Ponta Sol'), stop('Lombada')] }] },
+    ];
+    expect(applyOverrides(lines, f)).toBe(4);
+    expect(lines[0]!.directions[0]!.stops[1]).toMatchObject({ lat: 1, lon: 2 });
+    expect(lines[0]!.directions[1]!.stops[1]).toMatchObject({ lat: 3, lon: 4 });
+    expect(lines[1]!.directions[0]!.stops[1]).toMatchObject({ lat: 1, lon: 2 });
+    expect(lines[1]!.directions[1]!.stops[0]).toMatchObject({ lat: 3, lon: 4 });
+  });
+});

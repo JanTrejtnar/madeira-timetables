@@ -151,21 +151,6 @@
       ]
     },
     {
-      "name": "Ponta Sol",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 6,
-      "tripCount": 47,
-      "lines": [
-        "107",
-        "115",
-        "142",
-        "146",
-        "4",
-        "8"
-      ]
-    },
-    {
       "name": "Tabúa",
       "code": null,
       "status": "name_match",
@@ -703,17 +688,6 @@
       "lines": [
         "139",
         "250"
-      ]
-    },
-    {
-      "name": "Ponta do Sol",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 17,
-      "lines": [
-        "4",
-        "80"
       ]
     },
     {

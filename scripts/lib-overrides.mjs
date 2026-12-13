@@ -10,8 +10,14 @@ export function applyOverrides(lines, file) {
     for (const d of l.directions) {
       for (const s of d.stops) {
         const k = keyOf(s.name);
-        const near = [d.stops[d.stops.indexOf(s) - 1], d.stops[d.stops.indexOf(s) + 1]].filter(Boolean).map((x) => keyOf(x.name));
-        const o = list.find((x) => x.key === k && (!x.lines || x.lines.includes(l.number)) && (!x.adjacent || x.adjacent.some((a) => near.includes(keyOf(a)))));
+        const i = d.stops.indexOf(s);
+        const prev = d.stops[i - 1] ? keyOf(d.stops[i - 1].name) : null;
+        const next = d.stops[i + 1] ? keyOf(d.stops[i + 1].name) : null;
+        const near = [prev, next].filter(Boolean);
+        // `before` / `after`: the position belongs to one direction of travel only - the stop stands after one of the names in
+        // `before` or ahead of one of the names in `after` (a terminus has only one neighbour, so either may match)
+        const sideOk = (x) => !x.before && !x.after ? true : (prev && x.before?.some((a) => keyOf(a) === prev)) || (next && x.after?.some((a) => keyOf(a) === next));
+        const o = list.find((x) => x.key === k && (!x.lines || x.lines.includes(l.number)) && (!x.adjacent || x.adjacent.some((a) => near.includes(keyOf(a)))) && sideOk(x));
         if (!o) continue;
         for (const f of ['approx', 'isEstimatedLocation']) delete s[f];
         const precision = o.locationPrecision ?? 'exact';
