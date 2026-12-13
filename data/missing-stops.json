@@ -22,23 +22,6 @@
       ]
     },
     {
-      "name": "Rª Brava",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 8,
-      "tripCount": 161,
-      "lines": [
-        "107",
-        "115",
-        "139",
-        "142",
-        "146",
-        "4",
-        "6",
-        "8"
-      ]
-    },
-    {
       "name": "Campanário",
       "code": null,
       "status": "name_match",
@@ -118,21 +101,6 @@
         "4",
         "6",
         "8"
-      ]
-    },
-    {
-      "name": "Ribeira Brava",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 6,
-      "tripCount": 104,
-      "lines": [
-        "127",
-        "139",
-        "220",
-        "221",
-        "7",
-        "80"
       ]
     },
     {
@@ -808,17 +776,6 @@
       "tripCount": 8,
       "lines": [
         "218",
-        "80"
-      ]
-    },
-    {
-      "name": "Ribeira Brava (Partida)",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 7,
-      "lines": [
-        "139",
         "80"
       ]
     },

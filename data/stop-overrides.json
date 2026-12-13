@@ -1228,6 +1228,27 @@
       "lat": 32.6823611,
       "lon": -17.1009583,
       "locationPrecision": "exact"
+    },
+    {
+      "name": "Rª Brava",
+      "label": "Ribeira Brava, position measured on site and given by the maintainer (32.67319107, -17.06428240); used for every printed spelling of the stop (Rª Brava of the Rodoeste lines, Ribeira Brava of lines 7, 80, 127, 139, 220, 221, Ribeira Brava (Partida))",
+      "lat": 32.67319107416557,
+      "lon": -17.06428240057993,
+      "locationPrecision": "exact"
+    },
+    {
+      "name": "Ribeira Brava",
+      "label": "Ribeira Brava, position measured on site and given by the maintainer (32.67319107, -17.06428240); used for every printed spelling of the stop (Rª Brava of the Rodoeste lines, Ribeira Brava of lines 7, 80, 127, 139, 220, 221, Ribeira Brava (Partida))",
+      "lat": 32.67319107416557,
+      "lon": -17.06428240057993,
+      "locationPrecision": "exact"
+    },
+    {
+      "name": "Ribeira Brava (Partida)",
+      "label": "Ribeira Brava, position measured on site and given by the maintainer (32.67319107, -17.06428240); used for every printed spelling of the stop (Rª Brava of the Rodoeste lines, Ribeira Brava of lines 7, 80, 127, 139, 220, 221, Ribeira Brava (Partida))",
+      "lat": 32.67319107416557,
+      "lon": -17.06428240057993,
+      "locationPrecision": "exact"
     }
   ],
   "funchalTerminals": {
