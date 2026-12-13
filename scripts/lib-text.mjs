@@ -25,7 +25,7 @@ const KEEP = new Set([
   'PQ', 'CRSS', 'RG', 'CGD',
 ]);
 // spellings that differ between the PDFs and the map
-const FIXES = { "Baça d'Abra": "Baía d'Abra", 'Canical': 'Caniçal' };
+const FIXES = { "Baça d'Abra": "Baía d'Abra", 'Canical': 'Caniçal', 'Funchal Ponta Sol': 'Funchal Ponta do Sol', 'Miradouro Lombada Ponta Sol': 'Miradouro Lombada Ponta do Sol' };
 
 const cap = (w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w);
 

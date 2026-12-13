@@ -11,6 +11,7 @@ describe('printed abbreviations of the operators are one place with the full nam
     expect(keyOf('P. Delgada')).toBe(keyOf('Ponta Delgada'));
     expect(keyOf('P.Pargo')).toBe(keyOf('Ponta do Pargo'));
     expect(keyOf('P.Sol')).toBe(keyOf('Ponta do Sol'));
+    expect(keyOf('Ponta Sol')).toBe(keyOf('Ponta do Sol'));
     expect(keyOf('S.Vicente')).toBe(keyOf('São Vicente'));
     expect(keyOf('S.Jorge')).toBe(keyOf('São Jorge'));
     expect(keyOf('St.Cruz')).toBe(keyOf('Santa Cruz'));
@@ -27,6 +28,8 @@ describe('printed abbreviations of the operators are one place with the full nam
   it('cleanName shows a name that is only an abbreviation under the full name', () => {
     expect(cleanName('P.Cruz')).toBe('Porto da Cruz');
     expect(cleanName('S.Serra')).toBe('Santo da Serra');
+    expect(cleanName('Ponta Sol')).toBe('Ponta do Sol');
+    expect(cleanName('Funchal Ponta Sol')).toBe('Funchal Ponta do Sol');
     expect(cleanName('P. Cruz (Túnel)')).toBe('P. Cruz (Túnel)');
   });
 });

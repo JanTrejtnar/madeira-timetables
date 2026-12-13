@@ -1186,50 +1186,6 @@
       "locationPrecision": "exact"
     },
     {
-      "name": "Ponta Sol",
-      "label": "Ponta do Sol, stop for the direction FROM Funchal (westbound, towards Madalena do Mar / Canhas) - position measured on site (32.6822067 N, 17.1010497 W resp. 32.6823611 N, 17.1009583 W), given by the maintainer. The timetable prints one name for both sides of the road; the side is chosen by the neighbouring stops (before/after)",
-      "before": [
-        "Lombada",
-        "Lugar de Baixo",
-        "Lugar Baixo",
-        "Rª Brava",
-        "Rib. Brava"
-      ],
-      "after": [
-        "Canhas",
-        "Canhas ER 222",
-        "Madalena Mar",
-        "Madalena do Mar",
-        "Monte",
-        "Miradouro (Jangão)"
-      ],
-      "lat": 32.6822067,
-      "lon": -17.1010497,
-      "locationPrecision": "exact"
-    },
-    {
-      "name": "Ponta Sol",
-      "label": "Ponta do Sol, stop for the direction TO Funchal (eastbound, towards Lugar de Baixo / Ribeira Brava) - position measured on site (32.6822067 N, 17.1010497 W resp. 32.6823611 N, 17.1009583 W), given by the maintainer. The timetable prints one name for both sides of the road; the side is chosen by the neighbouring stops (before/after)",
-      "before": [
-        "Canhas",
-        "Canhas ER 222",
-        "Madalena Mar",
-        "Madalena do Mar",
-        "Monte",
-        "Miradouro (Jangão)"
-      ],
-      "after": [
-        "Lombada",
-        "Lugar de Baixo",
-        "Lugar Baixo",
-        "Rª Brava",
-        "Rib. Brava"
-      ],
-      "lat": 32.6823611,
-      "lon": -17.1009583,
-      "locationPrecision": "exact"
-    },
-    {
       "name": "Ponta do Sol",
       "label": "Ponta do Sol, stop for the direction FROM Funchal (westbound, towards Madalena do Mar / Canhas) - position measured on site (32.6822067 N, 17.1010497 W resp. 32.6823611 N, 17.1009583 W), given by the maintainer. The timetable prints one name for both sides of the road; the side is chosen by the neighbouring stops (before/after)",
       "before": [

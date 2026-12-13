@@ -15,6 +15,7 @@ export const ABBREVIATIONS = new Map([
   ['p delgada', 'Ponta Delgada'],
   ['p pargo', 'Ponta do Pargo'],
   ['p sol', 'Ponta do Sol'],
+  ['ponta sol', 'Ponta do Sol'],
   ['s vicente', 'São Vicente'],
   ['s jorge', 'São Jorge'],
   ['s cruz', 'Santa Cruz'],
