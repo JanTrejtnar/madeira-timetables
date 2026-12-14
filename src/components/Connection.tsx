@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT, type Lang } from '../i18n';
 import { scrollBehavior } from '../lib/motion';
+import { lineNumberLabel } from '../lib/lineNumber';
 import { stopLabel } from '../lib/text';
 import { addDays, type Ymd } from '../lib/holidays';
 import { tripStops } from '../lib/network';
@@ -136,8 +137,13 @@ export function ConnectionCard({ it, shared, base, selected, onOpen, fromPt, toP
               <span key={i} className="flex flex-col gap-2">
                 {prev && <span className="pl-12 text-xs text-slate-400">{t('waitMin', { n: l.depart - prev.arrive })}</span>}
                 <span className={`grid ${daysAfter(it.arrive, it) > 0 ? 'grid-cols-[2.75rem_4.5rem_minmax(0,1fr)]' : 'grid-cols-[2.75rem_3.5rem_minmax(0,1fr)]'} items-baseline gap-x-1.5 gap-y-0.5`}>
-                  <span className="row-span-2 self-center">
+                  <span className="row-span-2 flex flex-col items-center gap-0.5 self-center">
                     <LineBadge line={l.trip.line} />
+                    {l.also?.length ? (
+                      <span className="max-w-full truncate text-[10px] font-semibold leading-none text-slate-500 dark:text-slate-400" title={l.also.map((x) => lineNumberLabel(x.line)).join(' · ')} data-testid="also-lines">
+                        {l.also.map((x) => badgeText(x.line)).join(' · ')}
+                      </span>
+                    ) : null}
                   </span>
                   <Time it={it} min={l.depart} est={l.departEstimated} t={t} className="font-semibold" />
                   <span className="truncate font-medium">{stopLabel(stops[l.fromPos], lang)}</span>

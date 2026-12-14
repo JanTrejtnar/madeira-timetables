@@ -95,6 +95,8 @@ export function NetworkMap({ shared, fill = false }: { shared: Shared; fill?: bo
   }, []);
 
   const lineLayers = useRef(new Map<number, L.Polyline[]>());
+  /** the line nearest to a point of the map (within a finger's reach), set while the lines are drawn */
+  const hitLine = useRef<((at: L.LatLng) => number | null) | null>(null);
   const operatorGroups = useRef(new Map<OperatorId, L.LayerGroup>());
   const stopApi = useRef<{ light: (id: number | null) => void; raise: () => void } | null>(null);
   const selStop = useRef<number | null>(null);
@@ -115,7 +117,11 @@ export function NetworkMap({ shared, fill = false }: { shared: Shared; fill?: bo
     syncView();
     map.on('moveend', syncView);
     map.on('moveend', () => setIsland(map.getCenter().lat > 32.95 ? 'portoSanto' : 'madeira'));
-    map.on('click', () => selRef.current(null));
+    // a tap picks the NEAREST line within reach (a finger is 40 px wide, a line 3), not whichever canvas layer is on top at the exact pixel; no line near = nothing selected
+    map.on('click', (e) => {
+      const id = hitLine.current?.((e as L.LeafletMouseEvent).latlng) ?? null;
+      selRef.current(id === null ? null : { kind: 'line', id });
+    });
     renderer.current = L.canvas({ padding: 0.4 });
     mapRef.current = map;
     setMapInst(map);
@@ -158,12 +164,7 @@ export function NetworkMap({ shared, fill = false }: { shared: Shared; fill?: bo
       for (const seg of o.p) {
         const full = decodeSegment(seg);
         const lite = simplify(full, LITE_TOLERANCE);
-        const pl = L.polyline(detailed() ? full : lite, { renderer: canvas, color: operatorById(op).color, weight, opacity: 0.9, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 })
-          .on('click', (e) => {
-            L.DomEvent.stopPropagation(e);
-            selRef.current({ kind: 'line', id: line.id });
-          })
-          .addTo(group);
+        const pl = L.polyline(detailed() ? full : lite, { renderer: canvas, color: operatorById(op).color, weight, opacity: 0.9, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(group);
         if (!touch) pl.bindTooltip(`${line.number} · ${line.name}`, { sticky: true });
         geo.set(pl, { full, lite });
         baseWeight.current.set(pl, weight);
@@ -172,6 +173,40 @@ export function NetworkMap({ shared, fill = false }: { shared: Shared; fill?: bo
       layers.set(line.id, polys);
     }
     lineLayers.current = layers;
+    // the nearest visible line within reach of a tap / click (ties go to the busier line, which is drawn on top)
+    hitLine.current = (at) => {
+      const reach = touch ? 24 : 12;
+      const p = map.latLngToLayerPoint(at);
+      const lo = map.layerPointToLatLng(p.subtract([reach, reach]));
+      const hi = map.layerPointToLatLng(p.add([reach, reach]));
+      const box = L.latLngBounds(lo, hi);
+      let bestId: number | null = null;
+      let bestD = Infinity;
+      for (const [id, polys] of layers) {
+        for (const pl of polys) {
+          if (!map.hasLayer(pl) || !pl.getBounds().intersects(box)) continue;
+          const pts = (pl.getLatLngs() as L.LatLng[]).map((q) => map.latLngToLayerPoint(q));
+          for (let i = 1; i < pts.length; i++) {
+            const d = L.LineUtil.pointToSegmentDistance(p, pts[i - 1], pts[i]);
+            if (d <= reach && d <= bestD + 1.5) {
+              bestId = id;
+              bestD = Math.min(d, bestD);
+            }
+          }
+        }
+      }
+      return bestId;
+    };
+    // desktop: the pointer shows a line is within reach (the same test as the click), at most once per frame
+    let frame = 0;
+    const hover = (e: L.LeafletMouseEvent) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        map.getContainer().style.cursor = hitLine.current?.(e.latlng) != null ? 'pointer' : '';
+      });
+    };
+    if (!touch) map.on('mousemove', hover);
     let wasDetailed = detailed();
     const swap = () => {
       if (detailed() === wasDetailed) return;
@@ -180,6 +215,10 @@ export function NetworkMap({ shared, fill = false }: { shared: Shared; fill?: bo
     };
     map.on('zoomend', swap);
     return () => {
+      hitLine.current = null;
+      cancelAnimationFrame(frame);
+      map.off('mousemove', hover);
+      map.getContainer().style.cursor = '';
       map.off('zoomend', swap);
       for (const g of groups.values()) g.remove();
     };

@@ -86,6 +86,8 @@ export interface Leg {
   stops: number; // stops travelled
   /** minutes walking before boarding this leg (a transfer on foot; for the first leg the walk from a picked start point). Set by the RAPTOR search. */
   walkBefore?: number;
+  /** other lines that run this very bus (the same stops at the same times under another number: 139 and 250, 3 and 228) */
+  also?: Trip[];
 }
 
 export interface Itinerary {

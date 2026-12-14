@@ -222,14 +222,23 @@ export function planRaptor(net: Network, trips: readonly Trip[], from: Set<numbe
  * later in the next 24 hours but has none among them is added with its next bus, so no line is missing from the list.
  */
 function withEveryDirect(found: Itinerary[], every: Itinerary[], departAt: number): Itinerary[] {
-  const lastNode = (it: Itinerary) => it.legs[0].trip.nodes[it.legs[0].toPos];
-  const key = (it: Itinerary) => `${it.legs[0].arrive}|${lastNode(it)}`;
-  const seen = new Set(found.map(key));
-  const all = [...found];
-  for (const it of every) {
-    if (seen.has(key(it))) continue;
-    seen.add(key(it));
-    all.push(it);
+  // the same bus: the same trip (stops and times, whatever line number it is printed under) to the same stop. Two buses of different lines that merely
+  // arrive at the same minute (3 and 228, one stop apart in the timetable) are two buses and both are listed.
+  const busKey = (it: Itinerary) => `${it.legs[0].trip.nodes.join()}|${it.legs[0].trip.times.join()}|${it.legs[0].toPos}`;
+  const kept = new Map<string, Itinerary>();
+  const all: Itinerary[] = [];
+  for (const it of [...found, ...every]) {
+    const k = busKey(it);
+    const same = kept.get(k);
+    if (!same) {
+      kept.set(k, it);
+      all.push(it);
+      continue;
+    }
+    // the same bus under another line number: shown once, with the other numbers beside it
+    const lead = same.legs[0];
+    const line = it.legs[0].trip.line;
+    if (line.id !== lead.trip.line.id && !lead.also?.some((t) => t.line.id === line.id)) lead.also = [...(lead.also ?? []), it.legs[0].trip];
   }
   all.sort((a, b) => a.depart - b.depart || a.finish - b.finish);
   const shown = all.slice(0, DIRECT_SHOWN);

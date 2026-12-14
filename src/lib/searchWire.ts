@@ -7,7 +7,7 @@ import type { Trip } from './network';
 import type { Itinerary, Leg, Plan } from './router';
 
 type WireTrip = Omit<Trip, 'line' | 'dir'> & { lineId: number };
-type WireLeg = Omit<Leg, 'trip'> & { t: number };
+type WireLeg = Omit<Leg, 'trip' | 'also'> & { t: number; a?: number[] };
 type WireItinerary = Omit<Itinerary, 'legs'> & { legs: WireLeg[] };
 export type WireResult = Omit<SearchResult, 'plan'> & { trips: WireTrip[]; plan: { direct: WireItinerary[]; transfers: WireItinerary[] } };
 
@@ -23,7 +23,7 @@ export function toWire(result: SearchResult): WireResult {
     }
     return i;
   };
-  const itin = (it: Itinerary): WireItinerary => ({ ...it, legs: it.legs.map(({ trip, ...rest }) => ({ ...rest, t: at(trip) })) });
+  const itin = (it: Itinerary): WireItinerary => ({ ...it, legs: it.legs.map(({ trip, also, ...rest }) => ({ ...rest, t: at(trip), ...(also?.length ? { a: also.map(at) } : {}) })) });
   const plan = { direct: result.plan.direct.map(itin), transfers: result.plan.transfers.map(itin) };
   return { ...result, trips: table, plan };
 }
@@ -34,7 +34,7 @@ export function fromWire(wire: WireResult, lines: ReadonlyMap<number, Line>): Se
     const line = lines.get(lineId) as Line;
     return { ...rest, line, dir: line.directions[rest.dirIndex] };
   });
-  const itin = (it: WireItinerary): Itinerary => ({ ...it, legs: it.legs.map(({ t, ...rest }) => ({ ...rest, trip: trips[t] })) });
+  const itin = (it: WireItinerary): Itinerary => ({ ...it, legs: it.legs.map(({ t, a, ...rest }) => ({ ...rest, trip: trips[t], ...(a ? { also: a.map((i) => trips[i]) } : {}) })) });
   const { trips: _t, ...result } = wire;
   const plan: Plan = { direct: wire.plan.direct.map(itin), transfers: wire.plan.transfers.map(itin) };
   return { ...result, plan };
