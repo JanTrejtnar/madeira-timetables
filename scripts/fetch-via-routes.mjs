@@ -41,7 +41,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = {};
   let fetched = 0;
   let kept = 0;
-  const OFF_LINE_M = 120; // a called stop further than this (the map joins it by a dashed link beyond OFF_ROAD_MIN_M) from the polyline of its direction gets a road of its own
+  const OFF_LINE_M = 300; // a stop further than this from the polyline is not matched to a vertex of it (a spur the polyline does not enter)
+  const SPUR_M = 120; // a called stop further than this from the polyline (the map joins it by a dashed link beyond OFF_ROAD_MIN_M) gets a road of its own
   const nearest = (poly, p, from) => {
     let best = from;
     let bd = Infinity;
@@ -159,7 +160,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (!f || !existsSync(f)) continue;
       const poly = JSON.parse(readFileSync(f, 'utf8'));
       const at = stopIdx(poly, d);
-      for (const [ia, ib, w] of offRuns(d, poly, OFF_LINE_M)) {
+      for (const [ia, ib, w] of offRuns(d, poly, SPUR_M)) {
         const key = `${line.id}|${skipKey(di, ia, ib, w)}`;
         const sig = skipSig(d, ia, ib, w);
         const from = at[ia];

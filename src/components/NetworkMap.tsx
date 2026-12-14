@@ -15,6 +15,7 @@ import type { Line } from '../types';
 import { EstTag, LineBadge, type Shared } from './common';
 import { Icon } from './Icons';
 import { LocateFab, LocateHint } from './LocateControl';
+import { KofiSupport } from './KofiSupport';
 import { useLiveLocation } from '../lib/liveLocation';
 import { useFocusScope } from '../lib/focusScope';
 
@@ -363,6 +364,7 @@ export function NetworkMap({ shared, fill = false }: { shared: Shared; fill?: bo
           {full ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
         </svg>
       </button>
+      <KofiSupport variant="fab" message={t('kofiCta')} className="absolute bottom-[5.5rem] right-[max(0.75rem,env(safe-area-inset-right))] z-500 sm:bottom-7" />
       {!overview && !failed && (
         <p role="status" className="absolute bottom-16 left-1/2 z-500 -translate-x-1/2 rounded-xl bg-white/95 px-3 py-2 text-xs font-medium text-slate-600 shadow-md dark:bg-slate-900/95 dark:text-slate-300" data-testid="network-loading">
           {t('mapLoadingLines')}

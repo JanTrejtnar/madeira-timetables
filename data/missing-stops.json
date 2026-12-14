@@ -2050,7 +2050,7 @@
     {
       "name": "Tranqual",
       "code": null,
-      "status": "corridor_osm_match",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 2,
       "lines": [
@@ -2060,7 +2060,7 @@
     {
       "name": "Vera Cruz",
       "code": null,
-      "status": "corridor_osm_match",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 2,
       "lines": [

@@ -13,9 +13,25 @@ function Cup({ className = 'size-4' }: { className?: string }) {
 
 /**
  * A quiet donation prompt linking to Ko-fi: `card` (a bordered row with a message and a call to action, under a useful result) or
- * `icon` (a round header button, `message` = its label), `inline` (one small line, for the footer: `message` is the whole sentence and `ctaText` is not shown). No Ko-fi widget script is loaded.
+ * `fab` (a floating round button for a map), `icon` (a round header button, `message` = its label), `inline` (one small line, for the footer: `message` is the whole sentence and `ctaText` is not shown). No Ko-fi widget script is loaded.
  */
-export function KofiSupport({ message, ctaText, variant = 'card', className = '' }: { message: string; ctaText?: string; variant?: 'card' | 'inline' | 'icon'; className?: string }) {
+export function KofiSupport({ message, ctaText, variant = 'card', className = '' }: { message: string; ctaText?: string; variant?: 'card' | 'inline' | 'icon' | 'fab'; className?: string }) {
+  if (variant === 'fab') {
+    // floating on a map: a small round button, half transparent until hovered; `className` positions it
+    return (
+      <a
+        href={KOFI_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={message}
+        title={message}
+        data-testid="kofi-fab"
+        className={`flex size-10 items-center justify-center rounded-full bg-white/85 text-slate-500 shadow-md ring-1 ring-slate-200 backdrop-blur-sm transition hover:bg-white hover:text-sky-700 hover:ring-sky-300 dark:bg-slate-900/85 dark:text-slate-400 dark:ring-slate-700 dark:hover:bg-slate-900 dark:hover:text-sky-300 ${className}`}
+      >
+        <Cup className="size-5" />
+      </a>
+    );
+  }
   if (variant === 'icon') {
     // header button: the message is its accessible name and tooltip
     return (
