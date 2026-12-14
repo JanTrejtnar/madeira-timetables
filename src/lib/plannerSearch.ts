@@ -5,7 +5,7 @@ import { CITY_PREFIX, PARISH_PREFIX, hubsNear, nearbyStopNodes, nodeIdsOfKeys, n
 import { isPoiKey } from './places';
 import type { Picked } from './plannerForm';
 import { planRaptor } from './raptorAdapter';
-import { leg, type Itinerary, type Plan } from './router';
+import { direct as allDirect, leg, routeGuard, type Itinerary, type Plan } from './router';
 import { walkTo } from './walk';
 
 /** a picked stop also stands for the stops this many minutes away on foot */
@@ -202,6 +202,25 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
   // (offered as it is, from its own start); the traveller chose any stop of the town as the start
   if (cityStart) {
     found = { ...found, transfers: found.transfers.filter((it) => !A.has(it.legs[1].trip.nodes[it.legs[1].fromPos])) };
+  }
+  // A whole parish prefers its centre (above), but it is still the whole parish: a line that serves the parish only at another of its stops (line 6 at "Arco
+  // São Jorge", while the centre chosen was "Cabanas") is a direct bus too. The next bus of every such line joins the list, as the stop search would show it.
+  // (a whole municipality likewise, Funchal excepted: for the capital the centre is the point, a bus from a suburb is not "from Funchal")
+  const isWhole = (p: Picked) => !p.pt && (!!p.key?.startsWith(PARISH_PREFIX) || (!!p.key?.startsWith(CITY_PREFIX) && p.key !== `${CITY_PREFIX}Funchal`));
+  const wholeStart = isWhole(from);
+  const wholeEnd = isWhole(to);
+  if ((wholeStart || wholeEnd)) {
+    const S = wholeStart ? A : started;
+    const E = wholeEnd ? B : prefB ?? B;
+    const listed = new Set(found.direct.flatMap((it) => [it.legs[0].trip.line.id, ...(it.legs[0].also ?? []).map((x) => x.line.id)]));
+    const extra: Itinerary[] = [];
+    for (const it of allDirect(trips, S, E, at, walkIn, walkOut, routeGuard(net, S, E))) {
+      const id = it.legs[0].trip.line.id;
+      if (listed.has(id) || it.depart > at + 1440) continue;
+      listed.add(id);
+      extra.push(it);
+    }
+    if (extra.length) found = { ...found, direct: [...found.direct, ...extra].sort((a, b) => a.depart - b.depart || a.finish - b.finish) };
   }
   const missing = na.place && A.size === 0 ? from.text : nb.place && B.size === 0 ? to.text : null;
   const far = na.widened ? from.text : nb.widened ? to.text : null;

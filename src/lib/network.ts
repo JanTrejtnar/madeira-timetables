@@ -472,6 +472,12 @@ export function parishCentre(net: Network, groupKey: string): Set<number> {
   const out = new Set<number>();
   const named = PARISH_CENTRES[norm(parishName(label))];
   if (named) for (const id of members) if (named.some((n) => norm(n) === net.nodes[id].key)) out.add(id);
+  // a stop that bears the name of the parish is its village ("Arco São Jorge" in Arco de São Jorge, not Cabanas, which more lines pass)
+  if (!out.size) {
+    const bare = (x: string) => norm(x).split(' ').filter((w) => !['de', 'do', 'da', 'dos', 'das'].includes(w)).map((w) => (w === 's' ? 'sao' : w)).join(' ');
+    const want = bare(parishName(label));
+    for (const id of members) if (bare(net.nodes[id].name) === want) out.add(id);
+  }
   if (!out.size && members.length) {
     const served = new Map<number, number>();
     for (const ids of net.dirNodes.values()) for (const id of new Set(ids)) served.set(id, (served.get(id) ?? 0) + 1);

@@ -20,9 +20,12 @@ describe.skipIf(!existsSync(file))('parish as a destination, short trips (real d
       const r = runSearch(net, trips, { text: 'Funchal', key: suggest(net, data.lines, 'funchal').find((s) => s.group)!.key }, { text: 'Camacha', key: camacha.key }, at, false)!;
       const first = [...r.plan.direct, ...r.plan.transfers].slice(0, 5);
       expect(first.length).toBeGreaterThan(0);
+      // a bus that reaches the village alights there; another stop of the parish is offered only for a line that never reaches the village
+      const centreLines = new Set([...r.plan.direct, ...r.plan.transfers].filter((it) => ['largo da achada', 'igreja da camacha'].includes(net.nodes[it.legs.at(-1)!.trip.nodes[it.legs.at(-1)!.toPos]].key)).map((it) => it.legs.at(-1)!.trip.line.id));
       for (const it of first) {
         const last = it.legs.at(-1)!;
-        expect(['largo da achada', 'igreja da camacha']).toContain(net.nodes[last.trip.nodes[last.toPos]].key);
+        const key = net.nodes[last.trip.nodes[last.toPos]].key;
+        if (!['largo da achada', 'igreja da camacha'].includes(key)) expect(centreLines.has(last.trip.line.id), `${last.trip.line.number} alights at ${key}`).toBe(false);
       }
     }
   }, 60_000);
@@ -161,9 +164,11 @@ describe.skipIf(!existsSync(file))('parish as a destination, short trips (real d
       const r = runSearch(net, trips, { text: 'Funchal', key: city.key }, { text: 'Ponta do Pargo', key: pargo.key }, at, false)!;
       const first = [...r.plan.direct, ...r.plan.transfers].slice(0, 5);
       expect(first.length).toBeGreaterThan(0);
+      const villageLines = new Set([...r.plan.direct, ...r.plan.transfers].filter((it) => /^ponta pargo/.test(net.nodes[it.legs.at(-1)!.trip.nodes[it.legs.at(-1)!.toPos]].key)).map((it) => it.legs.at(-1)!.trip.line.id));
       for (const it of first) {
         const last = it.legs.at(-1)!;
-        expect(net.nodes[last.trip.nodes[last.toPos]].key).toMatch(/^ponta pargo/);
+        const key = net.nodes[last.trip.nodes[last.toPos]].key;
+        if (!/^ponta pargo/.test(key)) expect(villageLines.has(last.trip.line.id), `${last.trip.line.number} alights at ${key}`).toBe(false);
       }
     }
   }, 60_000);
