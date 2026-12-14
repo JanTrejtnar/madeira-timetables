@@ -13,9 +13,25 @@ function Cup({ className = 'size-4' }: { className?: string }) {
 
 /**
  * A quiet donation prompt linking to Ko-fi: `card` (a bordered row with a message and a call to action, under a useful result) or
- * `inline` (one small line, for the footer: `message` is the whole sentence and `ctaText` is not shown). No Ko-fi widget script is loaded.
+ * `icon` (a round header button, `message` = its label), `inline` (one small line, for the footer: `message` is the whole sentence and `ctaText` is not shown). No Ko-fi widget script is loaded.
  */
-export function KofiSupport({ message, ctaText, variant = 'card', className = '' }: { message: string; ctaText?: string; variant?: 'card' | 'inline'; className?: string }) {
+export function KofiSupport({ message, ctaText, variant = 'card', className = '' }: { message: string; ctaText?: string; variant?: 'card' | 'inline' | 'icon'; className?: string }) {
+  if (variant === 'icon') {
+    // header button: the message is its accessible name and tooltip
+    return (
+      <a
+        href={KOFI_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={message}
+        title={message}
+        data-testid="kofi-header"
+        className={`flex size-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-sky-700 dark:hover:bg-slate-800 dark:hover:text-sky-300 ${className}`}
+      >
+        <Cup className="size-5" />
+      </a>
+    );
+  }
   if (variant === 'inline') {
     return (
       <a

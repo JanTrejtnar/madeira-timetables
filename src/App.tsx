@@ -431,6 +431,7 @@ export function App() {
               </h1>
               <div className="flex items-center gap-1.5">
                 <LangMenu lang={lang} onChange={setLang} />
+                <KofiSupport variant="icon" message={t('kofiCta')} />
                 <button
                   type="button"
                   onClick={toggleSettings}
