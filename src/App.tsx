@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pruneShapeCache, useDataset } from './data';
 import { LangContext, initialLang, makeT, type Lang } from './i18n';
+import { KofiSupport } from './components/KofiSupport';
 import { LangMenu } from './components/LangMenu';
 import { SettingsTab } from './components/SettingsTab';
 import { isFareCard, type FareCard } from './lib/fare';
@@ -512,6 +513,7 @@ export function App() {
                 )}
               </ErrorBoundary>
             )}
+            {data && !(tab === 'map' && !desktop && !route) && <KofiSupport variant="line" message={t('kofiFooter')} ctaText={t('kofiFooterCta')} testid="kofi-footer" className="mt-8" />}
           </main>
         </aside>
 

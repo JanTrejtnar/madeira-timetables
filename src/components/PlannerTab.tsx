@@ -3,6 +3,7 @@ import { useT } from '../i18n';
 import type { Picked } from '../lib/plannerForm';
 import type { Shared } from './common';
 import { ConnectionDetail } from './Connection';
+import { KofiSupport } from './KofiSupport';
 import { MapPicker, RouteMap } from './LazyMaps';
 import { TripShortcuts } from './TripShortcuts';
 import { ConnectionList } from './planner/ConnectionList';
@@ -52,6 +53,7 @@ export function PlannerTab({ shared }: { shared: Shared }) {
       <ResultNotices shared={shared} searched={p.searched} pending={p.pending} failed={p.failed} onRetry={p.retry} result={p.result} empty={p.empty} onResetFilters={() => p.patch({ ops: [], directOnly: false, type: 'all' })} />
       <ConnectionList shared={shared} p={p} />
       {estimatedNote}
+      {p.all.length > 0 && <KofiSupport message={t('kofiResult')} ctaText={t('kofiResultCta')} testid="kofi-result" />}
       {pickFor && (
         <MapPicker
           shared={shared}
