@@ -343,10 +343,11 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
   }, [endStops, initialEnds, footSig, t]);
   // the stops of the selected trip in driving order with "called at / skipped": the road line does not drive into a side road to a skipped stop
   const tripPts = useMemo(() => {
-    if (!dir || !sel?.trip) return undefined;
-    const stops = dir.stops.flatMap((s, i) => (s.lat !== undefined && s.lon !== undefined ? [{ at: [s.lat, s.lon] as [number, number], calls: !!stopTimes[i] }] : []));
+    if (!dir || !sel?.trip || !shownAll) return undefined;
+    // a "Via" place counts as called: a short trip that ends at the place (Santana > Ilha) is drawn up to it
+    const stops = shownAll.stops.flatMap((s, i) => (s.lat !== undefined && s.lon !== undefined ? [{ at: [s.lat, s.lon] as [number, number], calls: shownAll.srcIdx[i] === null || !!stopTimes[shownAll.srcIdx[i]!] }] : []));
     return stops.some((s) => !s.calls) ? { stops } : undefined;
-  }, [dir, sel, stopTimes]);
+  }, [dir, sel, stopTimes, shownAll]);
   const layers = useMemo<MapLayer[]>(() => (dir ? [{ shapeId: dir.shapeId, stops: shownStops, color: lineColor(line), ...(tripPts ? { trip: tripPts } : {}), ...(pins.length ? { pins } : {}), ...(detours.length ? { detours } : {}), ...(rideShown ? { served: rideShown, ride: { stops: shownStops.map((s) => (s.lat !== undefined && s.lon !== undefined ? ([s.lat, s.lon] as [number, number]) : null)), ...rideShown } } : {}) }] : []), [dir, line, shownStops, detours, rideShown, pins, tripPts]);
   // on desktop the route is drawn on the big map next to the sidebar, on mobile it is shown inline
   const { desktop, setMap } = shared;
