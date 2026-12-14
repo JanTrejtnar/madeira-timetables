@@ -1249,6 +1249,13 @@
       "lat": 32.67319107416557,
       "lon": -17.06428240057993,
       "locationPrecision": "exact"
+    },
+    {
+      "name": "Seixal",
+      "label": "Seixal, position verified on site and given by the maintainer (32.82280543, -17.10690485); the same stop for both directions",
+      "lat": 32.822805426205846,
+      "lon": -17.10690484638595,
+      "locationPrecision": "exact"
     }
   ],
   "funchalTerminals": {

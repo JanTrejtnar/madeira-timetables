@@ -560,17 +560,6 @@
       ]
     },
     {
-      "name": "Seixal",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 20,
-      "lines": [
-        "139",
-        "250"
-      ]
-    },
-    {
       "name": "Cabo",
       "code": null,
       "status": "corridor_osm_match",
