@@ -41,7 +41,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = {};
   let fetched = 0;
   let kept = 0;
-  const OFF_LINE_M = 300; // a called stop further than this from the polyline of its direction gets a road of its own (nearer ones are joined by a short link)
+  const OFF_LINE_M = 120; // a called stop further than this (the map joins it by a dashed link beyond OFF_ROAD_MIN_M) from the polyline of its direction gets a road of its own
   const nearest = (poly, p, from) => {
     let best = from;
     let bd = Infinity;

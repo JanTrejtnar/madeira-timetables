@@ -513,7 +513,14 @@ export function App() {
                 )}
               </ErrorBoundary>
             )}
-            <footer className="mt-8 flex justify-center">
+            <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                {t('footerBy')}{' '}
+                <a href="https://www.jantrejtnar.cz" target="_blank" rel="noopener noreferrer" data-testid="author-link" className="font-medium underline-offset-2 hover:text-sky-700 hover:underline dark:hover:text-sky-300">
+                  Jan Trejtnar
+                </a>
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
               <KofiSupport variant="inline" message={t('kofiFooter')} />
             </footer>
           </main>

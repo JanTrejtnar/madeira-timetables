@@ -239,7 +239,8 @@ export function RouteMap({ layers, focus = null, me = null, fill = false, onStop
               casedLine(group, cut.ride, style, 6);
             } else casedLine(group, full, style);
             // a stop the line does not touch is joined to it by a dashed link (the route must not look as if the bus ignored the place)
-            const placed = layer.stops.flatMap((s) => (s.lat !== undefined && s.lon !== undefined ? [[s.lat, s.lon] as [number, number]] : []));
+            // a "Via" place is a locality, not a stop: the road runs through its neighbourhood, no link is drawn to its centre
+            const placed = layer.stops.flatMap((s) => (s.lat !== undefined && s.lon !== undefined && !s.via ? [[s.lat, s.lon] as [number, number]] : []));
             for (const link of offRoadLinks(full, placed)) L.polyline(link, { color: layer.color, weight: 2, opacity: 0.8, dashArray: '2 6', lineCap: 'round', interactive: false }).addTo(group);
             fit();
           })
