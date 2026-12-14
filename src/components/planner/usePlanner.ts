@@ -20,6 +20,8 @@ const scroller = () => document.getElementById('scroller');
  * The planner's state apart from the form fields: the day and its trips, the search and its results, the connection opened in the detail
  * page, the "earlier / later connections" paging and the recent-trips bookkeeping. The search itself is `runSearch` (lib/plannerSearch.ts).
  */
+const NO_ITINERARIES: Itinerary[] = []; // one array, so `all` below is not rebuilt on every render
+
 export function usePlanner(shared: Shared) {
   const { planner, setPlanner, applied, commit } = shared;
   const { time, ops, directOnly, type } = planner;
@@ -121,13 +123,17 @@ export function usePlanner(shared: Shared) {
     return dTo.pt ?? (last && result?.ext.to && !result.ext.to.base.has(last.trip.nodes[last.toPos]) ? result.ext.to.pt : undefined);
   };
   const empty = !!result && !result.plan.direct.length && !result.plan.transfers.length;
-  const all = useMemo(
-    () =>
-      result
-        ? [...result.plan.direct.map((it, i) => ({ key: `d${i}`, it })), ...result.plan.transfers.map((it, i) => ({ key: `t${i}`, it }))].sort((a, b) => a.it.depart - b.it.depart || a.it.finish - b.it.finish)
-        : [],
-    [result],
-  );
+  // connections added by "earlier / later" probes inside the shown day: they join the list instead of replacing it
+  const [more, setMore] = useState<{ sig: string; itins: Itinerary[] }>({ sig: '', itins: [] });
+  const extra = more.sig === searchSig ? more.itins : NO_ITINERARIES;
+  const all = useMemo(() => {
+    if (!result) return [];
+    const sigOf = (it: Itinerary) => it.legs.map((l) => `${l.trip.line.id}:${l.trip.dirIndex}:${l.depart}:${l.arrive}`).join('>');
+    const base = [...result.plan.direct.map((it, i) => ({ key: `d${i}`, it })), ...result.plan.transfers.map((it, i) => ({ key: `t${i}`, it }))];
+    const seen = new Set(base.map((x) => sigOf(x.it)));
+    const added = extra.filter((it) => !seen.has(sigOf(it))).map((it, i) => ({ key: `m${i}`, it }));
+    return [...base, ...added].sort((a, b) => a.it.depart - b.it.depart || a.it.finish - b.it.finish);
+  }, [result, extra]);
   const anyEstimated = all.some(({ it }) => it.legs.some((l) => l.departEstimated || l.arriveEstimated));
   const selected = all.find((x) => x.key === openKey) ?? all[0];
   const opened = openKey !== null && selected?.key === openKey ? selected : null;
@@ -153,6 +159,15 @@ export function usePlanner(shared: Shared) {
     const r = await run(abs - 1440 * k, k);
     return r ? [...r.plan.direct, ...r.plan.transfers].map((x) => x.depart + 1440 * k) : [];
   };
+  // a probe inside the shown day: its connections are added to the list (the day's frame is the same, so the stop times stay right)
+  const addFrom = async (abs: number, keep: (depart: number) => boolean): Promise<boolean> => {
+    if (abs < 0 || abs >= 1440) return false;
+    const r = await run(abs);
+    const fresh = r ? [...r.plan.direct, ...r.plan.transfers].filter((it) => keep(it.depart)) : [];
+    if (!fresh.length) return false;
+    setMore((m) => ({ sig: searchSig, itins: [...(m.sig === searchSig ? m.itins : []), ...fresh] }));
+    return true;
+  };
   // how many days the paging may skip over a stretch without service (a holiday, a line that does not run) before it gives up
   const PAGING_DAYS = 3;
   const later = async () => {
@@ -163,6 +178,7 @@ export function usePlanner(shared: Shared) {
     try {
       for (let day = 0; day < PAGING_DAYS; day++) {
         const from = at + 1440 * day;
+        if (day === 0 && (await addFrom(from, (d) => d > it.depart))) return;
         if ((await probe(from)).some((d) => d > it.depart)) return moveTo(from);
       }
       setSpentAt({ ...spent, sig: searchSig, late: true });
@@ -180,6 +196,7 @@ export function usePlanner(shared: Shared) {
       // widen the look-back until something earlier turns up (over midnight into the day before)
       for (const back of [90, 240, 720, 1440, 2880, 4320]) {
         const at = it.depart - leadWalk(it) - back;
+        if (await addFrom(at, (d) => d < it.depart)) return;
         if ((await probe(at)).some((d) => d < it.depart)) return moveTo(at);
       }
       setSpentAt({ ...spent, sig: searchSig, early: true });

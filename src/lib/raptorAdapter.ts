@@ -4,7 +4,7 @@
 import { dwellsAt, type Network, type Trip } from './network';
 import {
   HUB_DETOUR_M, MAX_WAIT, MAX_WAIT_FALLBACK, MIN_TRANSFER, MIN_TRANSFER_ESTIMATED, TRANSFER_PENALTY,
-  lastHop, leg, routeGuard, shortHop, type Itinerary, type Plan, type WalkIn, type WalkOut,
+  direct as allDirect, lastHop, leg, routeGuard, shortHop, type Itinerary, type Plan, type WalkIn, type WalkOut,
 } from './router';
 import { buildRaptorIndex, raptor, type RaptorHooks, type RaptorIndex, type RaptorJourney, type RaptorTrip } from './raptor';
 
@@ -211,5 +211,34 @@ export function planRaptor(net: Network, trips: readonly Trip[], from: Set<numbe
     transfers = search(MAX_WAIT, true).transfers;
     if (!transfers.length) transfers = search(MAX_WAIT_FALLBACK, true).transfers;
   }
-  return { direct: direct.slice(0, DIRECT_SHOWN), transfers: transfers.slice(0, 6) };
+  direct = withEveryDirect(direct, allDirect(trips as Trip[], from, to, departAt, walkIn, walkOut, routeGuard(net, from, to)), departAt);
+  return { direct, transfers: transfers.slice(0, 6) };
+}
+
+/**
+ * RAPTOR keeps only the best journey per departure, so a slower bus that leaves before a faster one (142 Funchal > Ponta Pargo before 80, 20 before 651 to Santo
+ * da Serra) never reached the list. A traveller wants every direct bus, so those of the exhaustive search (`direct()` in router.ts: every trip, no dominance) are added;
+ * the same bus (same arrival at the same stop) is listed once, as RAPTOR found it. The first DIRECT_SHOWN leave in time order; a line that runs the way
+ * later in the next 24 hours but has none among them is added with its next bus, so no line is missing from the list.
+ */
+function withEveryDirect(found: Itinerary[], every: Itinerary[], departAt: number): Itinerary[] {
+  const lastNode = (it: Itinerary) => it.legs[0].trip.nodes[it.legs[0].toPos];
+  const key = (it: Itinerary) => `${it.legs[0].arrive}|${lastNode(it)}`;
+  const seen = new Set(found.map(key));
+  const all = [...found];
+  for (const it of every) {
+    if (seen.has(key(it))) continue;
+    seen.add(key(it));
+    all.push(it);
+  }
+  all.sort((a, b) => a.depart - b.depart || a.finish - b.finish);
+  const shown = all.slice(0, DIRECT_SHOWN);
+  const lines = new Set(shown.map((it) => it.legs[0].trip.line.id));
+  for (const it of all.slice(DIRECT_SHOWN)) {
+    const id = it.legs[0].trip.line.id;
+    if (lines.has(id) || it.depart > departAt + 1440) continue;
+    lines.add(id);
+    shown.push(it);
+  }
+  return shown;
 }

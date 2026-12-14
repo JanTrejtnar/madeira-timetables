@@ -152,21 +152,24 @@ export function detoursFor(routes: ViaRoutes | undefined, dirIndex: number, note
 }
 
 /**
- * Road routes (key `skip|dirIndex|a|b`) of the stretches between stop `a` and stop `b` that a trip drives another way than the stopping trips
- * (an express trip on the expressway): used only by a trip that calls at `a` and `b` and at no stop between them. `called[i]`: the trip calls at stop i.
+ * Road routes (key `skip|dirIndex|a|b` or `skip|dirIndex|a|b|w1,w2`) of the stretches between stop `a` and stop `b` that a trip drives another way than the stopping trips
+ * (an express trip on the expressway; a trip into a spur the polyline does not enter, `w` = the stops it calls at there): used only by a trip that calls at `a` and `b`
+ * and at no stop between them, or at exactly the stops `w`. `called[i]`: the trip calls at stop i.
  */
 export function skipDetoursFor(routes: ViaRoutes | undefined, dirIndex: number, called: readonly boolean[]): ViaRoute[] {
   if (!routes) return [];
   const out: ViaRoute[] = [];
   for (const [key, r] of Object.entries(routes)) {
-    const m = /^skip\|(\d+)\|(\d+)\|(\d+)$/.exec(key);
+    const m = /^skip\|(\d+)\|(\d+)\|(\d+)(?:\|([\d,]+))?$/.exec(key);
     if (!m || +m[1] !== dirIndex) continue;
     const a = +m[2];
     const b = +m[3];
     if (!called[a] || !called[b]) continue;
-    let skipsAll = true;
-    for (let i = a + 1; i < b; i++) if (called[i]) skipsAll = false;
-    if (skipsAll) out.push(r);
+    // the stops called between a and b are exactly those the road runs through (none for a plain skipped stretch)
+    const via = new Set(m[4] ? m[4].split(',').map(Number) : []);
+    let same = true;
+    for (let i = a + 1; i < b; i++) if (!!called[i] !== via.has(i)) same = false;
+    if (same) out.push(r);
   }
   return out;
 }
@@ -186,9 +189,13 @@ export function spliceDetours(shape: [number, number][], detours: readonly ViaRo
   };
   const found = detours
     .map((r) => {
+      // the stored vertex indexes name the right pass when the road goes by the same place twice (a village loop)
+      if (r.ai !== undefined && r.bi !== undefined && shape[r.ai] && shape[r.bi] && sq(shape[r.ai], r.a) < 1e-10 && sq(shape[r.bi], r.b) < 1e-10 && r.bi >= r.ai) return { r, from: r.ai, to: r.bi };
       const a = nearest(r.a, 0);
       const b = nearest(r.b, a.i);
-      return a.d < 1e-6 && b.d < 1e-6 && b.i > a.i ? { r, from: a.i, to: b.i } : null;
+      // a loop that starts and ends at the same place (a village the bus drives round and back to the stop) has one anchor vertex
+      const loop = r.a[0] === r.b[0] && r.a[1] === r.b[1];
+      return a.d < 1e-6 && b.d < 1e-6 && (b.i > a.i || (loop && b.i === a.i)) ? { r, from: a.i, to: b.i } : null;
     })
     .filter((x): x is { r: ViaRoute; from: number; to: number } => x !== null)
     .sort((x, y) => x.from - y.from);

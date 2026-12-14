@@ -167,9 +167,38 @@ export function skipPairs(d) {
   }
   return [...pairs.values()];
 }
-export const skipKey = (dir, a, b) => `skip|${dir}|${a}|${b}`;
-/** Identity of a skipped stretch: a stored road route is used only while its two end stops have not moved. */
-export const skipSig = (d, a, b) => `${d.stops[a].lat},${d.stops[a].lon};${d.stops[b].lat},${d.stops[b].lon}`;
+/** `w`: indexes of the stops the road runs through between a and b (a spur the line's polyline does not enter); none for a plain skipped stretch */
+export const skipKey = (dir, a, b, w = []) => `skip|${dir}|${a}|${b}${w.length ? `|${w.join(',')}` : ''}`;
+/** Identity of a skipped stretch: a stored road route is used only while its end stops (and the stops between them it runs through) have not moved. */
+export const skipSig = (d, a, b, w = []) => [a, ...w, b].map((i) => `${d.stops[i].lat},${d.stops[i].lon}`).join(';');
+
+/**
+ * Stretches of trips that call at a stop the polyline of the direction does not pass (the polyline follows the stops most trips call at; "Jardim do Mar" lies on a
+ * coast road of its own beside the plateau road through Raposeira): [a, b, w] = the called stop before, the called stop after, and the off-polyline called stops between.
+ * `farM`: how far from the polyline a stop counts as off it.
+ */
+export function offRuns(d, poly, farM = 150) {
+  const near = (s) => {
+    let best = Infinity;
+    for (const p of poly) { const m = haversineKm([s.lat, s.lon], p) * 1000; if (m < best) best = m; }
+    return best;
+  };
+  const off = d.stops.map((s) => (has(s) ? null : undefined));
+  d.stops.forEach((s, i) => { if (has(s)) off[i] = near(s) > farM; });
+  const runs = new Map();
+  for (const t of d.trips ?? []) {
+    const called = [];
+    t.times.forEach((x, i) => { if (x && has(d.stops[i])) called.push(i); });
+    for (let k = 0; k < called.length; k++) {
+      if (!off[called[k]]) continue;
+      let e = k;
+      while (e + 1 < called.length && off[called[e + 1]]) e++;
+      if (k > 0 && e + 1 < called.length) runs.set(`${called[k - 1]}|${called[e + 1]}|${called.slice(k, e + 1).join(',')}`, [called[k - 1], called[e + 1], called.slice(k, e + 1)]);
+      k = e;
+    }
+  }
+  return [...runs.values()];
+}
 
 /**
  * `line.viaRoutes[code|dir|after] = { a, b, pts }`: the road route through the via places of a stretch (data/via-routes.json,
@@ -192,10 +221,15 @@ export function attachViaRoutes(lines, store) {
       });
     }
     l.directions.forEach((d, di) => {
-      for (const [a, b] of skipPairs(d)) {
-        const e = store.routes?.[`${l.id}|${skipKey(di, a, b)}`];
-        if (!e || e.none || e.sig !== skipSig(d, a, b)) continue;
-        (l.viaRoutes ??= {})[skipKey(di, a, b)] = { a: e.a, b: e.b, pts: e.pts };
+      for (const key of Object.keys(store.routes ?? {})) {
+        const m = key.startsWith(`${l.id}|skip|${di}|`) ? /^\d+\|skip\|\d+\|(\d+)\|(\d+)(?:\|([\d,]+))?$/.exec(key) : null;
+        if (!m) continue;
+        const a = +m[1];
+        const b = +m[2];
+        const w = m[3] ? m[3].split(',').map(Number) : [];
+        const e = store.routes[key];
+        if (!e || e.none || !d.stops[a] || !d.stops[b] || w.some((i) => !d.stops[i]) || e.sig !== skipSig(d, a, b, w)) continue;
+        (l.viaRoutes ??= {})[key.slice(String(l.id).length + 1)] = { a: e.a, b: e.b, ...(e.ai !== undefined ? { ai: e.ai, bi: e.bi } : {}), pts: e.pts };
         n++;
       }
     });

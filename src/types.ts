@@ -129,6 +129,9 @@ export interface ViaRoute {
   /** the polyline points the route replaces between (nearest points) */
   a: [number, number];
   b: [number, number];
+  /** vertex indexes of a and b on the polyline when the road passes the same place twice (a village loop): the right pass; else the nearest points are used */
+  ai?: number;
+  bi?: number;
   pts: [number, number][];
 }
 

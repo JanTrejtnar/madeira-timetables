@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { placesSig, routeKey, skipPairs, skipKey, skipSig } from './lib-via.mjs';
+import { offRuns, placesSig, routeKey, skipPairs, skipKey, skipSig } from './lib-via.mjs';
 import { haversineKm, localSq } from '../shared/geo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,6 +41,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = {};
   let fetched = 0;
   let kept = 0;
+  const OFF_LINE_M = 300; // a called stop further than this from the polyline of its direction gets a road of its own (nearer ones are joined by a short link)
   const nearest = (poly, p, from) => {
     let best = from;
     let bd = Infinity;
@@ -49,6 +50,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (d2 < bd) { bd = d2; best = i; }
     }
     return best;
+  };
+  /** index of each stop's vertex on the polyline, in driving order (a road passing the same place twice - a village loop - is matched at the right pass) */
+  const stopIdx = (poly, d) => {
+    let at = 0;
+    return d.stops.map((x) => {
+      if (x.lat === undefined || x.lon === undefined) return null;
+      const i = nearest(poly, [x.lat, x.lon], at);
+      // a stop far from the polyline (a spur the polyline does not enter) must not pull the later stops ahead
+      if (hav(poly[i], [x.lat, x.lon]) * 1000 > OFF_LINE_M) return null;
+      return (at = i);
+    });
   };
   /** p is (still) a vertex of the polyline */
   const anchored = (poly, p) => localSq(poly[nearest(poly, p, 0)], p) < 1e-10;
@@ -101,7 +113,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const MIN_SAVING_KM = 0.4; // a skipped spur (Terra Chã on line 139) or a skipped loop of the road saves only a few hundred metres
   const MIN_STRAIGHT = 0.25; // below this the shape between the two stops is mostly a loop (e.g. 139: Encumeada before the tunnel stop, the shape goes up and back down)
   const MIN_LOOP_KM = 1; // a winding shape and a road under 1 km between its stops: the bus drives the village loop (Curral das Freiras), no shortcut
-  const SKIP_RULE = 7; // bump when the thresholds change: stored "not shorter" verdicts are then decided again
+  // a called stop further than this from the polyline of its direction gets a road of its own (nearer ones are joined by a short link)
+  const sameAt = (p, q) => localSq(p, q) < 1e-10;
+  const SKIP_RULE = 10; // bump when the thresholds change: stored "not shorter" verdicts are then decided again
   // stretches that express trips skip: the road between the two stops they call at, when it is clearly shorter than the stopping trips' way
   // (Funchal -> Ribeira Brava on the expressway instead of through Câmara de Lobos and Estreito). Only a stretch of at least 0.8 km that the shortcut shortens by 0.4 km and 15 % is routed.
   for (const line of data.lines) {
@@ -110,11 +124,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const f = d.shapeId != null ? path.join(ROOT, 'public', 'data', 'shapes', `${d.shapeId}.json`) : null;
       if (!f || !existsSync(f)) continue;
       const poly = JSON.parse(readFileSync(f, 'utf8'));
+      const at = stopIdx(poly, d);
       for (const [ia, ib] of skipPairs(d)) {
         const key = `${line.id}|${skipKey(di, ia, ib)}`;
         const sig = skipSig(d, ia, ib);
-        const from = nearest(poly, [d.stops[ia].lat, d.stops[ia].lon], 0);
-        const to = nearest(poly, [d.stops[ib].lat, d.stops[ib].lon], from);
+        const from = at[ia];
+        const to = at[ib];
+        if (from === null || to === null) continue;
         let own = 0;
         for (let i = from + 1; i <= to; i++) own += hav(poly[i - 1], poly[i]);
         // a loop or hairpin (the two stops lie close together although the road between them is long) is not a shortcut the bus could take
@@ -122,16 +138,47 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         const straight = hav(poly[from], poly[to]);
         const winding = straight < own * MIN_STRAIGHT; // the shape doubles back (stop order of the data, hairpins): only a much shorter road counts
         const old = store.routes[key];
-        if (old?.sig === sig && !old.none && anchored(poly, old.a) && anchored(poly, old.b)) { out[key] = old; kept++; continue; }
+        if (old?.sig === sig && !old.none && sameAt(poly[from], old.a) && sameAt(poly[to], old.b)) { out[key] = { ...old, ai: from, bi: to }; kept++; continue; }
         if (old?.sig === sig && old.none && old.shapeId === d.shapeId && old.v === SKIP_RULE) { out[key] = old; kept++; continue; }
         const r = await osrm([{ p: [d.stops[ia].lat, d.stops[ia].lon], r: STOP_RADIUS_M }, { p: [d.stops[ib].lat, d.stops[ib].lon], r: STOP_RADIUS_M }]);
         await sleep(400);
         if (!r) { console.warn('no route', line.number, 'skip', di, ia, ib); continue; }
         // not clearly shorter: the stopping trips drive the same road
         if (r.km > own - MIN_SAVING_KM || r.km > own * (winding ? 0.65 : 0.85) || (winding && r.km < MIN_LOOP_KM)) { out[key] = { sig, none: true, shapeId: d.shapeId, v: SKIP_RULE }; continue; }
-        out[key] = { sig, a: poly[from], b: poly[to], km: +r.km.toFixed(2), pts: r.pts };
+        out[key] = { sig, a: poly[from], b: poly[to], ai: from, bi: to, km: +r.km.toFixed(2), pts: r.pts };
         fetched++;
         console.log(line.number, 'skip dir', di, d.stops[ia].name, '>', d.stops[ib].name, own.toFixed(1), 'km ->', r.km.toFixed(1), 'km', r.pts.length, 'points');
+      }
+    }
+  }
+  // trips that call at a stop the polyline of the direction does not pass (Jardim do Mar between Paúl do Mar and Estreito da Calheta): the road through it
+  for (const line of data.lines) {
+    for (let di = 0; di < line.directions.length; di++) {
+      const d = line.directions[di];
+      const f = d.shapeId != null ? path.join(ROOT, 'public', 'data', 'shapes', `${d.shapeId}.json`) : null;
+      if (!f || !existsSync(f)) continue;
+      const poly = JSON.parse(readFileSync(f, 'utf8'));
+      const at = stopIdx(poly, d);
+      for (const [ia, ib, w] of offRuns(d, poly, OFF_LINE_M)) {
+        const key = `${line.id}|${skipKey(di, ia, ib, w)}`;
+        const sig = skipSig(d, ia, ib, w);
+        const from = at[ia];
+        const to = at[ib];
+        if (from === null || to === null) continue;
+        const loop = hav([d.stops[ia].lat, d.stops[ia].lon], [d.stops[ib].lat, d.stops[ib].lon]) < 0.3; // the same stop before and after the spur
+        if (to < from || (to === from && !loop)) continue;
+        const old = store.routes[key];
+        if (old?.sig === sig && !old.none && sameAt(poly[from], old.a) && sameAt(poly[to], old.b)) { out[key] = { ...old, ai: from, bi: to }; kept++; continue; }
+        if (old?.sig === sig && old.none && old.shapeId === d.shapeId && old.v === SKIP_RULE) { out[key] = old; kept++; continue; }
+        let own = 0;
+        for (let i = from + 1; i <= to; i++) own += hav(poly[i - 1], poly[i]);
+        const r = await osrm([ia, ...w, ib].map((i) => ({ p: [d.stops[i].lat, d.stops[i].lon], r: STOP_RADIUS_M })));
+        await sleep(400);
+        // a route through an off-line stop that is absurdly long is a wrong position, not a road
+        if (!r || r.km > Math.max(own * 2, 6)) { out[key] = { sig, none: true, shapeId: d.shapeId, v: SKIP_RULE }; if (!r) console.warn('no route', line.number, 'spur', di, ia, w.join(','), ib); continue; }
+        out[key] = { sig, a: poly[from], b: poly[to], ai: from, bi: to, km: +r.km.toFixed(2), pts: r.pts };
+        fetched++;
+        console.log(line.number, 'spur dir', di, [ia, ...w, ib].map((i) => d.stops[i].name).join(' > '), own.toFixed(1), 'km ->', r.km.toFixed(1), 'km', r.pts.length, 'points');
       }
     }
   }

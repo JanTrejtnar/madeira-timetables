@@ -438,7 +438,7 @@ const clickOption = (page, re) => page.evaluate((src) => { const o = [...documen
   await page.close();
 }
 
-// ---- 10. "earlier / later connections" move the search time (URL), share button
+// ---- 10. "earlier / later connections" extend the list, share button
 {
   const q = '?from=Funchal&to=Curral%20das%20Freiras&date=2026-10-23&time=12:00';
   const { page, errors } = await open({ width: 1400, height: 900, deviceScaleFactor: 1 }, base + q);
@@ -450,19 +450,19 @@ const clickOption = (page, re) => page.evaluate((src) => { const o = [...documen
   const first0 = (await deps())[0];
   check('buttons for earlier and later connections are there', !!(await page.$('[data-testid=earlier-connections]')) && !!(await page.$('[data-testid=later-connections]')));
   const all0 = await deps();
+  const t0 = await urlTime();
   await page.click('[data-testid=later-connections]');
-  await sleep(700);
-  const t1 = await urlTime();
+  await sleep(900);
   const all1 = await deps();
-  check('"later" moves the URL time past the last connection shown and lists later ones', toMin(t1) > toMin(all0.at(-1)) - 1 && toMin(all1[0]) > toMin(all0.at(-1)), `${all0.join(' ')} -> ${t1} ${all1.join(' ')}`);
+  check('"later" keeps the connections shown and adds later ones below', all1.length > all0.length && all0.every((x) => all1.includes(x)) && all1.slice(0, all0.length).join() === all0.join(), `${all0.join(' ')} -> ${all1.join(' ')}`);
   await page.click('[data-testid=earlier-connections]');
-  await sleep(700);
+  await sleep(900);
   const all2 = await deps();
-  const t2 = await urlTime();
-  check('"earlier" lists connections before the first shown and updates the URL', toMin(all2[0]) < toMin(all1[0]) && toMin(t2) < toMin(t1), `${all1.join(' ')} -> ${t2} ${all2.join(' ')}`);
+  check('"earlier" keeps the list and adds earlier connections above', all2.length > all1.length && all1.every((x) => all2.includes(x)) && all2.slice(-all1.length).join() === all1.join(), `${all1.join(' ')} -> ${all2.join(' ')}`);
+  check('the list only grows (the search time in the URL stays)', (await urlTime()) === t0, `${t0} -> ${await urlTime()}`);
   await page.reload({ waitUntil: 'networkidle0' });
   await page.waitForSelector('[data-testid=connection]', { timeout: 8000 });
-  check('a reload keeps the moved time window', (await urlTime()) === t2 && (await deps()).join() === all2.join());
+  check('a reload shows the original search window again', (await urlTime()) === t0 && (await deps()).join() === all0.join());
   // share
   await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); window.__copied = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (v) => { window.__copied = v; } }, configurable: true }); });
   await page.click('[data-testid=connection]');
