@@ -1,3 +1,4 @@
+import { KofiSupport } from './components/KofiSupport';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pruneShapeCache, useDataset } from './data';
 import { LangContext, initialLang, makeT, type Lang } from './i18n';
@@ -512,6 +513,9 @@ export function App() {
                 )}
               </ErrorBoundary>
             )}
+            <footer className="mt-8 flex justify-center">
+              <KofiSupport variant="inline" message={t('kofiFooter')} />
+            </footer>
           </main>
         </aside>
 

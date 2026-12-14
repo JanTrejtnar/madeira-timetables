@@ -1,5 +1,6 @@
 import { useT } from '../../i18n';
 import { ConnectionCard } from '../Connection';
+import { KofiSupport } from '../KofiSupport';
 import type { Shared } from '../common';
 import { StepButton } from './StepButton';
 import type { PlannerState } from './usePlanner';
@@ -16,6 +17,7 @@ export function ConnectionList({ shared, p }: { shared: Shared; p: PlannerState 
         <ConnectionCard key={k} it={it} shared={shared} base={date} selected={selected?.key === k} onOpen={() => p.openConnection(k)} fromPt={p.fromPtOf(it)} toPt={p.toPtOf(it)} />
       ))}
       <StepButton onClick={p.later} spent={!!spent.late} busy={p.paging === 'late'} label={t('laterConnections')} spentLabel={t('noLater')} testid="later-connections" />
+      <KofiSupport message={t('kofiResults')} ctaText={t('kofiCta')} />
     </div>
   );
 }
