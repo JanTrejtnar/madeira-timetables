@@ -18,6 +18,7 @@ import type { MapFocus, MapLayer, Stop } from '../types';
 import { cutSpurs } from '../lib/spur';
 import { iconSvg } from './Icons';
 import { LocateFab, LocateHint } from './LocateControl';
+import { KofiSupport } from './KofiSupport';
 import { live, useLiveLocation } from '../lib/liveLocation';
 
 interface PopupLabels {
@@ -350,6 +351,7 @@ export function RouteMap({ layers, focus = null, me = null, fill = false, onStop
       )}
       <LocateFab status={loc.status} following={loc.following} onClick={loc.locate} className={full ? 'right-[max(0.75rem,env(safe-area-inset-right))] top-[max(4.25rem,calc(env(safe-area-inset-top)+3.5rem))]' : 'right-3 top-16'} />
       <LocateHint status={loc.status} />
+      <KofiSupport variant="fab" message={t('kofiCta')} className={`absolute z-500 ${full ? 'bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))]' : 'bottom-7 right-3'}`} />
       {legend.length > 1 && (
         <ul className="absolute bottom-6 left-3 z-500 flex max-w-[calc(100%-4.5rem)] flex-col gap-1 rounded-xl bg-white/95 p-1.5 text-xs shadow-md ring-1 ring-slate-200 dark:bg-slate-900/95 dark:ring-slate-700" data-testid="map-legend">
           {legend.map((l, i) => (
