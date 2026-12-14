@@ -112,6 +112,14 @@ function boardAtRealStop(net: Network, plan: Plan): Plan {
   });
 }
 
+const tripIds = new WeakMap<object, number>();
+let tripCount = 0;
+function tripId(t: object): number {
+  let id = tripIds.get(t);
+  if (id === undefined) tripIds.set(t, (id = ++tripCount));
+  return id;
+}
+
 /** moves the boarding of the first leg to the position `pick` names (null = keep), lists itineraries that become the same ride once */
 function reboard(plan: Plan, pick: (it: Itinerary) => number | null): Plan {
   const moveFirst = (it: Itinerary): Itinerary => {
@@ -124,7 +132,9 @@ function reboard(plan: Plan, pick: (it: Itinerary) => number | null): Plan {
   const once = (list: Itinerary[]) => {
     const seen = new Set<string>();
     return list.filter((it) => {
-      const key = it.legs.map((l) => `${l.trip.line.id}/${l.trip.dirIndex}/${l.trip.times[0]}/${l.fromPos}/${l.toPos}`).join('>');
+      // a trip is identified by the trip itself: `times[0]` is null for a trip that does not call at the first stop of its direction,
+      // so a key built from it merged different buses of one line (Seixal > Funchal at 00:30 lost the 12:30 and 14:40 of line 139)
+      const key = it.legs.map((l) => `${tripId(l.trip)}/${l.fromPos}/${l.toPos}`).join('>');
       return !seen.has(key) && !!seen.add(key);
     });
   };

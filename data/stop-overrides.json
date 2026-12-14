@@ -1256,6 +1256,66 @@
       "lat": 32.822805426205846,
       "lon": -17.10690484638595,
       "locationPrecision": "exact"
+    },
+    {
+      "name": "São Vicente",
+      "before": [
+        "Terra Chã",
+        "Rosário"
+      ],
+      "after": [
+        "Seixal",
+        "Fajã Areia"
+      ],
+      "label": "São Vicente, position measured on site and given by the maintainer (from Funchal towards Seixal); São Vicente has one platform per direction of travel",
+      "lat": 32.8028139,
+      "lon": -17.0462483,
+      "locationPrecision": "exact"
+    },
+    {
+      "name": "São Vicente",
+      "before": [
+        "Seixal",
+        "Fajã Areia"
+      ],
+      "after": [
+        "Terra Chã",
+        "Rosário"
+      ],
+      "label": "São Vicente, position measured on site and given by the maintainer (from Seixal towards Funchal); São Vicente has one platform per direction of travel",
+      "lat": 32.8033505,
+      "lon": -17.0457226,
+      "locationPrecision": "exact"
+    },
+    {
+      "name": "São Vicente (Partida)",
+      "before": [
+        "Terra Chã",
+        "Rosário"
+      ],
+      "after": [
+        "Seixal",
+        "Fajã Areia"
+      ],
+      "label": "São Vicente, position measured on site and given by the maintainer (from Funchal towards Seixal); São Vicente has one platform per direction of travel",
+      "lat": 32.8028139,
+      "lon": -17.0462483,
+      "locationPrecision": "exact"
+    },
+    {
+      "name": "São Vicente (Partida)",
+      "before": [
+        "Seixal",
+        "Fajã Areia"
+      ],
+      "after": [
+        "Terra Chã",
+        "Rosário"
+      ],
+      "label": "São Vicente, position measured on site and given by the maintainer (from Seixal towards Funchal); São Vicente has one platform per direction of travel",
+      "lat": 32.8033505,
+      "lon": -17.0457226,
+      "locationPrecision": "exact"
     }
   ],
   "funchalTerminals": {

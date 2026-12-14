@@ -237,18 +237,6 @@
       ]
     },
     {
-      "name": "São Vicente",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 63,
-      "lines": [
-        "139",
-        "250",
-        "6"
-      ]
-    },
-    {
       "name": "Santana",
       "code": null,
       "status": "name_match",
@@ -1673,16 +1661,6 @@
       "name": "Ribeira da Janela",
       "code": null,
       "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 3,
-      "lines": [
-        "139"
-      ]
-    },
-    {
-      "name": "São Vicente (Partida)",
-      "code": null,
-      "status": "name_match",
       "lineCount": 1,
       "tripCount": 3,
       "lines": [
