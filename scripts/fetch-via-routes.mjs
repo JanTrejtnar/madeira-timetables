@@ -97,8 +97,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       }
     }
   }
+  const MIN_SKIP_KM = 0.8; // shorter stretches are not worth a route
+  const MIN_SAVING_KM = 0.4; // a skipped spur (Terra Chã on line 139) or a skipped loop of the road saves only a few hundred metres
+  const MIN_STRAIGHT = 0.25; // below this the two stops lie close together although the road is long: a loop, not a shortcut
+  const SKIP_RULE = 4; // bump when the thresholds change: stored "not shorter" verdicts are then decided again
   // stretches that express trips skip: the road between the two stops they call at, when it is clearly shorter than the stopping trips' way
-  // (Funchal -> Ribeira Brava on the expressway instead of through Câmara de Lobos and Estreito). Only the stretch of at least 2 km is routed.
+  // (Funchal -> Ribeira Brava on the expressway instead of through Câmara de Lobos and Estreito). Only a stretch of at least 0.8 km that the shortcut shortens by 0.4 km and 15 % is routed.
   for (const line of data.lines) {
     for (let di = 0; di < line.directions.length; di++) {
       const d = line.directions[di];
@@ -113,15 +117,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         let own = 0;
         for (let i = from + 1; i <= to; i++) own += hav(poly[i - 1], poly[i]);
         // a loop or hairpin (the two stops lie close together although the road between them is long) is not a shortcut the bus could take
-        if (to <= from || own < 2 || hav(poly[from], poly[to]) < own * 0.3) continue;
+        if (to <= from || own < MIN_SKIP_KM || hav(poly[from], poly[to]) < own * MIN_STRAIGHT) continue;
         const old = store.routes[key];
         if (old?.sig === sig && !old.none && anchored(poly, old.a) && anchored(poly, old.b)) { out[key] = old; kept++; continue; }
-        if (old?.sig === sig && old.none && old.shapeId === d.shapeId) { out[key] = old; kept++; continue; }
+        if (old?.sig === sig && old.none && old.shapeId === d.shapeId && old.v === SKIP_RULE) { out[key] = old; kept++; continue; }
         const r = await osrm([{ p: [d.stops[ia].lat, d.stops[ia].lon], r: STOP_RADIUS_M }, { p: [d.stops[ib].lat, d.stops[ib].lon], r: STOP_RADIUS_M }]);
         await sleep(400);
         if (!r) { console.warn('no route', line.number, 'skip', di, ia, ib); continue; }
         // not clearly shorter: the stopping trips drive the same road
-        if (r.km > own - 2 || r.km > own * 0.8) { out[key] = { sig, none: true, shapeId: d.shapeId }; continue; }
+        if (r.km > own - MIN_SAVING_KM || r.km > own * 0.85) { out[key] = { sig, none: true, shapeId: d.shapeId, v: SKIP_RULE }; continue; }
         out[key] = { sig, a: poly[from], b: poly[to], km: +r.km.toFixed(2), pts: r.pts };
         fetched++;
         console.log(line.number, 'skip dir', di, d.stops[ia].name, '>', d.stops[ib].name, own.toFixed(1), 'km ->', r.km.toFixed(1), 'km', r.pts.length, 'points');
