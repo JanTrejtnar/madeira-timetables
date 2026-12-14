@@ -100,8 +100,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const MIN_SKIP_KM = 0.8; // shorter stretches are not worth a route
   const MIN_SAVING_KM = 0.4; // a skipped spur (Terra Chã on line 139) or a skipped loop of the road saves only a few hundred metres
   const MIN_STRAIGHT = 0.25; // below this the shape between the two stops is mostly a loop (e.g. 139: Encumeada before the tunnel stop, the shape goes up and back down)
-  const MIN_LOOP_KM = 1.5;
-  const SKIP_RULE = 6; // bump when the thresholds change: stored "not shorter" verdicts are then decided again
+  const MIN_LOOP_KM = 1; // a winding shape and a road under 1 km between its stops: the bus drives the village loop (Curral das Freiras), no shortcut
+  const SKIP_RULE = 7; // bump when the thresholds change: stored "not shorter" verdicts are then decided again
   // stretches that express trips skip: the road between the two stops they call at, when it is clearly shorter than the stopping trips' way
   // (Funchal -> Ribeira Brava on the expressway instead of through Câmara de Lobos and Estreito). Only a stretch of at least 0.8 km that the shortcut shortens by 0.4 km and 15 % is routed.
   for (const line of data.lines) {
@@ -120,7 +120,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         // a loop or hairpin (the two stops lie close together although the road between them is long) is not a shortcut the bus could take
         if (to <= from || own < MIN_SKIP_KM) continue;
         const straight = hav(poly[from], poly[to]);
-        if (straight < own * MIN_STRAIGHT && straight < MIN_LOOP_KM) continue; // two close stops with a long loop between them: the bus may really drive it
         const winding = straight < own * MIN_STRAIGHT; // the shape doubles back (stop order of the data, hairpins): only a much shorter road counts
         const old = store.routes[key];
         if (old?.sig === sig && !old.none && anchored(poly, old.a) && anchored(poly, old.b)) { out[key] = old; kept++; continue; }
@@ -129,7 +128,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         await sleep(400);
         if (!r) { console.warn('no route', line.number, 'skip', di, ia, ib); continue; }
         // not clearly shorter: the stopping trips drive the same road
-        if (r.km > own - MIN_SAVING_KM || r.km > own * (winding ? 0.65 : 0.85)) { out[key] = { sig, none: true, shapeId: d.shapeId, v: SKIP_RULE }; continue; }
+        if (r.km > own - MIN_SAVING_KM || r.km > own * (winding ? 0.65 : 0.85) || (winding && r.km < MIN_LOOP_KM)) { out[key] = { sig, none: true, shapeId: d.shapeId, v: SKIP_RULE }; continue; }
         out[key] = { sig, a: poly[from], b: poly[to], km: +r.km.toFixed(2), pts: r.pts };
         fetched++;
         console.log(line.number, 'skip dir', di, d.stops[ia].name, '>', d.stops[ib].name, own.toFixed(1), 'km ->', r.km.toFixed(1), 'km', r.pts.length, 'points');

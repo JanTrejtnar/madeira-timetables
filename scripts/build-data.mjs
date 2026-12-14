@@ -133,10 +133,6 @@ if (process.env.ENRICH_REPORT) for (const r of enrichReport) console.log(`  ${r.
 console.log('terminal-only directions given stops / routed and estimated:', terminalStops.done, '/', terminalTimes, '- terminals unknown for:', terminalStops.skipped.length);
 // "Via Aeroporto"-style notes: where the place lies in each direction (the app inserts it for the trips with the note); after the routes, whose polylines tell the stretch
 const viaPlaces = addViaPlaces(data.lines, osm, osmPlaces, JSON.parse(await readFile(path.join(ROOT, 'data', 'via-places.json'), 'utf8')), null, areas, path.join(ROOT, 'data', 'shapes'));
-// road routes through the via places (data/via-routes.json, `npm run fetch:via-routes`), so the map line passes them
-const viaRoutesFile = path.join(ROOT, 'data', 'via-routes.json');
-const viaRouted = existsSync(viaRoutesFile) ? attachViaRoutes(data.lines, JSON.parse(await readFile(viaRoutesFile, 'utf8'))) : 0;
-console.log('via stretches routed through their places:', viaRouted);
 const sameSpot = inheritSameSpot(data.lines);
 console.log('estimated stops that took the position of an official namesake within 250 m:', sameSpot);
 console.log('estimated stops that took the position of an official stop of a differently printed name within 150 m (inherited_split_stop):', inheritSplitStops(data.lines));
@@ -151,6 +147,11 @@ for (const l of data.lines) {
     }
   }
 }
+// road routes through the via places and around skipped stretches (data/via-routes.json, `npm run fetch:via-routes`), so the map line passes them.
+// After every step that moves a stop (same-spot / split-stop inheritance, overrides): a stored skip route is valid only for the final end positions.
+const viaRoutesFile = path.join(ROOT, 'data', 'via-routes.json');
+const viaRouted = existsSync(viaRoutesFile) ? attachViaRoutes(data.lines, JSON.parse(await readFile(viaRoutesFile, 'utf8'))) : 0;
+console.log('via stretches routed through their places:', viaRouted);
 console.log('OSRM routes attached to directions without a shape:', JSON.stringify(routed));
 console.log('"Via X" notes resolved to a place:', viaPlaces, data.lines.flatMap((l) => Object.entries(l.via ?? {}).map(([c, v]) => `${l.number}:${c}=${v.map((x) => x.name).join('+')}`)).join(' '));
 console.log('texts cleaned (entities, capitals):', cleaned);
