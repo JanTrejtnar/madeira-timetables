@@ -146,8 +146,27 @@ export function withVia(line: Line, dirIndex: number, dir: Direction, notes: rea
 /** Road routes (of `line.hasViaRoutes` lines, from `useViaRoutes`) through the via places a trip with `notes` calls at in direction `dirIndex` (drawn instead of the straight stretch of the shape). */
 export function detoursFor(routes: ViaRoutes | undefined, dirIndex: number, notes: readonly string[] | undefined): ViaRoute[] {
   if (!routes || !notes?.length) return [];
+  const have = new Set(notes);
   const out: ViaRoute[] = [];
-  for (const code of notes) for (const [key, r] of Object.entries(routes)) if (key.startsWith(`${code}|${dirIndex}|`)) out.push(r);
+  const covered = new Set<string>();
+  // the road through the places of several notes at once ("a+b" keys) replaces the roads of the single notes; the combination naming most notes first
+  const combos = Object.entries(routes)
+    .map(([key, r]) => ({ parts: key.split('|')[0].split('+'), dir: +key.split('|')[1], r }))
+    .filter((c) => c.parts.length > 1 && c.dir === dirIndex && c.parts.every((n) => have.has(n)))
+    .sort((x, y) => y.parts.length - x.parts.length);
+  const taken = new Set<string>();
+  for (const c of combos) {
+    const id = c.parts.join('+');
+    // a combination has one road per stretch it covers (the places may follow different stops): all of them, or none when an earlier one took its notes
+    if (!taken.has(id) && c.parts.every((n) => covered.has(n))) continue;
+    taken.add(id);
+    c.parts.forEach((n) => covered.add(n));
+    out.push(c.r);
+  }
+  for (const code of notes) {
+    if (covered.has(code)) continue;
+    for (const [key, r] of Object.entries(routes)) if (key.startsWith(`${code}|${dirIndex}|`)) out.push(r);
+  }
   return out;
 }
 
@@ -198,6 +217,8 @@ export function spliceDetours(shape: [number, number][], detours: readonly ViaRo
       return a.d < 1e-6 && b.d < 1e-6 && (b.i > a.i || (loop && b.i === a.i)) ? { r, from: a.i, to: b.i } : null;
     })
     .filter((x): x is { r: ViaRoute; from: number; to: number } => x !== null)
+    // the detours are given in order of priority (the road through a "Via" place before a skipped stretch): one that cuts into a stretch an earlier one replaces is dropped
+    .reduce<{ r: ViaRoute; from: number; to: number }[]>((kept, f) => (kept.some((k) => f.from < k.to && k.from < f.to) ? kept : [...kept, f]), [])
     .sort((x, y) => x.from - y.from);
   const out: [number, number][] = [];
   let at = 0;

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { offRuns, placesSig, routeKey, skipPairs, skipKey, skipSig } from './lib-via.mjs';
+import { viaEntries, offRuns, placesSig, routeKey, skipPairs, skipKey, skipSig } from './lib-via.mjs';
 import { haversineKm, localSq } from '../shared/geo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,7 +66,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const anchored = (poly, p) => localSq(poly[nearest(poly, p, 0)], p) < 1e-10;
   for (const line of data.lines) {
     if (!line.via) continue;
-    for (const [code, places] of Object.entries(line.via)) {
+    for (const [code, places] of viaEntries(line)) {
       for (let di = 0; di < line.directions.length; di++) {
         const d = line.directions[di];
         const f = d.shapeId != null ? path.join(ROOT, 'public', 'data', 'shapes', `${d.shapeId}.json`) : null;

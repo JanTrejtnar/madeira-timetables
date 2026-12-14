@@ -147,6 +147,26 @@ export function addViaPlaces(lines, osm, osmPlaces, manual, report = null, areas
   return n;
 }
 
+/**
+ * The via notes of a line as [code, places] pairs, plus one pair per COMBINATION of notes a trip carries ("Via Gaula" + "Via Bemposta": code `a+b`, the places of both):
+ * the trip calls at all of them, so its road runs through all, not through each note's own stretch (which overlap).
+ */
+export function viaEntries(line) {
+  const out = Object.entries(line.via ?? {});
+  const seen = new Set();
+  for (const d of line.directions) {
+    for (const t of d.trips ?? []) {
+      const codes = [...new Set((t.notes ?? []).filter((n) => line.via?.[n]))].sort();
+      const key = codes.join('+');
+      if (codes.length < 2 || seen.has(key)) continue;
+      seen.add(key);
+      const all = codes.flatMap((c) => line.via[c]);
+      out.push([key, all.filter((p, i) => all.findIndex((q) => q.lat === p.lat && q.lon === p.lon) === i)]);
+    }
+  }
+  return out;
+}
+
 export const routeKey = (code, dir, after) => `${code}|${dir}|${after}`;
 /** Identity of the places of a stretch: a stored road route is used only while they have not moved. */
 export const placesSig = (places) => places.map((p) => `${p.lat},${p.lon}`).join(';');
@@ -207,7 +227,7 @@ export function offRuns(d, poly, farM = 150) {
 export function attachViaRoutes(lines, store) {
   let n = 0;
   for (const l of lines) {
-    for (const [code, places] of Object.entries(l.via ?? {})) {
+    for (const [code, places] of viaEntries(l)) {
       l.directions.forEach((d, di) => {
         const groups = new Map();
         for (const p of places) if (p.after[di] !== undefined) (groups.get(p.after[di]) ?? groups.set(p.after[di], []).get(p.after[di])).push(p);

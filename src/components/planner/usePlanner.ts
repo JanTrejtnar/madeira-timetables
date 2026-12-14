@@ -146,24 +146,13 @@ export function usePlanner(shared: Shared) {
   const [paging, setPaging] = useState<'early' | 'late' | null>(null);
   const spent = spentAt.sig === searchSig ? spentAt : { sig: searchSig };
   const leadWalk = (it: Itinerary) => endWalks(it, fromPtOf(it), undefined).walkIn?.min ?? 0;
-  const moveTo = (abs: number) => {
-    const iso = ymdToIso(addDays(date, Math.floor(abs / 1440)));
-    patch({ time: fmtMinutes(abs), date: iso === todayIso ? null : iso });
-    window.scrollTo(0, 0);
-    scroller()?.scrollTo(0, 0);
-  };
-  // a probe at an absolute time `abs` (minutes from midnight of the chosen day, negative = the day before, ≥ 1440 = the next days):
-  // it searches on the day `abs` falls on, so the paging goes on past midnight like a continuous timetable; the departures come back relative to the chosen day
-  const probe = async (abs: number) => {
+  // a probe at any time (also on a neighbouring day): its connections are shifted into the frame of the shown day and join the list,
+  // so the list only grows, whatever the paging crosses (midnight included)
+  const addFrom = async (abs: number, keep: (depart: number) => boolean): Promise<boolean> => {
     const k = Math.floor(abs / 1440);
     const r = await run(abs - 1440 * k, k);
-    return r ? [...r.plan.direct, ...r.plan.transfers].map((x) => x.depart + 1440 * k) : [];
-  };
-  // a probe inside the shown day: its connections are added to the list (the day's frame is the same, so the stop times stay right)
-  const addFrom = async (abs: number, keep: (depart: number) => boolean): Promise<boolean> => {
-    if (abs < 0 || abs >= 1440) return false;
-    const r = await run(abs);
-    const fresh = r ? [...r.plan.direct, ...r.plan.transfers].filter((it) => keep(it.depart)) : [];
+    const shift = (it: Itinerary): Itinerary => (k === 0 ? it : shiftItinerary(it, 1440 * k));
+    const fresh = r ? [...r.plan.direct, ...r.plan.transfers].map(shift).filter((it) => keep(it.depart)) : [];
     if (!fresh.length) return false;
     setMore((m) => ({ sig: searchSig, itins: [...(m.sig === searchSig ? m.itins : []), ...fresh] }));
     return true;
@@ -178,8 +167,7 @@ export function usePlanner(shared: Shared) {
     try {
       for (let day = 0; day < PAGING_DAYS; day++) {
         const from = at + 1440 * day;
-        if (day === 0 && (await addFrom(from, (d) => d > it.depart))) return;
-        if ((await probe(from)).some((d) => d > it.depart)) return moveTo(from);
+        if (await addFrom(from, (d) => d > it.depart)) return;
       }
       setSpentAt({ ...spent, sig: searchSig, late: true });
     } catch {
@@ -197,7 +185,6 @@ export function usePlanner(shared: Shared) {
       for (const back of [90, 240, 720, 1440, 2880, 4320]) {
         const at = it.depart - leadWalk(it) - back;
         if (await addFrom(at, (d) => d < it.depart)) return;
-        if ((await probe(at)).some((d) => d < it.depart)) return moveTo(at);
       }
       setSpentAt({ ...spent, sig: searchSig, early: true });
     } catch {
@@ -279,3 +266,14 @@ export function usePlanner(shared: Shared) {
 }
 
 export type PlannerState = ReturnType<typeof usePlanner>;
+
+/** the same connection with every time moved by `by` minutes (a probe on another day, shown in the frame of the chosen day) */
+function shiftItinerary(it: Itinerary, by: number): Itinerary {
+  return {
+    ...it,
+    depart: it.depart + by,
+    arrive: it.arrive + by,
+    finish: it.finish + by,
+    legs: it.legs.map((l) => ({ ...l, depart: l.depart + by, arrive: l.arrive + by, trip: { ...l.trip, times: l.trip.times.map((t) => (t === null ? null : t + by)) } })),
+  };
+}
