@@ -224,7 +224,11 @@ export function planRaptor(net: Network, trips: readonly Trip[], from: Set<numbe
 function withEveryDirect(found: Itinerary[], every: Itinerary[], departAt: number): Itinerary[] {
   // the same bus: the same trip (stops and times, whatever line number it is printed under) to the same stop. Two buses of different lines that merely
   // arrive at the same minute (3 and 228, one stop apart in the timetable) are two buses and both are listed.
-  const busKey = (it: Itinerary) => `${it.legs[0].trip.nodes.join()}|${it.legs[0].trip.times.join()}|${it.legs[0].toPos}`;
+  // only the ridden part counts: two trips of one line that differ before the boarding stop are one bus for this traveller
+  const busKey = (it: Itinerary) => {
+    const l = it.legs[0];
+    return `${l.trip.nodes.slice(l.fromPos, l.toPos + 1).join()}|${l.trip.times.slice(l.fromPos, l.toPos + 1).join()}`;
+  };
   const kept = new Map<string, Itinerary>();
   const all: Itinerary[] = [];
   for (const it of [...found, ...every]) {
@@ -242,11 +246,12 @@ function withEveryDirect(found: Itinerary[], every: Itinerary[], departAt: numbe
   }
   all.sort((a, b) => a.depart - b.depart || a.finish - b.finish);
   const shown = all.slice(0, DIRECT_SHOWN);
-  const lines = new Set(shown.map((it) => it.legs[0].trip.line.id));
+  const idsOf = (it: Itinerary) => [it.legs[0].trip.line.id, ...(it.legs[0].also ?? []).map((t) => t.line.id)];
+  const lines = new Set(shown.flatMap(idsOf));
   for (const it of all.slice(DIRECT_SHOWN)) {
-    const id = it.legs[0].trip.line.id;
-    if (lines.has(id) || it.depart > departAt + 1440) continue;
-    lines.add(id);
+    const ids = idsOf(it);
+    if (ids.every((id) => lines.has(id)) || it.depart > departAt + 1440) continue;
+    for (const id of ids) lines.add(id);
     shown.push(it);
   }
   return shown;

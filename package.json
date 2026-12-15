@@ -17,6 +17,7 @@
     "test:e2e:all": "node scripts/e2e-gtfs-lines.mjs --all",
     "bench:raptor": "node scripts/bench-raptor.mjs",
     "audit": "node scripts/audit-schedules.mjs",
+    "audit:coverage": "node scripts/audit-coverage.mjs",
     "audit:stops": "node scripts/audit-stops.mjs",
     "audit:line-numbers": "node scripts/audit-line-numbers.mjs",
     "audit:split-stops": "node scripts/audit-split-stops.mjs",

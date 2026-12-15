@@ -85,3 +85,7 @@ Vývojář/asistent MUSÍ před každým commitem automaticky a bez vyzvání sp
 Celý postup (včetně fetch:routes a časových limitů pro každý krok, `e2e-ux` trvá ~105 s, limit 240 s; druhý a třetí `build:data` se přeskočí, když `fetch:routes`/`fetch:via-routes` nic nezměnily) spustí `npm run verify` (`-- --skip-e2e` vynechá E2E). Dev server si `verify` obstará sám: použije `E2E_PORT`/`PORT` (výchozí 5173), pokud tam běží tato aplikace; jinak (port volný nebo obsazený cizím serverem) na dobu běhu spustí vlastní Vite na volném portu. E2E skripty používají stejné proměnné, takže jde i `E2E_PORT=5174 node scripts/e2e-ux.mjs`.
 
 **Pokud jakýkoliv krok selže, kód se nesmí pushnout na main, dokud není chyba opravena.**
+
+## Audit vyhledávače
+
+`tests/direct-every-line.test.ts` (každá linka s přímým spojem je v seznamu), `tests/parish-superset.test.ts` (celá obec ⊇ jednotlivé zastávky), `tests/planner-invariants.test.ts` (žádný odjezd před zadaným časem, přestup nikdy zpět v čase, start/cíl v zadaných množinách, spojení se neopakuje). `npm run audit:coverage` (`scripts/audit-coverage.mjs`) vypíše linky, které mají v datech mnohem méně zastávek než plánovač SIGA (SAM linky 702/703/704, 20, 53 … z PDF znají jen hlavní zastávky, proto plánovač nenabídne např. Santa Cruz z Funchalu přímo) a stejně pojmenované zastávky v různých obcích blíž než 200 m. SIGA dump nemá kalendář ani shodné časy, proto se z něj zastávky automaticky nepřebírají.
