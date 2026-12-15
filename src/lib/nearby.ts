@@ -68,7 +68,7 @@ export function departuresFrom(net: Network, lines: Line[], keyOrNode: { nodeId:
       if (idx < 0 || idx === nodes.length - 1) return;
       if (dir.trips?.length) {
         // a trip that is two buses is a departure of this line only from the change on (the first bus is another line's)
-        const own = { ...dir, trips: dir.trips.filter((t) => !t.change || idx >= t.change.tail) };
+        const own = { ...dir, trips: dir.trips.filter((t) => !t.covered && (!t.change || idx >= t.change.tail)) };
         for (const next of nextAtStop(own, idx, ctx, 1)) out.push({ line, dirIndex: di, next, estimated: false });
       } else if (dir.isEstimated && dir.stopOffsets) {
         const off = dir.stopOffsets[idx] ?? 0;

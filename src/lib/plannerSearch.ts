@@ -47,6 +47,12 @@ export interface SearchResult {
   far: string | null;
   ext: { from?: PickedStopEnd; to?: PickedStopEnd };
   plan: Plan;
+  /**
+   * A whole parish / municipality as the start (`end` "from") or the destination ("to"): the next bus of each line that serves it only at stops far from its centre
+   * (beyond PARISH_EXTRA_M: line 138 at "Arco de São Jorge" for Cabanas). They are not hidden, but not offered as the way to "the place" either: the page lists them
+   * apart, collapsed, with the distance of their stop from the centre.
+   */
+  rest?: { end: 'from' | 'to'; itins: Itinerary[] };
 }
 
 /** A picked place (beach, hotel, viewpoint ...) stands for the stops within walking distance of it; a stop or an area for its own nodes. */
@@ -246,6 +252,7 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
   const isWhole = (p: Picked) => !p.pt && (!!p.key?.startsWith(PARISH_PREFIX) || (!!p.key?.startsWith(CITY_PREFIX) && p.key !== `${CITY_PREFIX}Funchal`));
   const wholeStart = isWhole(from);
   const wholeEnd = isWhole(to);
+  const rest: Itinerary[] = [];
   if ((wholeStart || wholeEnd)) {
     // the stops of a parish near its centre: a stop 18 km up the mountain (Poiso in Camacha) is not where "Camacha" is
     const nearCentre = (ids: Set<number>, centre: Set<number> | null) => {
@@ -281,6 +288,18 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
       extra.push(it);
     }
     if (extra.length) found = { ...found, direct: [...found.direct, ...extra].sort((a, b) => a.depart - b.depart || a.finish - b.finish) };
+    // the rest of the parish (stops beyond the catchment of its centre): lines not listed above, one next bus per line, apart from the main list
+    const farS = wholeStart ? new Set([...A].filter((i) => !S.has(i))) : S;
+    const farE = wholeEnd ? new Set([...B].filter((i) => !E.has(i))) : E;
+    if (farS.size && farE.size) {
+      for (const it of allDirect(trips, farS, farE, at, undefined, undefined, routeGuard(net, farS, farE))) {
+        const id = it.legs[0].trip.line.id;
+        if (listed.has(id) || it.depart > at + 1440 || !isOwnRide(it)) continue;
+        listed.add(id);
+        rest.push(it);
+      }
+      rest.sort((a, b) => a.depart - b.depart || a.finish - b.finish);
+    }
   }
   // (after the lines that serve the parish only at another stop joined: they too board at a real stop, not at the centre of a settlement)
   if (!from.pt && (cityStart || from.key?.startsWith(PARISH_PREFIX))) found = boardAtRealStop(net, found);
@@ -295,5 +314,6 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
     // the walk from / to a picked stop, and for a whole parish from / to its centre (a line that serves the parish only at another stop shows how far that is)
     ext: { from: na.at && na.base ? { pt: na.at, pts: pointsOf(net, na.base), base: na.base } : parishEnd(net, from, prefA), to: nb.at && nb.base ? { pt: nb.at, pts: pointsOf(net, nb.base), base: nb.base } : parishEnd(net, to, prefB) },
     plan: directOnly ? { ...found, transfers: [] } : found,
+    ...(rest.length ? { rest: { end: wholeEnd ? ('to' as const) : ('from' as const), itins: rest } } : {}),
   };
 }

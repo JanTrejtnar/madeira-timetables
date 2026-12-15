@@ -52,6 +52,13 @@ export interface Trip {
    * `derived`: the arrival at the hub is not printed (derived).
    */
   change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true };
+  /**
+   * The column is printed in this table but is really the buses of other lines (SIGA table of line 139: "6 até São Vicente, aí 150 / 250"); the planner and the
+   * departure boards use those lines' own trips, the table only shows it (data/connections.json, `covered`).
+   */
+  covered?: true;
+  /** marks printed in a cell of the table, by row index ("14": "a)" = São Vicente, legend `a` of the line) */
+  rowNotes?: Record<string, string>;
 }
 
 export interface Direction {

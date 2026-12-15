@@ -136,6 +136,51 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
     'spoj z jízdního řádu na rodoeste.com.pt (linka 7 po rychlostní silnici + tato linka, přestup v Ribeira Brava); čas příjezdu do Ribeira Brava je odvozený (35 min jako u stejných spojů), v tabulce SIGA není',
     'trip published on rodoeste.com.pt (express line 7 + this line, change in Ribeira Brava); the arrival time in Ribeira Brava is derived (35 min, as for the equivalent trips), it is not in the SIGA table',
   ],
+  // table of line 139 (page 2): the marks a) – f) next to a stop time
+  'Em São Vicente muda para a carreira 150 / 250. In São Vicente bus change to line nr. 150 / 250': [
+    'V São Vicente přestup na linku 150 / 250',
+    'In São Vicente bus change to line 150 / 250',
+  ],
+  'Na Ribeira Brava muda para a carreira 139 / 352. In Ribeira Brava bus change to line nr. 139 / 352': [
+    'V Ribeira Brava přestup na linku 139 / 352',
+    'In Ribeira Brava bus change to line 139 / 352',
+  ],
+  'Aos Domingos termina nas Achadas da Cruz pelas 11.30': [
+    'V neděli končí v Achadas da Cruz kolem 11:30',
+    'On Sundays it ends in Achadas da Cruz at about 11:30',
+  ],
+  'Na Ribeira Brava muda para a carreira 7 / 200. In Ribeira Brava bus change to line nr. 7 / 200': [
+    'V Ribeira Brava přestup na linku 7 / 200',
+    'In Ribeira Brava bus change to line 7 / 200',
+  ],
+  'Em São Vicente muda para a carreira 6 / 311. In São Vicente bus change to line nr. 6 / 311': [
+    'V São Vicente přestup na linku 6 / 311',
+    'In São Vicente bus change to line 6 / 311',
+  ],
+  'Em São Vicente muda para a carreira 6 / 305. In São Vicente bus change to line nr. 6 / 305': [
+    'V São Vicente přestup na linku 6 / 305',
+    'In São Vicente bus change to line 6 / 305',
+  ],
+  'coluna composta da tabela: carreira 6 até São Vicente e aí transbordo (muda de autocarro) para a carreira 150 / 250': [
+    'sloupec složený z dvou linek: linkou 6 do São Vicente, tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 150 / 250; aplikace ho nabízí jako přestup mezi těmito linkami',
+    'a column made of two lines: line 6 to São Vicente, where you change buses to line 150 / 250; the app offers it as a change between those lines',
+  ],
+  'coluna da carreira 7 (Funchal – Ribeira Brava, pela via rápida); nesta tabela só continua até à Ribeira Brava': [
+    'sloupec linky 7 (Funchal – Ribeira Brava po rychlostní silnici); v této tabulce pokračuje jen do Ribeira Brava',
+    'a column of line 7 (Funchal – Ribeira Brava by the expressway); in this table it goes only as far as Ribeira Brava',
+  ],
+  'coluna da carreira 6 (Funchal – São Vicente, pela via rápida); a carreira 139 que continua de São Vicente é a das 18:20': [
+    'sloupec linky 6 (Funchal – São Vicente po rychlostní silnici); linka 139, která z São Vicente pokračuje, je ta z 18:20',
+    'a column of line 6 (Funchal – São Vicente by the expressway); the line 139 bus that goes on from São Vicente is the 18:20 one',
+  ],
+  'coluna composta da tabela: carreira 150 / 250 até São Vicente e aí transbordo (muda de autocarro) para a carreira 6': [
+    'sloupec složený z dvou linek: linkou 150 / 250 do São Vicente, tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 6; aplikace ho nabízí jako přestup mezi těmito linkami',
+    'a column made of two lines: line 150 / 250 to São Vicente, where you change buses to line 6; the app offers it as a change between those lines',
+  ],
+  'a viagem da carreira 139 termina na Ribeira Brava; aí transbordo (muda de autocarro) para a carreira 7 até ao Funchal': [
+    'spoj linky 139 končí v Ribeira Brava; tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 7 do Funchalu',
+    'the line 139 trip ends in Ribeira Brava; there you change buses to line 7 to Funchal',
+  ],
   'viagem em duas partes: carreira 7 até à Ribeira Brava e aí transbordo (muda de autocarro) para esta carreira': [
     'spoj ve dvou částech: linkou 7 do Ribeira Brava, tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na tuto linku',
     'a trip in two parts: line 7 to Ribeira Brava, where you change buses to this line',

@@ -47,6 +47,7 @@ let local = 0;
 const { fixes: noteFixes, recode: noteRecode } = loadNoteFixes(path.join(ROOT, 'data', 'note-fixes.json'));
 let estimated = 0;
 const rejected = [];
+const fullLegend = new Map(); // the whole legend of a line before the unused entries are dropped: a mark added later (data/connections.json) may need one
 for (const l of data.lines) {
   Object.assign((l.notes ??= {}), noteFixes[l.number] ?? {});
   recodeNotes(l, noteRecode[l.number]);
@@ -56,11 +57,15 @@ for (const l of data.lines) {
   const why = classifyLine(l, path.join(ROOT, 'data', 'shapes'));
   if (why) reclassified.push(`${l.number}: ${why}`);
   estimated += addEstimates(l, path.join(ROOT, 'data', 'shapes'));
+  fullLegend.set(l.id, { ...l.notes });
   // keep only the legend entries that some departure refers to (SAM sheets carry a 30-line legend)
   const used = new Set();
   for (const d of l.directions) {
     for (const list of Object.values(d.departures)) for (const x of list) (x.notes ?? []).forEach((n) => used.add(n));
-    for (const tr of d.trips ?? []) (tr.notes ?? []).forEach((n) => used.add(n));
+    for (const tr of d.trips ?? []) {
+      (tr.notes ?? []).forEach((n) => used.add(n));
+      Object.values(tr.rowNotes ?? {}).forEach((m) => used.add(String(m).replace(/\)\s*$/, '').trim())); // "a)" printed in a cell: legend letter a
+    }
   }
   l.notes = Object.fromEntries(Object.entries(l.notes ?? {}).filter(([k]) => used.has(k)));
   for (const d of l.directions) if (d.estimateRejected) rejected.push(`${l.number}: ${d.estimateRejected}`);
@@ -136,7 +141,7 @@ console.log('directions without printed departures given the planner trips:', pl
 // trips that run on past the printed terminus (line 3 "FG": Fajã das Galinhas): a direction of their own, one derived stop longer; its road line is drawn like the others
 console.log('directions extended past the printed terminus (derived stop):', extendByNote(data.lines, ROOT));
 // trips that are two buses (a bus of another line to Ribeira Brava, a change there): data/connections.json; after the stop lists are final (indexes are rows of the stops)
-console.log('trips marked as a change of bus (data/connections.json):', applyConnections(data.lines, JSON.parse(await readFile(path.join(ROOT, 'data', 'connections.json'), 'utf8'))));
+console.log('trips marked as a change of bus (data/connections.json):', applyConnections(data.lines, JSON.parse(await readFile(path.join(ROOT, 'data', 'connections.json'), 'utf8')), fullLegend));
 attachRoutes(data.lines, ROOT);
 console.log('terminal-only directions given the planner stops:', enriched, 'of', enrichReport.length);
 if (process.env.ENRICH_REPORT) for (const r of enrichReport) console.log(`  ${r.ok ? 'OK  ' : 'MISS'} ${r.line} ${r.from} > ${r.to}: ${r.why}`);

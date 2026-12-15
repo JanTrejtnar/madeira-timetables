@@ -109,14 +109,14 @@ export function nextDepartures(dir: Direction, ctx: Ctx, limit = 3): Upcoming[] 
  * A departure noted `T<line>` (data/connections.json) is the bus of another line to Ribeira Brava with a change to this line there: the first bus is
  * that line's own departure, so a board of this line's departures leaves it out (somebody waiting for this line at the terminal would never see it).
  */
-export const isChangeDeparture = (notes: readonly string[] | undefined): boolean => !!notes?.some((k) => /^T\d+$/.test(k));
+export const isChangeDeparture = (notes: readonly string[] | undefined): boolean => !!notes?.some((k) => /^T\d+[a-z]?$/.test(k));
 
 /** Next real departures from a chosen stop; only for directions that have per-stop times (`trips`). */
 export function nextAtStop(dir: Direction, stopIdx: number, ctx: Ctx, limit = 3): Upcoming[] {
   return upcoming(
     (type) => {
       const keys = keysFor(type, ctx.school);
-      return timesAtStop(dir, stopIdx, (dir.trips ?? []).filter((t) => t.days.some((d) => keys.includes(d))));
+      return timesAtStop(dir, stopIdx, (dir.trips ?? []).filter((t) => !t.covered && t.days.some((d) => keys.includes(d))));
     },
     ctx,
     limit,

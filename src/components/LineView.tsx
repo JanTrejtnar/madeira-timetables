@@ -276,6 +276,12 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
   }, [dir, sel, hasOffsets]);
   /** a time of the selected trip that is not printed: the final arrival (estLast) or a stop between the printed timing points (dir.printedIdx) */
   const isEstTime = (i: number) => !!sel?.trip && ((!!sel.trip.estLast && i === (dir?.stops.length ?? 0) - 1) || (!!dir?.printedIdx && !dir.printedIdx.includes(i)));
+  /** marks printed in a cell of the table ("São Vicente 09:50 a)"): the legend letter of the line, e.g. "a" */
+  const rowMark = (src: number | null | undefined): string | undefined => {
+    const m = src == null ? undefined : sel?.trip?.rowNotes?.[src];
+    const k = m?.replace(/\)\s*$/, '').trim();
+    return k && k in line.notes ? k : undefined;
+  };
   const stopTimeLabel = (i: number) => {
     const v = stopTimes[i];
     return v ? ((hasOffsets && i > 0) || isEstTime(i) ? `~${v}` : v) : null;
@@ -405,6 +411,8 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
   }, [desktop, setMapStopHandler]);
 
   const selNotes = sel?.notes ?? [];
+  /** legend letters printed in cells of the selected trip */
+  const selMarks = Object.values(sel?.trip?.rowNotes ?? {}).map((m) => m.replace(/\)\s*$/, '').trim());
   /** places a trip reaches only after a phone booking ("*Serviço a pedido: ..."), from its notes (legend code or free text) */
   // the grid shows the time and short legend codes only; the text of a free-text note ("Via Ilha, …") is shown below for the selected time
   /** where a trip of the merged list ends (or starts, for the other side) */
@@ -670,7 +678,12 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
                       {s.code && !sameName && <span className="block text-xs font-normal leading-tight text-slate-400 dark:text-slate-500" data-testid="stop-code">{s.code}</span>}
                     </span>
                     {/* the times form one right-aligned column: the stop code sits under the name, not beside the time */}
-                    <span className="flex min-w-14 shrink-0 justify-end">
+                    <span className="flex min-w-14 shrink-0 items-baseline justify-end">
+                      {rowMark(src) && (
+                        <sup className="mr-1 rounded bg-amber-100 px-1 text-xs font-bold text-amber-800 dark:bg-amber-400/20 dark:text-amber-200" title={tn(line.notes[rowMark(src)!])} data-testid="row-mark">
+                          {rowMark(src)})
+                        </sup>
+                      )}
                       {label ? (
                         (hasOffsets && i > 0) || s.via || (src !== null && isEstTime(src)) ? (
                           <EstTag>
@@ -774,8 +787,8 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
           )}
           <ul className="space-y-1 px-1 text-sm">
             {Object.entries(line.notes).map(([k, v]) => {
-              const on = selNotes.includes(k);
-              const dim = selNotes.length > 0 && !on;
+              const on = selNotes.includes(k) || selMarks.includes(k);
+              const dim = (selNotes.length > 0 || selMarks.length > 0) && !on;
               return (
                 <li key={k} className={on ? 'rounded-lg bg-sky-50 px-2 py-1 font-medium dark:bg-sky-400/10' : dim ? 'opacity-40' : ''}>
                   <NoteCode code={k} />

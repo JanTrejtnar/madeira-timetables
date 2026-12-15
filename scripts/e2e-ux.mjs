@@ -316,32 +316,31 @@ const clickOption = (page, re) => page.evaluate((src) => { const o = [...documen
 
 // ---- line 6 / 139: a planned trip is kept in the line detail, theme switch
 {
-  // Funchal -> Falca on Friday 23 Oct 2026 from 05:00: the 07:35 bus of line 139; its line detail opens on 07:35 (not on the device's next departure)
+  // Funchal -> Falca on Friday 23 Oct 2026 from 05:00: the 17:35 bus of line 6 (the 07:35 column of the table of line 139 is line 6 + 250, not offered as a 139); its line detail opens on 17:35 (not on the device's next departure)
   const { page, errors } = await open(PHONE, `${base}?from=Funchal&to=Falca&tk=falca&date=2026-10-23&time=05:00`);
   await page.waitForSelector('[data-testid=connection]', { timeout: 4000 }).catch(() => {});
   if (!(await page.$('[data-testid=connection]'))) { await page.click('[data-testid=search-button]'); await page.waitForSelector('[data-testid=connection]', { timeout: 4000 }).catch(() => {}); }
   const picked = await page.evaluate(() => {
-    const c = [...document.querySelectorAll('[data-testid=connection]')].find((x) => /07:35/.test(x.innerText) && /139/.test(x.innerText));
+    const c = [...document.querySelectorAll('[data-testid=connection]')].find((x) => /17:35/.test(x.innerText) && /\b6\b/.test(x.innerText));
     c?.click();
     return !!c;
   });
   await sleep(600);
-  check('Funchal -> Falca (Fri): the 07:35 connection with line 139 is offered', picked);
+  check('Funchal -> Falca (Fri): the 17:35 connection with line 6 is offered', picked);
   const detail = await page.evaluate(() => document.querySelector('[data-testid=connection-detail]')?.innerText ?? '');
-  check('the detail shows the arrival in São Vicente at 09:50 (not 10:15)', /09:50/.test(detail) && /S.o Vicente/.test(detail), detail.replace(/\s+/g, ' ').slice(0, 300));
-  // line 6 lists the stops of the planner pattern now: "Falca" also finds Falca de Cima (an estimated 11:14), the printed Falca stop is 11:20
-  check('the detail shows the transfer to line 6', /\b6\b/.test(detail) && /11:(14|20)/.test(detail), detail.replace(/\s+/g, ' ').slice(0, 300));
+  check('the detail shows the arrival in Falca at about 20:40 (Igreja da Falca 20:40, Falca 20:45)', /20:4\d/.test(detail) && /Falca/.test(detail), detail.replace(/\s+/g, ' ').slice(0, 300));
+  check('the detail shows line 6', /\b6\b/.test(detail), detail.replace(/\s+/g, ' ').slice(0, 300));
   await page.evaluate(() => document.querySelector('[data-testid=open-leg]')?.click());
   await page.waitForFunction(() => location.hash.startsWith('#/line'), { timeout: 4000 }).catch(() => {});
   const hash = await page.evaluate(() => location.hash);
-  check('the line detail URL carries the searched departure and date', /\?dep=07:35&date=2026-10-23$/.test(hash), hash);
+  check('the line detail URL carries the searched departure and date', /\?dep=17:35&date=2026-10-23$/.test(hash), hash);
   const first = await page.evaluate(() => (document.querySelector('ol > li')?.innerText ?? '').match(/\d\d:\d\d/)?.[0]);
-  check('the line detail of 139 opens on the 07:35 trip', first === '07:35', first);
+  check('the line detail of 6 opens on the 17:35 trip', first === '17:35', first);
   // the same through a pasted URL
   await page.goto(`${base}${hash}`, { waitUntil: 'networkidle0' });
   await sleep(800);
   const again = await page.evaluate(() => (document.querySelector('ol > li')?.innerText ?? '').match(/\d\d:\d\d/)?.[0]);
-  check('reloading that line URL keeps the 07:35 trip', again === '07:35', again);
+  check('reloading that line URL keeps the 17:35 trip', again === '17:35', again);
   check('no page errors (planned trip)', errors.length === 0, errors.join('; '));
   await page.close();
 }

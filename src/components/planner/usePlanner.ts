@@ -135,7 +135,9 @@ export function usePlanner(shared: Shared) {
     return [...base, ...added].sort((a, b) => a.it.depart - b.it.depart || a.it.finish - b.it.finish);
   }, [result, extra]);
   const anyEstimated = all.some(({ it }) => it.legs.some((l) => l.departEstimated || l.arriveEstimated));
-  const selected = all.find((x) => x.key === openKey) ?? all[0];
+  // the lines that serve a whole parish only far from its centre: listed apart ("Other stops in the parish"), still openable like any connection
+  const rest = useMemo(() => (result?.rest ? result.rest.itins.map((it, i) => ({ key: `r${i}`, it })) : []), [result]);
+  const selected = all.find((x) => x.key === openKey) ?? rest.find((x) => x.key === openKey) ?? all[0];
   const opened = openKey !== null && selected?.key === openKey ? selected : null;
   const listScroll = useRef(0);
 
@@ -198,11 +200,11 @@ export function usePlanner(shared: Shared) {
   useEffect(() => {
     // the answer of the worker first: with no result yet the connection would be "not found" and the link dropped
     if (!pendingConn || !searched || pending) return;
-    const hit = all.find(({ it }) => it.legs[0].trip.line.id === pendingConn.lineId && fmtMinutes(it.legs[0].depart) === pendingConn.dep);
+    const hit = [...all, ...rest].find(({ it }) => it.legs[0].trip.line.id === pendingConn.lineId && fmtMinutes(it.legs[0].depart) === pendingConn.dep);
     if (hit) setOpenKey(hit.key);
     clearPendingConn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingConn, searched, pending, all]);
+  }, [pendingConn, searched, pending, all, rest]);
   const openConnection = (k: string) => {
     listScroll.current = Math.max(window.scrollY, scroller()?.scrollTop ?? 0);
     setOpenKey(k);
@@ -250,6 +252,7 @@ export function usePlanner(shared: Shared) {
     result,
     empty,
     all,
+    rest,
     anyEstimated,
     selected,
     opened,

@@ -8,7 +8,7 @@ const noteKey = (feeder) => `T${feeder}`;
  * "TR" note that earlier builds put on every trip whose printed head and tail differ in "VIA RÁPIDA" (`rules.sameBus`: one bus that only leaves the expressway).
  * Runs after the stop lists are final (the indexes in `change` are rows of `Direction.stops`). A rule that finds nothing stops the build.
  */
-export function applyConnections(lines, rules) {
+export function applyConnections(lines, rules, fullLegend = new Map()) {
   const byId = new Map(lines.map((l) => [l.id, l]));
   const find = (r) => {
     const line = byId.get(r.line);
@@ -44,6 +44,41 @@ export function applyConnections(lines, rules) {
       line.notes = { ...line.notes, [key]: `viagem em duas partes: carreira ${feederLine.number} até à Ribeira Brava e aí transbordo (muda de autocarro) para esta carreira` };
       n++;
     }
+  }
+  // columns of a table that are other lines' buses (SIGA table of line 139): shown in the table, never planned or listed as departures of this line
+  for (const r of rules.covered ?? []) {
+    const { line, d, trips } = find(r);
+    for (const t of trips) {
+      t.covered = true;
+      t.notes = [...new Set([...(t.notes ?? []), r.key])];
+      for (const day of t.days) for (const e of d.departures?.[day] ?? []) if (e.t === r.depart) e.notes = [...new Set([...(e.notes ?? []), r.key])];
+      line.notes = { ...line.notes, [r.key]: r.legend };
+      n++;
+    }
+  }
+  // a column whose second half is another line's bus: this line's trip ends at the hub (the arrival row stays), the other line's own trip goes on from there
+  for (const r of rules.cut ?? []) {
+    const { line, d, trips } = find(r);
+    for (const t of trips) {
+      const head = t.times.findIndex((x, k) => k > 0 && x && norm(d.stops[k].name) === norm(r.hub));
+      if (head < 0) throw new Error(`connections: line ${line.number} trip ${r.depart} has no row at "${r.hub}"`);
+      for (let k = head + 1; k < t.times.length; k++) t.times[k] = null;
+      if (t.rowNotes) t.rowNotes = Object.fromEntries(Object.entries(t.rowNotes).filter(([i]) => +i <= head));
+      t.notes = [...new Set([...(t.notes ?? []), r.key])];
+      line.notes = { ...line.notes, [r.key]: r.legend };
+      n++;
+    }
+  }
+  // marks printed in a cell (legend letter of the line) that the parser did not keep
+  for (const r of rules.marks ?? []) {
+    const { line, d, trips } = find(r);
+    const row = d.stops.map((s, k) => (norm(s.name) === norm(r.row) ? k : -1)).filter((k) => k >= 0).at(-1);
+    if (row === undefined) throw new Error(`connections: no row "${r.row}" in line ${r.line} direction ${r.dir}`);
+    const letter = r.mark.replace(/\)\s*$/, '').trim();
+    const text = fullLegend.get(r.line)?.[letter] ?? line.notes?.[letter];
+    if (!text) throw new Error(`connections: line ${line.number} has no legend entry "${letter}" for the mark ${r.mark}`);
+    line.notes = { ...line.notes, [letter]: text };
+    for (const t of trips) t.rowNotes = { ...(t.rowNotes ?? {}), [row]: r.mark };
   }
   // the generic legend of the old marking goes when no trip uses it any more
   for (const l of lines) {

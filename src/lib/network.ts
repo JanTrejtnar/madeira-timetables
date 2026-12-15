@@ -238,6 +238,7 @@ function tripsOfDirection(
   if (dir.trips?.length) {
     const keys = keysFor(type, school);
     for (const tr of dir.trips) {
+      if (tr.covered) continue; // the buses of other lines (data/connections.json): the planner uses those lines' own trips
       if (!tr.days.some((d) => keys.includes(d))) continue;
       const first = tr.times.find(Boolean) as string;
       push(tr.times.map((t) => (t ? toMinutes(t) + (toMinutes(t) < toMinutes(first) ? 1440 : 0) : null)), false, tr.notes, tr.change);
