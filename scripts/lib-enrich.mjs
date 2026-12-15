@@ -4,7 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { stopDistances } from './lib-estimate.mjs';
-import { metres as flatMetres, norm } from '../shared/geo.mjs';
+import { metres as flatMetres, metresToSegment, norm } from '../shared/geo.mjs';
 import { viaNames } from './lib-via.mjs';
 
 /** one end must lie at a terminal (or carry its name); the other may be a few stops away (the Funchal terminals of the planner differ from ours) */
@@ -294,6 +294,19 @@ function expandWithPattern(d, codes, offsets, table, bridge = false, minAdd = 0)
   anchors.forEach((a, k) => {
     const c = codes[a.i];
     a.replace = (a.near && (k === 0 || k === anchors.length - 1)) || (a.stop.code && String(a.stop.code) === c) || (a.m <= 250 && sameName(a.stop.name, table[c][0]));
+  });
+  // a printed place in the middle that is no planner stop (VIA RÁPIDA on 107: a point on the expressway, 2 km from the next planner stop) is placed on the leg of the
+  // pattern it lies on, not after the planner stop it is nearest to: that one may lie on the far side of it in the direction of travel
+  anchors.forEach((a, k) => {
+    if (a.replace || a.near || k === 0 || k === anchors.length - 1) return;
+    const lo = Math.max(anchors[k - 1].i, a.i - 1);
+    let bestI = a.i, bestM = Infinity;
+    for (let j = lo; j <= a.i && j + 1 < codes.length; j++) {
+      const pt = (c) => ({ lat: table[c][1], lon: table[c][2] });
+      const m = metresToSegment(a.stop, pt(codes[j]), pt(codes[j + 1]));
+      if (m < bestM) { bestM = m; bestI = j; }
+    }
+    a.i = bestI;
   });
   const items = [];
   anchors.forEach((a, k) => items.push({ stop: a.stop, off: offsets[a.i], i: a.i, k, order: a.replace ? 0 : k === 0 ? -1 : 1 }));
