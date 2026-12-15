@@ -148,7 +148,10 @@ async function applyGtfs(out, warn, gtfs) {
 function tidyDirections(out, warn) {
   for (const d of out.directions) {
     if (!d.to) {
-      d.to = out.directions.length === 1 ? d.from ?? out.route : out.route;
+      // a school line prints "CENTRO - CALHETA" for its columns CENTRO / CALHETA / AEROPORTO: the other end of the heading is the destination (the airport column runs via the centre to the far end)
+      const ends = String(out.route ?? '').split(/\s+-\s+/).map((x) => x.trim()).filter(Boolean);
+      const at = ends.findIndex((x) => norm(x) === norm(d.from ?? ''));
+      d.to = ends.length === 2 && out.family === 'cam-school' ? (at === 0 ? ends[1] : at === 1 ? ends[0] : ends[1]) : out.directions.length === 1 ? d.from ?? out.route : out.route;
       warn(`direction from ${d.from} has no printed destination; using "${d.to}"`);
     }
     if (d.stops?.length) {

@@ -60,7 +60,7 @@
       "code": null,
       "status": "settlement_center",
       "lineCount": 7,
-      "tripCount": 144,
+      "tripCount": 145,
       "lines": [
         "154",
         "159",
@@ -134,6 +134,20 @@
       ]
     },
     {
+      "name": "Vila Baleira",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 5,
+      "tripCount": 238,
+      "lines": [
+        "991",
+        "992",
+        "993",
+        "994",
+        "995"
+      ]
+    },
+    {
       "name": "Lugar Baixo",
       "code": null,
       "status": "name_match",
@@ -145,19 +159,6 @@
         "142",
         "146",
         "4"
-      ]
-    },
-    {
-      "name": "Vila Baleira",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 4,
-      "tripCount": 116,
-      "lines": [
-        "991",
-        "992",
-        "993",
-        "995"
       ]
     },
     {
@@ -757,6 +758,17 @@
       ]
     },
     {
+      "name": "Paúl do Mar",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 2,
+      "lines": [
+        "263",
+        "80"
+      ]
+    },
+    {
       "name": "Assomada",
       "code": null,
       "status": "settlement_center",
@@ -1214,6 +1226,16 @@
       "tripCount": 9,
       "lines": [
         "528"
+      ]
+    },
+    {
+      "name": "Aeroporto (Porto Santo)",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 1,
+      "tripCount": 8,
+      "lines": [
+        "994"
       ]
     },
     {
@@ -1948,16 +1970,6 @@
     },
     {
       "name": "Paul do Mar",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 2,
-      "lines": [
-        "80"
-      ]
-    },
-    {
-      "name": "Paúl do Mar",
       "code": null,
       "status": "name_match",
       "lineCount": 1,

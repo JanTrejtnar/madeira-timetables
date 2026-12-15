@@ -179,13 +179,27 @@ export const placesSig = (places) => places.map((p) => `${p.lat},${p.lon}`).join
  */
 export function skipPairs(d) {
   const pairs = new Map();
+  const add = (prev, i) => {
+    if (prev >= 0 && i - prev > 1 && has(d.stops[prev]) && has(d.stops[i])) pairs.set(`${prev}|${i}`, [prev, i]);
+  };
   for (const t of d.trips ?? []) {
     let prev = -1;
     t.times.forEach((x, i) => {
       if (!x) return;
-      if (prev >= 0 && i - prev > 1 && has(d.stops[prev]) && has(d.stops[i])) pairs.set(`${prev}|${i}`, [prev, i]);
+      add(prev, i);
       prev = i;
     });
+  }
+  // a line that prints only departures (Rodoeste 7): its express departures (`d.express`, data/express-rules.json) call at the ends and the kept stops only
+  const e = d.express;
+  if (e && !(d.trips ?? []).length) {
+    const n = d.stops.length;
+    let prev = -1;
+    for (let i = 0; i < n; i++) {
+      if (i > 0 && i < n - 1 && !((e.fromIdx !== undefined && i >= e.fromIdx) || (e.toIdx !== undefined && i <= e.toIdx))) continue;
+      add(prev, i);
+      prev = i;
+    }
   }
   return [...pairs.values()];
 }

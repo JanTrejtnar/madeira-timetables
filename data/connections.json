@@ -295,6 +295,12 @@
           ]
         }
       ],
+      "alsoOn": {
+        "from": "saturday",
+        "days": [
+          "weekday"
+        ]
+      },
       "feeder": {
         "line": 2018,
         "dir": 0

@@ -57,6 +57,7 @@ export function applyConnections(lines, rules, fullLegend = new Map()) {
     if (!line) throw new Error(`connections: line ${r.line} does not exist`);
     const key = r.key;
     let found = 0;
+    const clones = [];
     for (const [di, d] of line.directions.entries()) {
       for (const t of d.trips ?? []) {
         if (!(t.notes ?? []).includes(r.note)) continue;
@@ -73,7 +74,25 @@ export function applyConnections(lines, rules, fullLegend = new Map()) {
         for (const day of t.days) for (const e of d.departures?.[day] ?? []) if (e.t === t.times.find(Boolean)) e.notes = [...new Set((e.notes ?? []).map((k) => (k === r.note ? key : k)))];
         found++;
         n++;
+        // the sheet of the operator has the same column on other days that the SIGA table lacks (Corrida 08:05 on weekdays, "T - 08:05 c)d)" like Saturday): a copy of the trip
+        if (r.alsoOn && t.days.includes(r.alsoOn.from)) clones.push({ d, t, days: r.alsoOn.days });
       }
+    }
+    for (const { d, t, days } of clones.splice(0)) {
+      const first = t.times.find(Boolean);
+      const copy = { ...structuredClone(t), days };
+      const at = (d.trips ?? []).findIndex((x) => x.days.some((day) => days.includes(day)) && x.times.find(Boolean) > first);
+      if (at < 0) d.trips.push(copy);
+      else d.trips.splice(at, 0, copy);
+      for (const day of days) {
+        const list = (d.departures[day] ??= []);
+        if (list.some((e) => e.t === first)) continue;
+        const entry = structuredClone((d.departures[t.days[0]] ?? []).find((e) => e.t === first) ?? { t: first });
+        const k = list.findIndex((e) => e.t > first);
+        if (k < 0) list.push(entry);
+        else list.splice(k, 0, entry);
+      }
+      n++;
     }
     if (!found) throw new Error(`connections: line ${line.number} has no trip with the note ${r.note}`);
     line.notes = { ...line.notes, [key]: r.legend };

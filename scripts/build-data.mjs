@@ -119,8 +119,6 @@ data.terminalWalks = terminalWalks(stopOverrides);
 console.log('Funchal ends moved to the operator terminal:', funchalMoved, '- walking links:', JSON.stringify(data.terminalWalks));
 // OSRM road routes (data/routes.json, `npm run fetch:routes`) for directions without a SIGA polyline
 console.log('"Via Rápida" rows (the expressway, not a stop) dropped:', dropRoadMarkers(data.lines));
-const expressRules = JSON.parse(await readFile(path.join(ROOT, 'data', 'express-rules.json'), 'utf8')).lines;
-console.log('directions with express departures (data/express-rules.json):', applyExpressRules(data.lines, expressRules));
 const routed = attachRoutes(data.lines, ROOT);
 const terminalTimes = estimateTerminals(data.lines, path.join(ROOT, 'data', 'shapes'));
 const tripEnds = data.lines.reduce((n, l) => n + estimateTripEnds(l, path.join(ROOT, 'data', 'shapes')), 0);
@@ -140,6 +138,9 @@ const plannerTimes = addPlannerDepartures(data.lines, ROOT);
 console.log('directions without printed departures given the planner trips:', plannerTimes);
 // trips that run on past the printed terminus (line 3 "FG": Fajã das Galinhas): a direction of their own, one derived stop longer; its road line is drawn like the others
 console.log('directions extended past the printed terminus (derived stop):', extendByNote(data.lines, ROOT));
+// after the stop lists are final (line 7 gets its stops from the planner patterns): the rules name stops of the direction
+const expressRules = JSON.parse(await readFile(path.join(ROOT, 'data', 'express-rules.json'), 'utf8')).lines;
+console.log('directions with express departures (data/express-rules.json):', applyExpressRules(data.lines, expressRules));
 // trips that are two buses (a bus of another line to Ribeira Brava, a change there): data/connections.json; after the stop lists are final (indexes are rows of the stops)
 console.log('trips marked as a change of bus (data/connections.json):', applyConnections(data.lines, JSON.parse(await readFile(path.join(ROOT, 'data', 'connections.json'), 'utf8')), fullLegend));
 attachRoutes(data.lines, ROOT);

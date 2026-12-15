@@ -29,6 +29,9 @@
     "preces caldeira": { "name": "Preces - Caldeira", "lat": 32.653563, "lon": -16.984998, "lines": ["27"], "precision": "exact", "label": "Rotunda do Rancho (Preces - Caldeira), SIGA planner stop \"R João Hemógenes Barros\": the end of every planner route 270 / 271 / 272 of line 27" },
     "rotunda do rancho": { "name": "Rotunda do Rancho", "lat": 32.653563, "lon": -16.984998, "lines": ["27"], "precision": "exact", "label": "Rotunda do Rancho, SIGA planner stop \"R João Hemógenes Barros\" (start of the Funchal-bound routes 270 of line 27)" },
     "francelheira": { "name": "Francelheira", "lat": 32.671208, "lon": -16.99293, "lines": ["154"], "precision": "exact", "label": "SIGA planner stop \"Depois ROT Francelheira\" (start / end of the Francelheira routes 253 of line 154)" },
+    "moreno": { "name": "Moreno", "lat": 32.675626, "lon": -17.055517, "lines": ["127"], "precision": "exact", "label": "OSM bus stop Moreno (Ribeira Brava), Caminho da Nunes (Nominatim)" },
+    "escola da calheta": { "name": "Escola da Calheta", "lat": 32.724228, "lon": -17.181744, "lines": ["263"], "precision": "exact", "label": "SIGA planner stop \"Escola da Calheta\" (end of the planner route 263 Paul do Mar - Escola da Calheta)" },
+    "praia formosa funchal": { "name": "Praia Formosa", "lat": 32.642805, "lon": -16.951176, "lines": ["500"], "precision": "exact", "label": "SIGA planner stop \"Praia Formosa\" (start of the planner route 500 Aerobus Praia Formosa - Aeroporto)" },
     "fontainhas": { "name": "Fontainhas", "lat": 32.674909, "lon": -17.005482, "lines": ["154"], "auto": true, "label": "OSM place Fontainhas, within 12 km of the other end of the line / its municipality" },
     "furneira": { "name": "Furneira", "lat": 32.675837, "lon": -16.992861, "lines": ["154"], "auto": true, "label": "OSM place Furneira, within 12 km of the other end of the line / its municipality" },
     "torre": { "name": "Torre", "lat": 32.653548, "lon": -16.971671, "lines": ["258"], "auto": true, "precision": "exact", "label": "OSM bus stop Torre (node 33985586), within 12 km of the other end of the line / its municipality" },
@@ -37,7 +40,10 @@
     "corrida": { "name": "Corrida", "lat": 32.702495, "lon": -16.989008, "lines": ["159", "262"], "auto": true, "precision": "exact", "label": "OSM bus stop Corrida (node 5197763171), within 12 km of the other end of the line / its municipality" },
     "jardim da serra": { "name": "Jardim da Serra", "lat": 32.685377, "lon": -16.989312, "lines": ["261"], "auto": true, "label": "OSM place Jardim da Serra, within 12 km of the other end of the line / its municipality" },
     "paul do mar": { "name": "Paúl do Mar", "lat": 32.754456, "lon": -17.226763, "lines": ["263"], "auto": true, "label": "OSM place Paul do Mar, within 12 km of the other end of the line / its municipality" },
-    "aeroporto": { "name": "Aeroporto", "lat": 32.689369, "lon": -16.781723, "lines": ["500"], "auto": true, "precision": "exact", "label": "OSM bus stop (name starts with it) Aeroporto-Zona 25 (node 6467000421), within 25 km of the other end of the line / its municipality" },
+    "aeroporto": [
+      { "name": "Aeroporto", "lat": 32.689369, "lon": -16.781723, "lines": ["500"], "auto": true, "precision": "exact", "label": "OSM bus stop (name starts with it) Aeroporto-Zona 25 (node 6467000421), within 25 km of the other end of the line / its municipality" },
+      { "name": "Aeroporto (Porto Santo)", "lat": 33.073628, "lon": -16.348155, "lines": ["994"], "label": "OSM aerodrome Aeroporto do Porto Santo (Nominatim); the platform is not known" }
+    ],
     "centro": { "name": "Vila Baleira", "lat": 33.059233, "lon": -16.333711, "lines": ["991", "992", "993", "994", "995"], "auto": true, "label": "OSM place Vila Baleira, within 12 km of the other end of the line / its municipality" },
     "camacha": { "name": "Camacha (Porto Santo)", "lat": 33.086968, "lon": -16.342266, "lines": ["991"], "auto": true, "label": "OSM place Camacha, within 12 km of the other end of the line / its municipality" },
     "serra de fora": { "name": "Serra de Fora", "lat": 33.069871, "lon": -16.298579, "lines": ["992"], "auto": true, "precision": "exact", "label": "OSM bus stop Serra de Fora (node 13195373104), within 12 km of the other end of the line / its municipality" },

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useT, type Key } from '../i18n';
 import { scrollBehavior } from '../lib/motion';
 import { stopLabel, withoutPole } from '../lib/text';
-import { sameCall } from '../lib/network';
+import { expressSkips, sameCall } from '../lib/network';
 import { hasGps } from '../lib/precision';
 import { dayKeysOf, keysFor, listFor, timesAtStop, withMinutes, type Timed } from '../lib/departures';
 import { fmtMinutes, toMinutes } from '../lib/time';
@@ -270,7 +270,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
     if (!dir || !sel) return [];
     return dir.stops.map((_, i) => {
       if (sel.trip) return sel.trip.times[i] ?? null;
-      if (hasOffsets) return i === 0 ? sel.t : fmtMinutes(sel.minutes + (dir.stopOffsets?.[i] ?? 0));
+      if (hasOffsets) return i === 0 ? sel.t : expressSkips(dir, sel.notes, i, dir.stops.length) ? null : fmtMinutes(sel.minutes + (dir.stopOffsets?.[i] ?? 0));
       return i === 0 ? sel.t : null;
     });
   }, [dir, sel, hasOffsets]);
@@ -291,7 +291,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
   const shownAll = useMemo(() => (dir ? withVia(line, dirIndex, dir, sel?.notes, stopTimes) : null), [line, dirIndex, dir, sel, stopTimes]);
   // a dash in the timetable means the trip does not call there: such a stop is neither listed nor drawn for this trip
   const shown = useMemo(() => {
-    if (!shownAll || !sel?.trip) return shownAll;
+    if (!shownAll || (!sel?.trip && !dir?.express)) return shownAll;
     const keep = shownAll.srcIdx.map((src) => src === null || !!stopTimes[src]);
     if (keep.every(Boolean)) return shownAll;
     return { stops: shownAll.stops.filter((_, i) => keep[i]), srcIdx: shownAll.srcIdx.filter((_, i) => keep[i]), viaTimes: shownAll.viaTimes.filter((_, i) => keep[i]) };
@@ -321,7 +321,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
   const viaRoutes = useViaRoutes([line]).get(line.id);
   // a trip that skips a whole stretch drives the road between its two calls (an express trip on the expressway), not the stopping trips' way
   const detours = useMemo(
-    () => [...detoursFor(viaRoutes, dirIndex, sel?.notes), ...(sel?.trip ? skipDetoursFor(viaRoutes, dirIndex, stopTimes.map((x) => !!x)) : [])],
+    () => [...detoursFor(viaRoutes, dirIndex, sel?.notes), ...(sel?.trip || dir?.express ? skipDetoursFor(viaRoutes, dirIndex, stopTimes.map((x) => !!x)) : [])],
     [viaRoutes, dirIndex, noteKey, stopTimes],
   );
   // planner start / destination of the ridden stretch: the A / B pins and the walk between the picked point and the stop

@@ -232,6 +232,7 @@ describe.skipIf(!existsSync(file))('trips that are two buses (real data)', () =>
       const t = (l: typeof l96, dir: number, depart: string, day: string) => l.directions[dir].trips!.find((x) => x.times[0] === depart && x.days.includes(day as never))!;
       expect(t(l96, 1, '08:05', 'saturday').change).toMatchObject({ self: true, feeder: '142', feederLine: 2018 });
       expect(t(l96, 1, '08:05', 'sunday').change).toMatchObject({ self: true, feeder: '142' });
+      expect(t(l96, 1, '08:05', 'weekday').change).toMatchObject({ self: true, feeder: '142' }); // the Rodoeste sheet of Corrida prints "T - 08:05" on weekdays too
       expect(t(l96, 0, '21:15', 'weekday').change).toMatchObject({ self: true, feeder: '7', feederLine: 2006 });
       expect(t(l96, 3, '17:30', 'weekday').change).toMatchObject({ self: true, feeder: '3', feederLine: 2001 });
       expect(t(l137, 1, '08:00', 'weekday').change).toMatchObject({ self: true, feeder: '27', feederLine: 2008 });
