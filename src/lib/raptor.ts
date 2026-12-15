@@ -422,35 +422,42 @@ export function raptor(ix: RaptorIndex, q: RaptorQuery): RaptorJourney[] {
         let cur = -1;
         let curBoard = -1;
         let curCh = 0;
+        // trips the traveller could have stayed on before an earlier trip was boarded further along (later trips, boarded earlier on the pattern):
+        // the earlier trip wins on arrival, but a rule of the hooks (a last hop of one stop is a walk) may refuse its leg and not the longer ride of the later trip
+        const alts: { g: number; board: number; ch: number }[] = [];
         for (let i = pos0; i < len; i++) {
           const s = ix.seq[off + i];
           if (cur >= 0) {
-            const t = ix.arr[ix.tripBase[cur] + i];
             const w = walkOut[s];
-            if (t < bestFin && (w < 0 || t + w < bestFin) && ridesAfter[s] <= K - k) {
-              const grp = ix.tripGroup[cur];
+            for (let c = -1; c < alts.length; c++) {
+              const g = c < 0 ? cur : alts[alts.length - 1 - c].g;
+              const board = c < 0 ? curBoard : alts[alts.length - 1 - c].board;
+              const bch = c < 0 ? curCh : alts[alts.length - 1 - c].ch;
+              const t = ix.arr[ix.tripBase[g] + i];
+              if (!(t < bestFin && (w < 0 || t + w < bestFin) && ridesAfter[s] <= K - k)) continue;
+              const grp = ix.tripGroup[g];
               const chE = slotFor(0, k, s, t, grp);
               const chN = est ? -1 : slotFor(1, k, s, t, grp);
-              if ((chE >= 0 || chN >= 0) && (!hooks.leg || hooks.leg(ix.tripRef[cur], curBoard, i, k, w >= 0))) {
-                const lv = ix.dep[ix.tripBase[cur] + i];
-                const idx = kn + s;
-                for (const ch of [chE, chN]) {
-                  if (ch < 0) continue;
-                  makeRoom(ch, idx, grp);
-                  Barr[ch][idx] = t;
-                  Bg[ch][idx] = cur;
-                  Bfrom[ch][idx] = curBoard;
-                  Bto[ch][idx] = i;
-                  Bpc[ch][idx] = curCh;
-                  Bleave[ch][idx] = lv;
-                  Aarr[ch][idx] = t;
-                  Aleave[ch][idx] = lv;
-                  Afoot[ch][idx] = -1;
-                  Agrp[ch][idx] = grp;
-                  upd[ch][s] = k;
-                }
-                if (!inBus[s]) { inBus[s] = 1; newBus.push(s); }
+              if (!((chE >= 0 || chN >= 0) && (!hooks.leg || hooks.leg(ix.tripRef[g], board, i, k, w >= 0)))) continue;
+              const lv = ix.dep[ix.tripBase[g] + i];
+              const idx = kn + s;
+              for (const ch of [chE, chN]) {
+                if (ch < 0) continue;
+                makeRoom(ch, idx, grp);
+                Barr[ch][idx] = t;
+                Bg[ch][idx] = g;
+                Bfrom[ch][idx] = board;
+                Bto[ch][idx] = i;
+                Bpc[ch][idx] = bch;
+                Bleave[ch][idx] = lv;
+                Aarr[ch][idx] = t;
+                Aleave[ch][idx] = lv;
+                Afoot[ch][idx] = -1;
+                Agrp[ch][idx] = grp;
+                upd[ch][s] = k;
               }
+              if (!inBus[s]) { inBus[s] = 1; newBus.push(s); }
+              break;
             }
           }
           if (i === len - 1) break;
@@ -483,7 +490,10 @@ export function raptor(ix: RaptorIndex, q: RaptorQuery): RaptorJourney[] {
             }
             if (g < bestG) { bestG = g; bestCh = ch; }
           }
-          if (bestCh >= 0) { cur = bestG; curBoard = i; curCh = bestCh; }
+          if (bestCh >= 0) {
+            if (cur >= 0) alts.push({ g: cur, board: curBoard, ch: curCh });
+            cur = bestG; curBoard = i; curCh = bestCh;
+          }
         }
       }
       // the best arrival at the destination in this round (only a bus arrival counts, not a walk)

@@ -136,7 +136,7 @@
     {
       "name": "Lugar Baixo",
       "code": null,
-      "status": "interpolated_road_point",
+      "status": "name_match",
       "lineCount": 5,
       "tripCount": 45,
       "lines": [
@@ -550,7 +550,7 @@
     {
       "name": "Cabo",
       "code": null,
-      "status": "interpolated_road_point",
+      "status": "corridor_osm_match",
       "lineCount": 2,
       "tripCount": 19,
       "lines": [
@@ -1100,7 +1100,7 @@
     {
       "name": "Carvalhal",
       "code": null,
-      "status": "interpolated_road_point",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 14,
       "lines": [
@@ -1110,7 +1110,7 @@
     {
       "name": "L. São João",
       "code": null,
-      "status": "interpolated_road_point",
+      "status": "interpolated",
       "lineCount": 1,
       "tripCount": 14,
       "lines": [
@@ -1480,7 +1480,7 @@
     {
       "name": "Lugar Serra",
       "code": null,
-      "status": "interpolated_road_point",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 4,
       "lines": [
@@ -1750,7 +1750,7 @@
     {
       "name": "C.S. Calheta",
       "code": null,
-      "status": "interpolated_road_point",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 2,
       "lines": [
