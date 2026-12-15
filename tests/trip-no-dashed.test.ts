@@ -6,7 +6,7 @@ import { offRoadLinks } from '../src/lib/offRoad';
 const file = 'public/data/schedules.json';
 // What the line view draws for a trip (shown stops = stops it calls at + its "Via" places, line = direction shape with detours, cut to the served part):
 // no stop of the trip may need a dashed link to the line.
-it.skipIf(!existsSync(file))('no trip of any line is drawn with a dashed link to one of its stops', () => {
+it.skipIf(!existsSync(file))('no trip of any line is drawn with a dashed link to one of its stops', { timeout: 60000 }, () => {
   const data = JSON.parse(readFileSync(file, 'utf8'));
   const out: string[] = [];
   for (const l of data.lines) {

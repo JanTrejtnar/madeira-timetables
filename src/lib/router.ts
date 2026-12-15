@@ -106,8 +106,8 @@ export const leg = (trip: Trip, i: number, j: number): Leg => ({
   toPos: j,
   depart: trip.times[i] as number,
   arrive: trip.times[j] as number,
-  departEstimated: trip.estimated && i > 0,
-  arriveEstimated: trip.estimated && j > 0,
+  departEstimated: (trip.estimated && i > 0) || !!trip.estAt?.[i],
+  arriveEstimated: (trip.estimated && j > 0) || !!trip.estAt?.[j],
   stops: j - i,
 });
 

@@ -18,7 +18,10 @@ const MIN_HOP_KM = 0.5;
  * no longer occurs, so the list cannot go stale). Key: `line|from stop|to stop`.
  */
 const KNOWN_FAST: Record<string, string> = {
-  '675|Santo da Serra|Torre': 'direction 1 prints Torre 3 min after Santo da Serra, but Torre is ~5 km away (3 min after Santa Cruz in direction 2): the printed order or times are probably misread',
+  // the stops of the SIGA planner pattern between two printed timing points (SAM 675, 208): their times are the planner's running times scaled to the printed anchors, so a stretch the planner times short stays short
+  '675|Rotunda do Santo da Serra|ESTR Santo Antonio da Serra': 'planner pattern: 4.8 km between two listed stops, timed 2 min',
+  '208|ESTR dos Maroços termino|CAM da Maiata GALP': 'planner pattern: 2.7 km between two listed stops, timed 1 min',
+  '208|Tribunal Santa Cruz|Parque Desportivo Agua Pena': 'planner pattern: 3.1 km between two listed stops, timed 2 min',
   '785|Rochão|Porto da Cruz': 'Rochão (Porto da Cruz loop) is placed at the Rochão near Santa Cruz (exact) 10 km away; the one by Porto da Cruz is not identified yet',
   '785|Serrado|Rochão': 'same wrong Rochão position',
 };

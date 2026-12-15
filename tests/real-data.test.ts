@@ -1,3 +1,4 @@
+import { planRaptor } from '../src/lib/raptorAdapter';
 import { withVia } from '../src/lib/via';
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -126,8 +127,8 @@ describe.skipIf(!existsSync(file))('SAM (east of the island) lines', () => {
     const interurban = trips.filter((t) => t.line.type === 'interurbano');
     const r = plan(net, interurban, resolveNodes(net, 'machico'), resolveNodes(net, 'funchal'), 7 * 60);
     expect(r.direct.length).toBeGreaterThan(0);
-    expect(r.direct[0].legs[0].departEstimated).toBe(false);
-    expect(r.direct[0].legs[0].arriveEstimated).toBe(false);
+    // the printed timing points carry printed times; the stops of the planner pattern between them are estimates
+    expect(r.direct.some((it) => !it.legs[0].departEstimated && !it.legs[0].arriveEstimated)).toBe(true);
   });
 });
 
@@ -334,7 +335,8 @@ describe.skipIf(!existsSync(file))('GTFS coordinates and municipality search (re
     expect(vias.length).toBeGreaterThanOrEqual(35);
     const names = new Set(vias.map((x) => x.v.name));
     // lines from the GTFS feed have no "Via" notes (the places are stops with times)
-    for (const n of ['Aeroporto', 'Bemposta', 'Fajã dos Rolos', 'Gaula', 'Garajau']) expect(names.has(n), n).toBe(true);
+    // (a direction whose stops come from the SIGA planner lists the places as real stops: no "Via" place is inserted there)
+    for (const n of ['Aeroporto', 'Bemposta', 'Garajau']) expect(names.has(n), n).toBe(true);
     for (const { l, c, v } of vias) {
       const text = l.notes[c] ?? c; // free-text notes of hand-made transcriptions are their own key
       expect(text, `${l.number}:${c}`).toMatch(/(^|\.\s+)via\s/i);
@@ -752,47 +754,24 @@ describe.skipIf(!existsSync(file))('manual overrides, generated routes and "Via"
     expect(siga.length).toBeGreaterThan(5);
     for (const d of siga) expect(d.shapeSource).toBeUndefined();
   });
-  it('208 note "a" = Via Aeroporto is a real place between Funchal and Machico; "Via Rápida" is not', () => {
+  it('208: the stops come from the planner pattern (no "Via" place is inserted); "Via Rápida" is no place anywhere', () => {
     expect(l208.notes.a).toMatch(/aeroporto/i);
-    const v = l208.via!.a[0];
-    expect(v.name).toBe('Aeroporto');
-    expect(m([v.lat, v.lon], [32.693, -16.775])).toBeLessThan(500);
-    const di = l208.directions.findIndex((d) => d.stops[0].name === 'Funchal' && d.stops[1].name === 'Machico');
-    expect(v.after[di]).toBe(0);
+    for (const d of l208.directions) {
+      expect(d.stopsFrom).toBe('siga-planner');
+      expect(d.printedIdx!.length).toBeLessThan(d.stops.length);
+    }
+    expect(l208.via).toBeUndefined();
     for (const l of data.lines) for (const x of Object.values(l.via ?? {}).flat()) expect(x.name).not.toMatch(/r[aá]pida/i);
     expect(data.lines.find((l) => l.number === '139')!.via).toBeUndefined();
   });
-  it('withVia inserts the airport into the 17:00 trip of 208 only, with a time between Funchal and Machico', () => {
-    const di = l208.directions.findIndex((d) => d.stops[0].name === 'Funchal' && d.stops[1].name === 'Machico');
-    const d = l208.directions[di];
-    const trip = d.trips!.find((t) => t.times.includes('17:00') && t.notes?.includes('a'))!;
-    expect(trip).toBeDefined();
-    const r = withVia(l208, di, d, trip.notes, trip.times);
-    // this trip carries two notes, "g" Via Gaula and "a" Via Aeroporto: both are calls, ordered along the way from Funchal
-    expect(r.stops.map((s) => s.name).slice(0, 4)).toEqual(['Funchal', 'Gaula', 'Aeroporto', 'Machico']);
-    expect(r.srcIdx.slice(0, 4)).toEqual([0, null, null, 1]);
-    expect(r.stops[2].via).toBe(true);
-    const [tg, ta] = [r.viaTimes[1]!, r.viaTimes[2]!];
-    expect('16:00' < tg && tg < ta && ta < '17:00').toBe(true);
-    // a trip without the note, and a note that is no place ("E" Expresso): the list is untouched
-    const plain = d.trips!.find((x) => !x.notes?.includes('a'))!;
-    expect(withVia(l208, di, d, plain.notes, plain.times).stops).toBe(d.stops);
-    expect(withVia(l208, di, d, ['E'], trip.times).stops).toBe(d.stops);
-  });
-  it('planner: Aeroporto -> Faial offers the 208 trip that calls at the airport (Via Aeroporto), leaving at its estimated time', () => {
+  it('208: a stop between the printed timing points has a time that the planner marks as an estimate', () => {
     const net = buildNetwork(data.lines);
-    const trips = servicesFor(net, data.lines, { y: 2026, m: 10, d: 19 }, true, ['Funchal']);
-    const it = plan(net, trips, resolveNodes(net, 'aeroporto'), resolveNodes(net, 'faial'), 16 * 60 + 30);
-    const hit = it.direct.find((i) => i.legs[0].trip.line.number === '208' && tripStops(i.legs[0].trip)[i.legs[0].fromPos].name === 'Aeroporto');
+    const trips = servicesFor(net, data.lines, { y: 2026, m: 10, d: 24 }, true, ['Funchal']);
+    const to = new Set(net.nodes.filter((n) => /^ESTR\. Aeroporto$/i.test(n.name)).map((n) => n.id));
+    const it = planRaptor(net, trips, new Set(resolveNodes(net, 'faial')), to, 6 * 60);
+    const hit = it.direct.find((i) => i.legs[0].trip.line.number === '208');
     expect(hit).toBeDefined();
-    const leg = hit!.legs[0];
-    expect(leg.depart).toBeGreaterThanOrEqual(16 * 60 + 40);
-    expect(leg.depart).toBeLessThanOrEqual(16 * 60 + 55);
-    expect(leg.trip.times.at(-1)).toBe(17 * 60 + 35);
-    // the trips without the note do not call at the airport
-    const plain = trips.filter((t) => t.line.number === '208' && !t.notes?.includes('a'));
-    expect(plain.length).toBeGreaterThan(0);
-    expect(plain.every((t) => !tripStops(t).some((s) => s.name === 'Aeroporto'))).toBe(true);
+    expect(hit!.legs[0].arriveEstimated).toBe(true);
   });
   it('Faial of lines 208 / 53 / 825 is the village by Santana, not the Funchal quarter; the 208 route is no longer 110 km', () => {
     const l208 = data.lines.find((l) => l.number === '208')!;

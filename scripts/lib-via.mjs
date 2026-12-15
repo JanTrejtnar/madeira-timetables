@@ -94,6 +94,8 @@ export function addViaPlaces(lines, osm, osmPlaces, manual, report = null, areas
           const route = alongRoute(d, shapesDir);
           const used = d.trips?.some((t) => t.notes?.includes(code)) || Object.values(d.departures).some((list) => list.some((x) => x.notes?.includes(code)));
           if (!used) return;
+          // the stops of the planner pattern are every stop the bus calls at: the place a note names is on this list (or, like Bemposta, the road does not enter it)
+          if (d.stopsAuto) { alreadyStop = true; return; }
           // the place is already a stop of this direction
           const tk = tokens(key);
           if (d.stops.some((s) => tk.length && tk.every((w) => tokens(keyOf(s.name)).includes(w)))) { alreadyStop = true; return; }

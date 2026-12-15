@@ -72,6 +72,8 @@ export interface Direction {
   terminalsOnly?: boolean;
   /** the intermediate stops between the printed timing points come from the SIGA journey planner; only the times at `printedIdx` are printed, the others are estimates */
   stopsFrom?: 'siga-planner';
+  /** the stop list was filled in automatically from the planner pattern (SAM lines): the places of "Via" notes are not inserted */
+  stopsAuto?: true;
   printedIdx?: number[];
   /** the intermediate stops and running times come from the SIGA journey planner (data/siga-patterns.json), not from the timetable */
   enrichedFrom?: 'siga-planner';

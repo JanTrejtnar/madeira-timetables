@@ -175,6 +175,8 @@ export interface Trip {
   times: (number | null)[];
   /** times after the first stop are estimates */
   estimated: boolean;
+  /** per row: this time is an estimate between two printed timing points (`Direction.printedIdx`); absent = no row is */
+  estAt?: boolean[];
   notes?: string[];
 }
 
@@ -191,6 +193,8 @@ function tripsOfDirection(
   const dir = line.directions[dirIndex];
   const nodes = net.dirNodes.get(dirKey(line, dirIndex));
   if (!nodes) return;
+  // a direction that prints only some of its stops' times: the others are estimates
+  const printed = dir.printedIdx?.length ? new Set(dir.printedIdx) : null;
   const push = (times: (number | null)[], estimated: boolean, notes?: string[]) => {
     const shifted = times.map((t) => (t === null || t + shift < 0 ? null : t + shift));
     if (shifted.filter((t) => t !== null).length < 2) return;
@@ -200,10 +204,12 @@ function tripsOfDirection(
       const ns: number[] = [];
       const st: Stop[] = [];
       const ts: (number | null)[] = [];
+      const ea: boolean[] = [];
       dir.stops.forEach((s, i) => {
         ns.push(nodes[i]);
         st.push(s);
         ts.push(shifted[i]);
+        ea.push(!!printed && !printed.has(i));
         const here = calls.get(i) ?? [];
         const ms = viaMinutesChain(dir, i, here.map((c) => c.place), shifted);
         here.forEach(({ code, k, place }, j) => {
@@ -212,12 +218,13 @@ function tripsOfDirection(
           ns.push(id);
           st.push(viaStop(place));
           ts.push(ms[j]);
+          ea.push(true);
         });
       });
-      out.push({ line, dirIndex, dir, nodes: ns, stops: st, times: ts, estimated, ...(notes ? { notes } : {}) });
+      out.push({ line, dirIndex, dir, nodes: ns, stops: st, times: ts, estimated, ...(printed ? { estAt: ea } : {}), ...(notes ? { notes } : {}) });
       return;
     }
-    out.push({ line, dirIndex, dir, nodes, times: shifted, estimated, ...(notes ? { notes } : {}) });
+    out.push({ line, dirIndex, dir, nodes, times: shifted, estimated, ...(printed ? { estAt: shifted.map((_, i) => !printed.has(i)) } : {}), ...(notes ? { notes } : {}) });
   };
   if (dir.trips?.length) {
     const keys = keysFor(type, school);

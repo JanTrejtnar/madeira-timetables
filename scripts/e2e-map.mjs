@@ -64,36 +64,17 @@ for (const [label, vp] of [['phone', { width: 390, height: 844, isMobile: true, 
   check('139: the list is scrolled so the stop is in the viewport', !!info && info.top >= 0 && info.bottom <= info.vh + 4, info ? `${Math.round(info.top)}..${Math.round(info.bottom)} of ${info.vh}` : '');
   check('139: the clicked stop is highlighted', !!info?.active);
 
-  // 3) 208, trip with "Via Aeroporto": the airport is listed (and on the map) only for that trip
+  // 3) 208: the stops come from the SIGA planner pattern (no "Via Aeroporto" row is inserted for a single trip any more)
   const l208 = line('208');
-  const di = l208.directions.findIndex((d) => d.stops[0].name === 'Funchal' && d.stops[1].name === 'Machico');
+  const di = l208.directions.findIndex((d) => d.stops[0].name === 'Funchal' && d.stops.length > 40);
+  check('208: a Funchal direction with the full planner stop list exists', di >= 0 && l208.directions[di].stopsFrom === 'siga-planner', `${di}`);
   await open(l208.id, di);
-  // departures of this direction are listed per stop; pick the trip that has 17:00 at Machico (stop 1) = left Funchal at 16:00
-  const pickTrip = async (time) => {
-    const ok = await page.evaluate((t) => {
-      const b = [...document.querySelectorAll('button[aria-pressed]')].find((x) => x.innerText.trim().startsWith(t) && /^\d\d:\d\d/.test(x.innerText.trim()));
-      b?.click();
-      return !!b;
-    }, time);
-    await sleep(500);
-    return ok;
-  };
-  // "Departures from the stop" is the stop with the most times; choose Machico (stop 1) by tapping it
-  await page.evaluate(() => [...document.querySelectorAll('ol li button')].find((b) => b.innerText.startsWith('Machico'))?.click());
-  await sleep(400);
-  check('208: trip 17:00 selectable', await pickTrip('17:00'));
-  const stopsText = async () => page.evaluate(() => [...document.querySelectorAll('ol li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()));
-  const withAirport = await stopsText();
-  const iAir = withAirport.findIndex((x) => x.startsWith('Letiště'));
-  check('208 17:00 (note a): Aeroporto is in the stop list between Funchal and Machico', iAir > 0 && withAirport[0].startsWith('Funchal') && withAirport[iAir + 1]?.startsWith('Machico'), withAirport.slice(0, 5).join(' | '));
-  check('208 17:00: the inserted stop carries an estimated time and a "this trip only" label', /~\d\d:\d\d/.test(withAirport[iAir] ?? '') && /Via/.test(withAirport[iAir] ?? ''), withAirport[iAir]);
+  await sleep(500);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('ol li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()));
+  check('208: the stop list shows the planner stops (those the trips of the day call at)', rows.length >= 40, `${rows.length} rows vs ${l208.directions[di].stops.length}`);
+  check('208: no inserted "Letiště / Via" row', !rows.some((x) => x.startsWith('Letiště')), rows.slice(0, 3).join(' | '));
   const marks = await page.evaluate(() => document.querySelectorAll('.leaflet-overlay-pane path.leaflet-interactive').length);
-  check('208 17:00: the airport is also a marker on the map', marks === withAirport.length - 0 || marks >= withAirport.length - 4, `${marks} markers, ${withAirport.length} stops`);
-  // a trip without note "a": no airport
-  const other = l208.directions[di].trips.find((t) => t.days.includes('weekday') && !t.notes?.includes('a') && t.times[1]);
-  const ok2 = await pickTrip(other.times[1]);
-  const plain = await stopsText();
-  check('208, a trip without the note: no Aeroporto row', ok2 && !plain.some((x) => x.startsWith('Letiště')), plain.slice(0, 3).join(' | '));
+  check('208: stops are drawn as markers on the map', marks >= 30, `${marks} markers`);
   // Via Rápida is only a note: 139 never gets a fictitious stop
   await open(l139.id);
   const t139 = await page.evaluate(() => [...document.querySelectorAll('ol li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()));

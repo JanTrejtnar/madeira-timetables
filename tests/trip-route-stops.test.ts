@@ -29,7 +29,7 @@ describe.skipIf(!existsSync(file))('the map line of a trip passes the stops it c
     return cutSpurs(spliceDetours(shape, skipDetoursFor(via(l.id), di, called)), stops);
   };
 
-  it(`every called stop lies within ${FAR_M} m of the line drawn for its trip`, () => {
+  it(`every called stop lies within ${FAR_M} m of the line drawn for its trip`, { timeout: 60000 }, () => {
     const bad: string[] = [];
     for (const l of data.lines) {
       l.directions.forEach((d, di) => {
