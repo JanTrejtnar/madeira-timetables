@@ -8,7 +8,7 @@ export { norm };
 
 const STOP_RE = /^(.*?)\s*\(([A-Z]?\d+[A-Z]?)\)\s*$/;
 const TIME_G = /(\d{1,2}):(\d{2})/g;
-const MARK_RE = /[a-z]\)|\*/g;
+const MARK_RE = /[A-Za-z]\)|\*/g;
 const DAY_LABELS = [
   ['weekday', /^dias\s+[uú]teis(\s+\S+)?$/i],
   ['saturday', /^s[aá]bados?$/i],
@@ -74,7 +74,7 @@ function parsePage(items, shapes /* [{shapeId,name,poly,stops}] */, warn, multi)
   // ---- legend: "a) Via Transval"
   const notes = {};
   for (const it of items) {
-    const m = it.str.trim().match(/^([a-z])\)\s+(\S.*)$/);
+    const m = it.str.trim().match(/^([A-Za-z])\)\s+(\S.*)$/);
     if (!m) continue;
     let text = m[2].trim();
     // a long note continues on the following lines at the same x ("… (não passa na paragem Monte PQ" / "Corujeira (1557))")
@@ -88,7 +88,7 @@ function parsePage(items, shapes /* [{shapeId,name,poly,stops}] */, warn, multi)
     notes[m[1]] = text.replace(/\s+[A-Za-z]\s*\)\s*$/, '').trim();
   }
   for (const it of items) {
-    const m = it.str.trim().match(/^([a-z])\)$/);
+    const m = it.str.trim().match(/^([A-Za-z])\)$/);
     if (m && it.y > lastY + 4 && !notes[m[1]]) {
       const next = items.filter((j) => j !== it && Math.abs(j.y - it.y) < 3 && j.x > it.x).sort((a, b) => a.x - b.x)[0];
       if (next) notes[m[1]] = next.str.trim();

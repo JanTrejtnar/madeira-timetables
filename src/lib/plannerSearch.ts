@@ -91,6 +91,8 @@ function boardAtStart(plan: Plan, pref: Set<number>, at: number): Plan {
 
 /** a stop that is only the centre of a settlement is not a place to wait for a bus when a real stop follows this near on the same trip */
 const CENTROID_NEXT_M = 1000;
+/** a line that serves a whole parish only at a stop other than its centre is offered as a direct bus only when that stop lies this close to the centre (Arco São Jorge 1.5 km from Cabanas yes; Poiso 18 km and Levada dos Tornos 2.6 km from Camacha no) */
+const PARISH_EXTRA_M = 2000;
 
 /**
  * "Funchal" or a whole parish as the start: a trip that begins at a mere centre of the settlement (the printed "Funchal" of line 503, position
@@ -210,8 +212,15 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
   const wholeStart = isWhole(from);
   const wholeEnd = isWhole(to);
   if ((wholeStart || wholeEnd)) {
-    const S = wholeStart ? A : started;
-    const E = wholeEnd ? B : prefB ?? B;
+    // the stops of a parish near its centre: a stop 18 km up the mountain (Poiso in Camacha) is not where "Camacha" is
+    const nearCentre = (ids: Set<number>, centre: Set<number> | null) => {
+      if (!centre) return ids;
+      const c = [...centre].map((i) => net.nodes[i]).filter((n) => n.lat !== undefined);
+      const near = new Set([...ids].filter((i) => centre.has(i) || c.some((n) => net.nodes[i].lat !== undefined && metres({ lat: net.nodes[i].lat!, lon: net.nodes[i].lon! }, { lat: n.lat!, lon: n.lon! }) <= PARISH_EXTRA_M)));
+      return near.size ? near : ids;
+    };
+    const S = wholeStart ? nearCentre(A, prefA) : started;
+    const E = wholeEnd ? nearCentre(B, prefB) : prefB ?? B;
     const listed = new Set(found.direct.flatMap((it) => [it.legs[0].trip.line.id, ...(it.legs[0].also ?? []).map((x) => x.line.id)]));
     const extra: Itinerary[] = [];
     for (const it of allDirect(trips, S, E, at, walkIn, walkOut, routeGuard(net, S, E))) {

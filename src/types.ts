@@ -85,6 +85,8 @@ export interface Direction {
   /** the direction is the main one plus a derived last (or first) stop that no official source lists (line 3 "FG": Fajã das Galinhas) */
   extendedBy?: { stop: string; minutes: number; derived: true };
   speedKmh?: number;
+  /** departures with one of these notes are express (on the expressway): they call only at the two ends of the direction and at the stops from `fromIdx` on / up to `toIdx` (data/express-rules.json) */
+  express?: { notes: string[]; fromIdx?: number; toIdx?: number };
 }
 
 export interface Line {

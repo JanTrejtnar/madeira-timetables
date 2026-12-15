@@ -235,17 +235,20 @@ function tripsOfDirection(
     }
   } else if (dir.stopOffsets && dir.stopOffsets.length === nodes.length) {
     for (const dep of withMinutes(listFor(dir, type, school))) {
-      const express = isExpress(line, dep.notes);
-      push(dir.stopOffsets.map((o, i, a) => (express && i > 0 && i < a.length - 1 ? null : dep.minutes + o)), true, dep.notes);
+      push(dir.stopOffsets.map((o, i, a) => (expressSkips(dir, dep.notes, i, a.length) ? null : dep.minutes + o)), true, dep.notes);
     }
   }
 }
 
 /**
- * A departure whose note names an express "pela via rápida" (555: "Exp = Expresso (Pela via rápida)") runs on the expressway and does not call at the stops
- * between its two ends; the timetable only prints its first departure, so every middle stop would be an invented call.
+ * Express departures (data/express-rules.json: 555 "Exp = Expresso (Pela via rápida)", 129 "E) Expresso / Express - Through the high way") drive on the expressway:
+ * the timetable prints only the first departure, so a stop between the two ends (other than those the rule keeps) would be an invented call.
  */
-export const isExpress = (line: Line, notes?: string[]): boolean => !!notes?.some((k) => /expresso/i.test(line.notes?.[k] ?? '') && /r[aá]pida/i.test(line.notes?.[k] ?? ''));
+export const expressSkips = (dir: Direction, notes: string[] | undefined, i: number, n: number): boolean => {
+  const e = dir.express;
+  if (!e || !notes?.some((k) => e.notes.includes(k)) || i <= 0 || i >= n - 1) return false;
+  return !((e.fromIdx !== undefined && i >= e.fromIdx) || (e.toIdx !== undefined && i <= e.toIdx));
+};
 
 /** Stops of a trip, aligned with `trip.nodes` / `trip.times` (the direction's stops plus the "Via" places the trip calls at). */
 export const tripStops = (trip: Trip): Stop[] => trip.stops ?? trip.dir.stops;

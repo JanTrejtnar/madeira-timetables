@@ -2,10 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PARISH_PREFIX, buildNetwork, nearbyStopNodes, nodeIdsOfKeys, parishCentre, servicesFor } from '../src/lib/network';
 import { runSearch } from '../src/lib/plannerSearch';
+import { metres } from '../shared/geo.mjs';
 import { direct as allDirect, routeGuard } from '../src/lib/router';
 
 // A whole parish prefers its centre as the start or the destination, but it is still the whole parish: every line that has a bus between Funchal and any
 // one of its stops is offered (Funchal > Arco de São Jorge showed lines 103 / 138 to "Cabanas" but not line 6, which Funchal > the stop "Arco São Jorge" shows).
+// Only stops near the parish centre count (`PARISH_EXTRA_M`, 2 km): a stop 18 km up the mountain is no connection to "Camacha" (Poiso, Levada dos Tornos).
 // The oracle is the exhaustive `direct()` to / from the stops of the parish (the nodes of that parish only: a name shared with a stop of the next parish is another stop).
 const file = 'public/data/schedules.json';
 describe.skipIf(!existsSync(file))('a parish offers every line its stops offer (real data)', () => {
@@ -42,7 +44,9 @@ describe.skipIf(!existsSync(file))('a parish offers every line its stops offer (
       const group = { text: par, key: `${PARISH_PREFIX}${par}` };
       const funchal = { text: 'Funchal', key: 'funchal' };
       const whole = toParish ? numbers(runSearch(net, trips, funchal as any, group as any, AT, true)) : numbers(runSearch(net, trips, group as any, funchal as any, AT, true));
-      for (const n of net.nodes.filter((x) => x.par === par && x.muni !== 'Funchal')) {
+      const centre = [...parishCentre(net, `${PARISH_PREFIX}${par}`)].map((i) => net.nodes[i]).filter((c) => c.lat !== undefined);
+      const nearCentre = (n: (typeof net.nodes)[number]) => !centre.length || n.lat === undefined || centre.some((c) => metres({ lat: n.lat!, lon: n.lon! }, { lat: c.lat!, lon: c.lon! }) <= 2000);
+      for (const n of net.nodes.filter((x) => x.par === par && x.muni !== 'Funchal' && nearCentre(x))) {
         const stop = new Set(net.nodes.filter((x) => x.par === par && x.key === n.key).map((x) => x.id));
         const its = toParish ? allDirect(trips, hubWithNear, stop, AT, new Map(near), undefined, routeGuard(net, hubWithNear, stop)) : allDirect(trips, stop, hub, AT, undefined, undefined, routeGuard(net, stop, hub));
         for (const it of its) if (it.depart <= AT + 1440 && !whole.has(it.legs[0].trip.line.number)) bad.push(`${par}: line ${it.legs[0].trip.line.number} ${toParish ? 'reaches' : 'leaves'} stop ${n.name} but the parish search does not list it`);
