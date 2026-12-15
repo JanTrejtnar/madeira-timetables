@@ -469,7 +469,8 @@ export function nearbyStopNodes(net: Network, base: ReadonlySet<number>, maxMin:
  * are not the village square; elsewhere the stops served by the most directions (at least 80 % of the busiest) are the centre.
  */
 const PARISH_CENTRES: Record<string, string[]> = {
-  camacha: ['Largo da Achada', 'Igreja da Camacha'],
+  // Camacha Shopping is the bus station of the village and the stop that bears its name (it is also where the lines turn: 129, 625, 991)
+  camacha: ['Camacha Shopping', 'Camacha Shopping-Término'],
   // the stops of Ilha are only "Via" places of line 138 (no timetable stop to count); Achada do Marques lies 1.5 km up the road
   ilha: ['Ilha'],
   // the village is the stop "Ponta Pargo" (line 142; "Ponta Pargo (Salão)" of line 80 is the same place); Cabo, 2.4 km further north, is only the terminus of line 142

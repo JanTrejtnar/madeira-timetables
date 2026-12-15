@@ -105,7 +105,7 @@ t = await plan('Funchal', 'Eira do Serrado');
 check('181 planner: Funchal -> Eira do Serrado finds line 181', /\b181\b/.test(t));
 // a whole town as the start boards in its centre, a whole parish as the destination ends in its village
 t = await plan('Funchal', 'Camacha');
-check('Funchal -> Camacha (all stops): leaves from the centre (not Estrada da Camacha) and arrives at Largo da Achada', /Largo da Achada/.test(t) && !/Estrada da Camacha/.test(t.slice(0, 1500)), JSON.stringify(t.slice(0, 120)));
+check('Funchal -> Camacha (all stops): leaves from the centre (not Estrada da Camacha) and arrives at Camacha Shopping', /Camacha Shopping/.test(t) && !/Estrada da Camacha/.test(t.slice(0, 1500)), JSON.stringify(t.slice(0, 120)));
 t = await plan(d2.first, d2.mid);
 check(`090 planner: ${d2.first} -> ${d2.mid} (school-term direction) finds a bus`, /\b090\b/.test(t));
 

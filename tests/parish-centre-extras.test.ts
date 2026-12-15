@@ -15,6 +15,15 @@ describe.skipIf(!existsSync(file))('whole parish as the destination: only stops 
     const ends = r.plan.direct.map((it) => { const l = it.legs.at(-1)!; return (l.trip.stops ?? l.trip.dir.stops)[l.toPos].name; });
     expect(ends.length).toBeGreaterThan(0);
     expect(ends.filter((n) => /Poiso|Levada dos Tornos/.test(n))).toEqual([]);
-    expect(ends).toContain('Largo da Achada');
+    expect(ends.some((n: string) => /^Camacha Shopping/.test(n)), 'Camacha Shopping is the centre').toBe(true);
+    // the centre first: a line that reaches only another stop of the parish comes with its walk, never as the main result
+    expect(ends[0]).toMatch(/^Camacha Shopping/);
+  });
+  it('Funchal -> Santa Cruz: the direct buses 702 / 703 / 208 end at the town centre (Tribunal, Igreja), no transfer is needed first', () => {
+    const g = suggest(net, data.lines, 'Santa Cruz').find((x) => x.group)!;
+    const r = runSearch(net, trips, { text: 'Funchal', key: null }, { text: 'Santa Cruz', key: g.key }, 8 * 60, false)!;
+    const ends = r.plan.direct.map((it) => { const l = it.legs.at(-1)!; return [l.trip.line.number, (l.trip.stops ?? l.trip.dir.stops)[l.toPos].name]; });
+    const centreEnds = ends.filter(([, n]) => /Tribunal Santa Cruz|Igreja STA Cruz|^Santa Cruz$/.test(n)).map(([ln]) => ln);
+    expect(centreEnds).toEqual(expect.arrayContaining(['702', '703', '208']));
   });
 });

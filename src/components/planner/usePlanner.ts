@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, serviceDay } from '../../lib/holidays';
 import { fmtMinutes } from '../../lib/time';
-import { servicesFor, type Trip } from '../../lib/network';
+import { servicesFor, tripStops, type Trip } from '../../lib/network';
 import { isoToYmd, ymdToIso, type PlannerForm } from '../../lib/plannerForm';
-import { runSearch, type SearchResult } from '../../lib/plannerSearch';
+import { nearestEndPt, runSearch, type SearchResult } from '../../lib/plannerSearch';
 import { SearchClient, type SearchJob } from '../../lib/searchClient';
 import { fromWire } from '../../lib/searchWire';
 import { operatorOf } from '../../lib/operators';
@@ -117,10 +117,10 @@ export function usePlanner(shared: Shared) {
   };
 
   // the point to walk from / to for a connection: a picked place or map point, or the picked stop when the bus boards / alights at another stop near it
-  const fromPtOf = (it?: Itinerary) => dFrom.pt ?? (it && result?.ext.from && !result.ext.from.base.has(it.legs[0].trip.nodes[it.legs[0].fromPos]) ? result.ext.from.pt : undefined);
+  const fromPtOf = (it?: Itinerary) => dFrom.pt ?? (it && result?.ext.from && !result.ext.from.base.has(it.legs[0].trip.nodes[it.legs[0].fromPos]) ? nearestEndPt(result.ext.from, tripStops(it.legs[0].trip)[it.legs[0].fromPos]) : undefined);
   const toPtOf = (it?: Itinerary) => {
     const last = it?.legs[it.legs.length - 1];
-    return dTo.pt ?? (last && result?.ext.to && !result.ext.to.base.has(last.trip.nodes[last.toPos]) ? result.ext.to.pt : undefined);
+    return dTo.pt ?? (last && result?.ext.to && !result.ext.to.base.has(last.trip.nodes[last.toPos]) ? nearestEndPt(result.ext.to, tripStops(last.trip)[last.toPos]) : undefined);
   };
   const empty = !!result && !result.plan.direct.length && !result.plan.transfers.length;
   // connections added by "earlier / later" probes inside the shown day: they join the list instead of replacing it

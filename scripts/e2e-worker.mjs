@@ -30,7 +30,7 @@ await page.waitForFunction(() => document.querySelectorAll('[data-testid=connect
 const w = await page.evaluate(() => window.__w);
 const text = await page.evaluate(() => document.body.innerText);
 check('the search ran in a worker (it answered)', w.workers >= 1 && w.replies >= 2, JSON.stringify(w));
-check('Funchal -> Camacha: connections are listed, alighting in the village', /Largo da Achada|Igreja da Camacha/.test(text) || (await page.$$('[data-testid=connection]')).length > 0);
+check('Funchal -> Camacha: connections are listed, alighting in the village', /Camacha Shopping|Largo da Achada|Igreja da Camacha/.test(text) || (await page.$$('[data-testid=connection]')).length > 0);
 check('...and boarding in the centre of Funchal, not at Estrada da Camacha', !/Estrada da Camacha/.test(text.slice(0, 1500)));
 // the second search of the same network (another time) is answered too, and the page keeps its timers running meanwhile
 await page.goto(`${base}?from=Funchal&to=Santana&time=17:00`, { waitUntil: 'networkidle0' });

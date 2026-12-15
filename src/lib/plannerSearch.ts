@@ -1,7 +1,7 @@
 // The planner's search for one departure time, as a pure function of the network, the day's trips and the two picked places
 // (the component only holds the form and shows the result).
 import { metres } from '../../shared/geo.mjs';
-import { CITY_PREFIX, PARISH_PREFIX, hubsNear, nearbyStopNodes, nodeIdsOfKeys, nodesNearPoint, parishCentre, resolveNodes, type Network, type Node, type Trip } from './network';
+import { CITY_PREFIX, PARISH_PREFIX, hubsNear, nearbyStopNodes, nodesNearPoint, parishCentre, resolveNodes, type Network, type Node, type Trip } from './network';
 import { isPoiKey } from './places';
 import type { Picked } from './plannerForm';
 import { planRaptor } from './raptorAdapter';
@@ -10,6 +10,10 @@ import { walkTo } from './walk';
 
 /** a picked stop also stands for the stops this many minutes away on foot */
 const NEAR_STOP_MIN = 3;
+/** the stops of one name that count as the same place for a picked point: the platforms of a street are within this of each other */
+const SAME_PLATFORM_M = 250;
+/** no connection offers more walking than this at either end (a picked point or stop to the bus stop): the widest radius of a picked place is FAR_PLACE_M = 2.2 km, about 41 min on foot */
+export const MAX_END_WALK_MIN = 45;
 
 /** straight-line reach (about 12 minutes on foot over winding roads) within which a transfer hub counts as a start of the journey */
 const HUB_WALK_M = 650;
@@ -17,8 +21,18 @@ const HUB_WALK_M = 650;
 type Pt = { lat: number; lon: number };
 /** the picked stop and the point to walk from / to when the bus boards / alights at another stop near it */
 interface PickedStopEnd {
+  /** the position of the first picked stop (kept for callers that need one point) */
   pt: Pt;
+  /** the positions of every picked stop: one name can be several places (both sides of the road, or places far apart); the walk is from / to the nearest one */
+  pts: Pt[];
   base: Set<number>;
+}
+
+/** The picked stop (of several of the same name) nearest to the stop where the bus boards / alights: the point to walk from / to. */
+export function nearestEndPt(end: PickedStopEnd, stop: { lat?: number; lon?: number } | undefined): Pt {
+  if (stop?.lat === undefined || stop.lon === undefined) return end.pt;
+  const s = { lat: stop.lat, lon: stop.lon };
+  return end.pts.reduce((best, p) => (metres(s, p) < metres(s, best) ? p : best), end.pts[0] ?? end.pt);
 }
 
 export interface SearchResult {
@@ -37,7 +51,16 @@ export interface SearchResult {
 function nodesOf(net: Network, p: Picked) {
   if (isPoiKey(p.key) && p.pt) {
     const r = nodesNearPoint(net, p.pt.lat, p.pt.lon);
-    return { ids: nodeIdsOfKeys(net, r.nodes.map((x) => x.node.key)), widened: r.widened, place: true, base: undefined, extra: undefined, at: undefined };
+    // the near stops and the same-named stops right beside them (the other side of the road): a name shared with a stop on the other side of the island
+    // ("Depois da Padaria" in Camacha and near Porto Moniz) is another stop, not a way to get to this place
+    const ids = new Set<number>();
+    for (const { node } of r.nodes) {
+      for (const id of net.keyToNodes.get(node.key) ?? []) {
+        const o = net.nodes[id];
+        if (id === node.id || (o.lat !== undefined && o.lon !== undefined && node.lat !== undefined && node.lon !== undefined && metres(o as Required<Node>, node as Required<Node>) <= SAME_PLATFORM_M)) ids.add(id);
+      }
+    }
+    return { ids, widened: r.widened, place: true, base: undefined, extra: undefined, at: undefined };
   }
   const ids = resolveNodes(net, p.text, p.key);
   // a picked stop: the stops a few minutes' walk away count too (the other side of the road is often named differently and has the
@@ -51,6 +74,14 @@ function nodesOf(net: Network, p: Picked) {
     for (const id of extra.keys()) ids.add(id);
   }
   return { ids, widened: false, place: false, base, extra, at: at ? { lat: at.lat as number, lon: at.lon as number } : undefined };
+}
+
+const pointsOf = (net: Network, base: ReadonlySet<number>): Pt[] => [...base].map((id) => net.nodes[id]).filter((n) => n.lat !== undefined && n.lon !== undefined).map((n) => ({ lat: n.lat as number, lon: n.lon as number }));
+
+function parishEnd(net: Network, p: Picked, centre: Set<number> | null): PickedStopEnd | undefined {
+  if (p.pt || !p.key?.startsWith(PARISH_PREFIX) || !centre) return undefined;
+  const pts = pointsOf(net, centre);
+  return pts.length ? { pt: pts[0], pts, base: centre } : undefined;
 }
 
 /** a stop where a line starts counts as a centre stop of the town when a terminal or hub is this near (the Areeiro bus leaves from its own stop at the cable car) */
@@ -91,8 +122,8 @@ function boardAtStart(plan: Plan, pref: Set<number>, at: number): Plan {
 
 /** a stop that is only the centre of a settlement is not a place to wait for a bus when a real stop follows this near on the same trip */
 const CENTROID_NEXT_M = 1000;
-/** a line that serves a whole parish only at a stop other than its centre is offered as a direct bus only when that stop lies this close to the centre (Arco São Jorge 1.5 km from Cabanas yes; Poiso 18 km and Levada dos Tornos 2.6 km from Camacha no) */
-const PARISH_EXTRA_M = 2000;
+/** a line that serves a whole parish only at a stop other than its centre is offered as a direct bus only when that stop lies this close to the centre (Arco São Jorge 1.5 km from Cabanas yes; Poiso 18 km, Levada dos Tornos 1.8 km, CAM Ribeirinha 1.4 km from Camacha Shopping no: the walk shown stays under ~20 min) */
+const PARISH_EXTRA_M = 1000;
 
 /**
  * "Funchal" or a whole parish as the start: a trip that begins at a mere centre of the settlement (the printed "Funchal" of line 503, position
@@ -176,6 +207,9 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
       if (w) walkOut.set(id, w.min);
     }
   }
+  // the safety net for every way to pick a place: a bus stop farther on foot than MAX_END_WALK_MIN is no way to get there, whatever name it shares
+  if (walkIn) for (const [id, min] of walkIn) if (min > MAX_END_WALK_MIN) { walkIn.delete(id); A.delete(id); }
+  if (walkOut) for (const [id, min] of walkOut) if (min > MAX_END_WALK_MIN) { walkOut.delete(id); B.delete(id); }
   // "Funchal" as a whole town as the start or the destination: its centre (terminals, hubs, and the stops where a line starts near them), not the first stop on the
   // edge of the town; a whole parish ("Camacha (all stops)") as the start or the destination: its centre, not the first roadside pole of the border.
   // The other stops are used only when nothing connects the preferred ones. One search in the usual case (each run is expensive on a phone).
@@ -199,7 +233,6 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
     started = x;
   }
   if (prefA && started === prefA) found = boardAtStart(found, prefA, at);
-  if (!from.pt && (cityStart || from.key?.startsWith(PARISH_PREFIX))) found = boardAtRealStop(net, found);
   // "Funchal" as a whole town: a connection that rides within the town to board the next bus at a stop of the town is just that bus
   // (offered as it is, from its own start); the traveller chose any stop of the town as the start
   if (cityStart) {
@@ -221,9 +254,24 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
     };
     const S = wholeStart ? nearCentre(A, prefA) : started;
     const E = wholeEnd ? nearCentre(B, prefB) : prefB ?? B;
+    // each of those stops with its walk to the centre: of the stops of a line that reaches the parish only beside its centre, the one nearest to the centre wins
+    // (Funchal > Santa Cruz: Tribunal Santa Cruz 230 m from the centre, not R São Pedro 740 m, which the bus passes first)
+    const walkToCentre = (ids: Set<number>, centre: Set<number> | null) => {
+      const pts = centre ? pointsOf(net, centre) : [];
+      if (!pts.length) return undefined;
+      const m = new Map<number, number>();
+      for (const id of ids) {
+        const n = net.nodes[id];
+        if (centre!.has(id)) m.set(id, 0);
+        else if (n.lat !== undefined && n.lon !== undefined) m.set(id, Math.min(...pts.map((p) => walkTo(p, n)?.min ?? 0)));
+      }
+      return m;
+    };
+    const xWalkIn = wholeStart ? walkToCentre(S, prefA) ?? walkIn : walkIn;
+    const xWalkOut = wholeEnd ? walkToCentre(E, prefB) ?? walkOut : walkOut;
     const listed = new Set(found.direct.flatMap((it) => [it.legs[0].trip.line.id, ...(it.legs[0].also ?? []).map((x) => x.line.id)]));
     const extra: Itinerary[] = [];
-    for (const it of allDirect(trips, S, E, at, walkIn, walkOut, routeGuard(net, S, E))) {
+    for (const it of allDirect(trips, S, E, at, xWalkIn, xWalkOut, routeGuard(net, S, E))) {
       const id = it.legs[0].trip.line.id;
       if (listed.has(id) || it.depart > at + 1440) continue;
       listed.add(id);
@@ -231,6 +279,8 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
     }
     if (extra.length) found = { ...found, direct: [...found.direct, ...extra].sort((a, b) => a.depart - b.depart || a.finish - b.finish) };
   }
+  // (after the lines that serve the parish only at another stop joined: they too board at a real stop, not at the centre of a settlement)
+  if (!from.pt && (cityStart || from.key?.startsWith(PARISH_PREFIX))) found = boardAtRealStop(net, found);
   const missing = na.place && A.size === 0 ? from.text : nb.place && B.size === 0 ? to.text : null;
   const far = na.widened ? from.text : nb.widened ? to.text : null;
   return {
@@ -238,7 +288,8 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
     B: B.size,
     missing,
     far,
-    ext: { from: na.at && na.base ? { pt: na.at, base: na.base } : undefined, to: nb.at && nb.base ? { pt: nb.at, base: nb.base } : undefined },
+    // the walk from / to a picked stop, and for a whole parish from / to its centre (a line that serves the parish only at another stop shows how far that is)
+    ext: { from: na.at && na.base ? { pt: na.at, pts: pointsOf(net, na.base), base: na.base } : parishEnd(net, from, prefA), to: nb.at && nb.base ? { pt: nb.at, pts: pointsOf(net, nb.base), base: nb.base } : parishEnd(net, to, prefB) },
     plan: directOnly ? { ...found, transfers: [] } : found,
   };
 }

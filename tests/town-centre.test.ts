@@ -102,7 +102,7 @@ describe.skipIf(!existsSync(file))('parish as a destination, short trips (real d
     const centroids = net.nodes.filter((n) => n.centroid);
     expect(centroids.length).toBeGreaterThan(0);
     let seen503 = 0;
-    for (const dest of ['Fonte Almocreves', 'Camacha', 'Santana']) {
+    for (const dest of ['Fonte Almocreves', 'Camacha', 'Santana', 'Largo da Achada']) {
       const to = suggest(net, data.lines, dest.toLowerCase())[0];
       for (const at of [7 * 60, 10 * 60, 15 * 60]) {
         const r = runSearch(net, trips, { text: 'Funchal', key: city.key }, { text: dest, key: to.key }, at, false)!;
