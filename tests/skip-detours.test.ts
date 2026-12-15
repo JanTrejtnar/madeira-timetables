@@ -31,8 +31,11 @@ const via = 'public/data/via/2018.json';
 describe.skipIf(!existsSync(via))('line 142: the express trip from Funchal to Ribeira Brava is drawn on the expressway (run `npm run build:data` and `fetch:via-routes` first)', () => {
   it('the road between Funchal and Rª Brava keeps away from Câmara de Lobos and Estreito', () => {
     const routes: ViaRoutes = JSON.parse(readFileSync(via, 'utf8'));
-    const e = routes['skip|0|0|5'];
-    expect(e, 'skip|0|0|5').toBeDefined();
+    // line 142 lists the stops of the planner pattern now: Rª Brava is the sixth printed stop, not stop 5
+    const l142 = JSON.parse(readFileSync('public/data/schedules.json', 'utf8')).lines.find((l: { id: number }) => l.id === 2018);
+    const key = `skip|0|0|${l142.directions[0].printedIdx?.[5] ?? 5}`;
+    const e = routes[key];
+    expect(e, key).toBeDefined();
     const m = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 110540, (a[1] - b[1]) * 93500);
     for (const place of [[32.648027, -16.973986], [32.671286, -16.980626]] as [number, number][]) expect(Math.min(...e!.pts.map((p) => m(p, place)))).toBeGreaterThan(500);
   });

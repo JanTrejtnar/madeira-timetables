@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { stopDistances } from './lib-estimate.mjs';
 import { metres as flatMetres, norm } from '../shared/geo.mjs';
+import { viaNames } from './lib-via.mjs';
 
 /** one end must lie at a terminal (or carry its name); the other may be a few stops away (the Funchal terminals of the planner differ from ours) */
 const NEAR_M = 1500;
@@ -259,6 +260,9 @@ const SPARSE = {
 };
 const ANCHOR_NEAR_M = 400;
 const ANCHOR_FAR_M = 3000;
+/** a printed middle stop whose detour from the planner pattern is longer than this is placed on the pattern (`expandWithPattern`) */
+const SNAP_EXCESS_M = 700;
+const SNAP_MAX_M = 800;
 const mins = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
 const hhmm = (m) => String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 /**
@@ -268,7 +272,7 @@ const hhmm = (m) => String(Math.floor((m % 1440) / 60)).padStart(2, '0') + ':' +
  * "-" of the timetable) is not said to call at the stops of that stretch. `printedIdx` lists the stops with printed times.
  * Returns { ok, why }.
  */
-function expandWithPattern(d, codes, offsets, table, bridge = false, minAdd = 0) {
+function expandWithPattern(d, codes, offsets, table, bridge = false, minAdd = 0, snap = false) {
   const planner = (c) => ({ code: c, name: table[c][0], lat: table[c][1], lon: table[c][2], locationPrecision: 'exact' });
   // anchor = a printed stop; its index in the pattern = the nearest planner stop (never going back)
   const anchors = [];
@@ -294,13 +298,28 @@ function expandWithPattern(d, codes, offsets, table, bridge = false, minAdd = 0)
     const c = codes[a.i];
     a.replace = (a.near && (k === 0 || k === anchors.length - 1)) || (a.stop.code && String(a.stop.code) === c) || (a.m <= 250 && sameName(a.stop.name, table[c][0]));
   });
+  // a printed place in the middle whose position lies off the road of the pattern (a village centre from OSM beside the road: Lugar Baixo on 146) would send the drawn
+  // route out to it and back; it takes the position of the planner stop it follows, as an estimate
+  anchors.forEach((a, k) => {
+    if (k === 0 || k === anchors.length - 1 || a.replace || !snap || a.m > SNAP_MAX_M) return;
+    const prev = table[codes[Math.max(0, a.i - 1)]];
+    const next = table[codes[Math.min(codes.length - 1, a.i + 1)]];
+    const o = (t) => ({ lat: t[1], lon: t[2] });
+    const excess = metres(a.stop, prev) + metres(a.stop, next) - metres(o(prev), next);
+    if (excess > SNAP_EXCESS_M) {
+      const at = table[codes[a.i]];
+      if (process.env.ENRICH_FAR) console.log('SNAP', d.from, '>', d.to, a.stop.name, Math.round(excess), 'm excess,', Math.round(a.m), 'm to', at[0]);
+      a.stop = { ...a.stop, lat: at[1], lon: at[2], locationPrecision: 'interpolated_road_point' };
+    }
+  });
   const items = [];
-  anchors.forEach((a, k) => items.push({ stop: a.stop, off: offsets[a.i], i: a.i, order: a.replace ? 0 : k === 0 ? -1 : 1 }));
+  anchors.forEach((a, k) => items.push({ stop: a.stop, off: offsets[a.i], i: a.i, k, order: a.replace ? 0 : k === 0 ? -1 : 1 }));
   codes.forEach((c, i) => {
     if (i <= first.i || i > last.i || anchors.some((a) => a.replace && a.i === i)) return;
     items.push({ stop: planner(c), off: offsets[i], i, order: 0 });
   });
-  items.sort((x, y) => x.i - y.i || x.order - y.order);
+  // two printed stops on the same planner stop (Madalena do Mar, Moledos) keep their printed order
+  items.sort((x, y) => x.i - y.i || (x.k !== undefined && y.k !== undefined ? x.k - y.k : x.order - y.order));
   if (items[0].stop !== first.stop || items.at(-1).stop !== last.stop) return { ok: false, why: 'terminals not at the ends after merge' };
   if (items.length - d.stops.length < minAdd) return { ok: false, why: `the pattern adds only ${items.length - d.stops.length} stops` };
   for (let k = 1; k < items.length; k++) items[k].off = Math.max(items[k].off, items[k - 1].off);
@@ -371,8 +390,8 @@ export function fillSparseStops(lines, root) {
  * flipped); the best is the one with the printed stops nearest to it, then the busiest. Lines listed in SPARSE keep their pinned rule.
  */
 const AUTO_MEAN_M = 700;
-/** timetable families whose printed stops are filled from the planner (the Rodoeste "passage" tables and the Santana network carry "Via" notes and connections tied to their stop lists: later) */
-const AUTO_FAMILIES = new Set(['sam']);
+/** timetable families whose printed stops are filled from the planner (`AUTO_FAMILIES=a,b` overrides it for experiments); directions whose trips carry a "Via X" note are left alone outside SAM */
+const AUTO_FAMILIES = new Set((process.env.AUTO_FAMILIES ?? 'sam,passage,rowtables,manual').split(','));
 export function fillAutoStops(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   const report = [];
@@ -384,9 +403,12 @@ export function fillAutoStops(lines, root) {
     // the planner lists the lines under their 2026 numbers too (4 -> 304, 80 -> 380)
     const keys = [...new Set([...keysOf(l), ...(l.newNumbers ?? [])])];
     const pool = keys.flatMap((k) => byLine[k] ?? []);
+    // "Via X" notes (Santana 56 / 103 / 138, Rodoeste 142 ...) name places only some trips drive through: those places are inserted per trip (lib-via), not all trips call at every stop of one planner pattern
+    const viaCodes = new Set([...Object.entries(l.notes ?? {}).filter(([, t]) => viaNames(t)).map(([c]) => c)]);
     for (const [di, d] of l.directions.entries()) {
       if (!d.trips?.length || d.stops.length < 2 || d.stopsFrom || d.enrichedFrom || d.stopOffsets) continue;
       const note = (ok, why) => report.push({ line: l.number, dir: di, from: d.from, to: d.to, ok, why });
+      if (l.family !== 'sam' && d.trips.some((t) => t.notes?.some((n) => viaCodes.has(n) || viaNames(n)))) { note(false, 'trips carry a "Via X" note'); continue; }
       if (d.stops.some((s) => s.lat === undefined)) { note(false, 'a printed stop has no position'); continue; }
       const cands = [];
       for (const p of pool) {
@@ -415,7 +437,7 @@ export function fillAutoStops(lines, root) {
       for (const c of cands) {
         const codes = c.reversed ? [...c.p.stops].reverse() : c.p.stops;
         const offsets = c.reversed ? [...c.p.offsets].reverse().map((o) => c.p.offsets.at(-1) - o) : c.p.offsets;
-        const r = expandWithPattern(d, codes, offsets, table, false, 3);
+        const r = expandWithPattern(d, codes, offsets, table, false, 3, l.family !== 'sam');
         if (r.ok) { d.stopsAuto = true; note(true, `${c.p.route} (${c.p.headsign}${c.reversed ? ', reversed' : ''}): ${r.why}`); n++; break; }
         if (c === cands.at(-1)) note(false, r.why);
       }

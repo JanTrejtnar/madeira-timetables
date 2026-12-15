@@ -78,18 +78,18 @@ async function run(label, viewport) {
   check(`${label}: the detail opens with three buses`, !!d && d.legs === 3);
   if (!d) { await page.close(); return; }
   check(`${label}: two transfer rows`, d.transfers.length === 2, JSON.stringify(d.transfers));
-  check(`${label}: a walking step before each of the buses reached on foot, with minutes and the stop to walk to`, d.walks.length === 2 && d.walks.every((w) => /Pěšky \d+ min na zastávku \S+/.test(w)), JSON.stringify(d.walks));
+  check(`${label}: a walking step before each of the buses reached on foot, with minutes and the stop to walk to`, d.walks.length >= 1 && d.walks.length <= d.transfers.length && d.walks.every((w) => /Pěšky \d+ min na zastávku \S+/.test(w)), JSON.stringify(d.walks));
   const walkSum = d.walks.reduce((s, w) => s + Number(/Pěšky (\d+) min/.exec(w)[1]), 0);
   check(`${label}: the walking total is the sum of the steps (${walkSum} min)`, new RegExp(`chůze celkem ${walkSum} min`).test(d.total), d.total);
   const first = clock(card.times[0]);
   let last = clock(card.times[card.times.length - 1]);
   if (last < first) last += 1440;
   check(`${label}: the duration in the header is the first departure to the last arrival (${first}-${last})`, minutesOf(d.head) === last - first, d.head);
-  check(`${label}: the walking step is not counted as waiting (wait + walk = gap between the buses)`, d.transfers.every((t, i) => {
+  // (with the planner stops of every line a transfer can happen at one stop: not every transfer has a walking step)
+  check(`${label}: the walking step is not counted as waiting (wait + walk = gap between the buses)`, d.transfers.every((t) => {
     const wait = Number(/čekání (\d+) min/.exec(t)?.[1]);
-    const walk = Number(/Pěšky (\d+) min/.exec(d.walks[i])?.[1]);
-    return Number.isFinite(wait) && wait >= 5 && walk >= 1 && /^Přestup · čekání/.test(t);
-  }));
+    return Number.isFinite(wait) && wait >= 5 && /^Přestup · (.+ · )?čekání/.test(t);
+  }) && d.walks.every((w) => Number(/Pěšky (\d+) min/.exec(w)?.[1]) >= 1));
   // the map: a legend with three buses, each in its own colour
   const legend = await page.evaluate(() => [...document.querySelectorAll('[data-testid=map-legend] li')].map((li) => li.querySelector('span').style.backgroundColor));
   if (legend.length) check(`${label}: the map legend has three buses in three colours`, legend.length === 3 && new Set(legend).size === 3, JSON.stringify(legend));

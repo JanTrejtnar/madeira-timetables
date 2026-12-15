@@ -31,12 +31,15 @@ describe.skipIf(!existsSync(file))('every line that runs a way directly is offer
 
   const pick = (text: string) => {
     const s = suggest(net, data.lines, norm(text));
+    // "name|key": the suggestion with that key ("Cabo" lists Cabo Girão first now that every line has its planner stops; line 80 calls at the stop "Cabo" by Ponta do Pargo)
+    const [name, key] = text.split('|');
+    if (key) return suggest(net, data.lines, norm(name)).find((x) => x.key === key) ?? s[0];
     return s.find((x) => x.group) ?? s[0];
   };
   const linesFound = (a: string, b: string, at: number) => {
     const A = pick(a);
     const B = pick(b);
-    const r = runSearch(net, trips, { text: a, key: A.key }, { text: b, key: B.key }, at, true)!;
+    const r = runSearch(net, trips, { text: a.split('|')[0], key: A.key }, { text: b.split('|')[0], key: B.key }, at, true)!;
     return new Set(r.plan.direct.map((it) => it.legs[0].trip.line.number));
   };
 
@@ -45,7 +48,7 @@ describe.skipIf(!existsSync(file))('every line that runs a way directly is offer
     ['Funchal', 'Santo da Serra', '20'],
     ['Santo da Serra', 'Funchal', '20'],
     ['Funchal', 'Cabo', '142'],
-    ['Funchal', 'Cabo', '80'],
+    ['Funchal', 'Cabo|cabo', '80'],
   ])('%s > %s lists line %s', (a, b, line) => {
     const found = linesFound(a, b, 30);
     expect([...found], `found ${[...found].join(', ')}`).toContain(line);

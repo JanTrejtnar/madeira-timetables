@@ -14,14 +14,15 @@ describe.skipIf(!existsSync(file))('Rodoeste connections at Ribeira Brava (real 
 
   it('line 142 has no head or tail pieces left, the connection pieces are joined into whole trips', () => {
     const n = dir.stops.length;
+    const P = dir.printedIdx!; // printed rows of the Rodoeste table: line 142 lists every stop of the planner pattern, the printed ones are anchors
     for (const t of dir.trips!) {
       const idx = t.times.flatMap((x, i) => (x ? [i] : []));
       expect(idx.length === 0 || idx[0] === 0 || idx.at(-1)! >= n - 3).toBe(true);
     }
     const t1505 = dir.trips!.find((t) => t.times[0] === '15:05')!;
-    expect(t1505.times[5]).toBe('16:20');
-    expect(t1505.times[6]).toBe('16:30');
-    expect(t1505.times.at(-2)).toBe('18:20');
+    expect(t1505.times[P[5]]).toBe('16:20');
+    expect(t1505.times[P[6]]).toBe('16:30');
+    expect(t1505.times[P.at(-2)!]).toBe('18:20');
     const t1530 = dir.trips!.find((t) => t.times[0] === '15:30')!;
     expect(t1530.notes).toContain('TR');
     expect(l142.notes?.TR).toBeTruthy();
@@ -30,9 +31,10 @@ describe.skipIf(!existsSync(file))('Rodoeste connections at Ribeira Brava (real 
   it('the 09:00 weekday connection (7+142, transb. Rª Brava) is added, derived and labelled, the times from the hub on are the 08:05 trip\'s', () => {
     const t0900 = dir.trips!.find((t) => t.times[0] === '09:00')!;
     expect(t0900.days).toEqual(['weekday']);
-    expect(t0900.times[5]).toBe('09:35');
+    const P = dir.printedIdx!;
+    expect(t0900.times[P[5]]).toBe('09:35');
     const t0805 = dir.trips!.find((t) => t.times[0] === '08:05')!;
-    expect(t0900.times.slice(6)).toEqual(t0805.times.slice(6));
+    expect(t0900.times.slice(P[6])).toEqual(t0805.times.slice(P[6]));
     expect(t0900.notes).toEqual(expect.arrayContaining(['TR', 'CR']));
     expect(l142.notes?.CR).toMatch(/derivada/);
     expect(dir.departures.weekday.map((e) => e.t)).toEqual(['08:05', '09:00', '12:00', '15:05', '15:30', '17:40', '18:20']);

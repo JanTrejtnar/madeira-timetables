@@ -22,9 +22,35 @@ const RETURN_SHARE = 0.85;
 /** shorter excursions are left in: the stop is beside the road */
 const MIN_SPUR_M = 300;
 const WINDOW = 1500;
+/** a skipped stop farther than this from the whole polyline is not on the road the trip drives */
+const UNDRIVEN_M = 120;
 
-/** Index of the shape point of each stop, matched in driving order (a road passing the same place twice is cut at the right pass). */
-const project = (shape: readonly Pt[], stops: readonly TripStopPt[]): number[] => matchStopsToShape(shape, stops.map((s) => s.at)) as number[];
+/**
+ * Shape point of every stop: the called stops are matched in driving order (they are the road the trip drives); a stop the trip skips takes the nearest point between its
+ * called neighbours, or null when it is nowhere near that stretch. Matching the skipped stops too would let a row of them on a parallel road (the old road beside the
+ * expressway) pull the called ones off their place.
+ */
+function placeStops(shape: readonly Pt[], stops: readonly TripStopPt[]): (number | null)[] {
+  const calledAt = stops.map((s, i) => (s.calls ? i : -1)).filter((i) => i >= 0);
+  const m = matchStopsToShape(shape, calledAt.map((i) => stops[i].at)) as number[];
+  const out: (number | null)[] = stops.map(() => null);
+  calledAt.forEach((i, j) => { out[i] = m[j]; });
+  stops.forEach((s, n) => {
+    if (s.calls) return;
+    let lo = 0;
+    for (let p = n - 1; p >= 0; p--) if (stops[p].calls) { lo = out[p]!; break; }
+    let hi = shape.length - 1;
+    for (let p = n + 1; p < stops.length; p++) if (stops[p].calls) { hi = out[p]!; break; }
+    let best = -1;
+    let bd = Infinity;
+    for (let q = lo; q <= hi; q++) {
+      const d = dist(shape[q], s.at);
+      if (d < bd) { bd = d; best = q; }
+    }
+    out[n] = bd <= UNDRIVEN_M ? best : null;
+  });
+  return out;
+}
 
 /** Out-and-back stretch around shape point `apex` between the called stops at `lo` and `hi`: [k, m] of the first and the last point of the road shared by both ways, or null. */
 function spurAround(shape: readonly Pt[], apex: number, lo: number, hi: number): [number, number] | null {
@@ -69,9 +95,9 @@ export function trimToServed(shape: Pt[], stops: readonly TripStopPt[]): { shape
   let last = -1;
   stops.forEach((s, i) => { if (s.calls) last = i; });
   if (first < 0 || (first === 0 && last === stops.length - 1)) return { shape, stops };
-  const idx = project(shape, stops);
-  const a = idx[first];
-  const b = idx[last];
+  const idx = placeStops(shape, stops);
+  const a = idx[first]!;
+  const b = idx[last]!;
   if (b <= a) return { shape, stops };
   return { shape: shape.slice(a, b + 1), stops: stops.slice(first, last + 1) };
 }
@@ -80,21 +106,24 @@ export function trimToServed(shape: Pt[], stops: readonly TripStopPt[]): { shape
  * The polyline of one trip: side-road excursions to stops the trip does not call at are cut out. A hairpin or a loop is not an excursion
  * (the way back is another road) and stays; so does a stretch with a stop the trip calls at.
  */
-export function cutSpurs(shape: Pt[], stops0: readonly TripStopPt[] | undefined): Pt[] {
-  if (!stops0 || !stops0.some((s) => !s.calls) || shape.length < 3) return shape;
+export function cutSpurs(shape: Pt[], stops00: readonly TripStopPt[] | undefined): Pt[] {
+  if (!stops00 || !stops00.some((s) => !s.calls) || shape.length < 3) return shape;
+  // a stop the trip skips that lies nowhere near the polyline is on a road the trip does not drive at all (the expressway replaces the old road): it is neither a side road
+  // of this line nor an anchor, and matching it in driving order would pull its neighbours off their place
+  const stops0 = stops00;
   const trimmed = trimToServed(shape, stops0);
   shape = trimmed.shape;
   const stops = trimmed.stops;
   if (!stops.some((s) => !s.calls) || shape.length < 3) return shape;
-  const idx = project(shape, stops);
+  const idx = placeStops(shape, stops);
   const cuts: [number, number][] = [];
   stops.forEach((s, n) => {
-    if (s.calls) return;
+    if (s.calls || idx[n] === null) return;
     let lo = 0;
-    for (let p = n - 1; p >= 0; p--) if (stops[p].calls) { lo = idx[p]; break; }
+    for (let p = n - 1; p >= 0; p--) if (stops[p].calls) { lo = idx[p]!; break; }
     let hi = shape.length - 1;
-    for (let p = n + 1; p < stops.length; p++) if (stops[p].calls) { hi = idx[p]; break; }
-    const c = spurAround(shape, idx[n], lo, hi);
+    for (let p = n + 1; p < stops.length; p++) if (stops[p].calls) { hi = idx[p]!; break; }
+    const c = spurAround(shape, idx[n]!, lo, hi);
     if (c && !cuts.some(([k, m]) => c[0] <= m && c[1] >= k)) cuts.push(c);
   });
   if (!cuts.length) return shape;

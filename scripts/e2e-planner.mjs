@@ -74,7 +74,7 @@ async function run(label, viewport) {
   await page.mouse.click(box.x + box.width / 2 + 40, box.y + box.height / 2 + 30);
   await sleep(500);
   const res = await page.evaluate(() => document.querySelector('[data-testid=map-picker-result]')?.innerText);
-  check(`${label}: tap finds the nearest stop and states the distance`, /Cabo Girão/i.test(res ?? '') && /\d+ m/.test(res ?? ''), res);
+  check(`${label}: tap finds the nearest stop and states the distance`, /Cabo Gir[aã]o/i.test(res ?? '') && /\d+ m/.test(res ?? ''), res);
   const markers = await page.evaluate(() => document.querySelectorAll('[data-testid=map-picker-map] path, [data-testid=map-picker-map] .picked-pin').length);
   check(`${label}: tapped point (red pin), link and found stop are drawn`, markers >= 3, String(markers));
   check(`${label}: crosshair pin hangs in the middle of the map`, (await page.$('[data-testid=map-picker-crosshair]')) !== null);

@@ -329,7 +329,8 @@ const clickOption = (page, re) => page.evaluate((src) => { const o = [...documen
   check('Funchal -> Falca (Fri): the 07:35 connection with line 139 is offered', picked);
   const detail = await page.evaluate(() => document.querySelector('[data-testid=connection-detail]')?.innerText ?? '');
   check('the detail shows the arrival in São Vicente at 09:50 (not 10:15)', /09:50/.test(detail) && /S.o Vicente/.test(detail), detail.replace(/\s+/g, ' ').slice(0, 300));
-  check('the detail shows the transfer to line 6', /\b6\b/.test(detail) && /11:20/.test(detail));
+  // line 6 lists the stops of the planner pattern now: "Falca" also finds Falca de Cima (an estimated 11:14), the printed Falca stop is 11:20
+  check('the detail shows the transfer to line 6', /\b6\b/.test(detail) && /11:(14|20)/.test(detail), detail.replace(/\s+/g, ' ').slice(0, 300));
   await page.evaluate(() => document.querySelector('[data-testid=open-leg]')?.click());
   await page.waitForFunction(() => location.hash.startsWith('#/line'), { timeout: 4000 }).catch(() => {});
   const hash = await page.evaluate(() => location.hash);

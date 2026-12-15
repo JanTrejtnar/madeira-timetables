@@ -25,7 +25,10 @@ describe.skipIf(!existsSync(file))('a parish offers every line its stops offer (
 
   it('the centre of Arco de São Jorge is the stop that bears its name, and line 6 is offered both ways', () => {
     const key = `${PARISH_PREFIX}Arco de São Jorge`;
-    expect([...parishCentre(net, key)].map((i) => net.nodes[i].name)).toEqual(['Arco São Jorge', 'Arco de S. Jorge']);
+    const centre = [...parishCentre(net, key)].map((i) => net.nodes[i].name);
+    // the planner pattern of line 6 adds the platforms called "Arco S. Jorge": every centre stop bears the parish name
+    expect(centre).toEqual(expect.arrayContaining(['Arco São Jorge', 'Arco de S. Jorge']));
+    for (const n of centre) expect(n).toMatch(/^Arco (de |d[eo] )?S(\.|ão) Jorge$/);
     const group = { text: 'Arco de São Jorge', key };
     const funchal = { text: 'Funchal', key: 'funchal' };
     expect(numbers(runSearch(net, trips, funchal as any, group as any, AT, true)).has('6')).toBe(true);

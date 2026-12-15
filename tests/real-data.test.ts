@@ -506,9 +506,17 @@ describe.skipIf(!existsSync(file))('OpenStreetMap stops, parishes, map picking, 
     const friday = servicesFor(net3, data.lines, { y: 2026, m: 10, d: 23 }, true, ['Funchal']);
     const found = plan(net3, friday, resolveNodes(net3, 'Funchal', null), new Set(nodeIdsOfKeys(net3, ['falca'])), 5 * 60);
     const mm = (h: number, m: number) => h * 60 + m;
+    // line 6 towards Arco de São Jorge now lists every stop of the planner pattern; the printed stops are found by name (Lameiros = printed dash, São Vicente = arrival / departure rows)
+    const longTrip6 = () => {
+      const l6 = data.lines.find((x) => x.number === '6')!;
+      const names = l6.directions[0].stops.map((s) => s.name);
+      const iLam = names.indexOf('Lameiros');
+      const iSv = names.indexOf('São Vicente');
+      return friday.find((t) => t.line.id === l6.id && t.dirIndex === 0 && t.times[0] !== null && t.times[iLam] === null && t.times[iSv] !== null && t.times[iSv + 1] !== null)!;
+    };
 
     it('a dash (no time) is a stop the trip does not call at: not listed between boarding and alighting', () => {
-      const long = friday.find((t) => t.line.number === '6' && t.dirIndex === 0 && t.times[0] !== null && t.times[12] === null && t.times[15] !== null && t.times[16] !== null)!;
+      const long = longTrip6();
       expect(long).toBeTruthy();
       const names = (trip: Trip) => midStops(trip, 0, trip.times.length - 1).map((m) => m.stop.name);
       const stops = tripStops(long);
@@ -520,12 +528,13 @@ describe.skipIf(!existsSync(file))('OpenStreetMap stops, parishes, map picking, 
       expect(midStops(long, 0, long.times.length - 1).every((m) => Number.isFinite(m.arrive))).toBe(true);
     });
     it('the same stop twice in a row is one stop with a waiting time (arrival / departure row), not a doubled stop', () => {
-      const long = friday.find((t) => t.line.number === '6' && t.dirIndex === 0 && t.times[0] !== null && t.times[12] === null && t.times[15] !== null && t.times[16] !== null)!;
+      const long = longTrip6();
       const mid = midStops(long, 0, long.times.length - 1);
       const sv = mid.filter((m) => m.stop.name === 'São Vicente');
       expect(sv.length).toBe(1);
       expect(sv[0].depart).toBeGreaterThan(sv[0].arrive);
-      for (let i = 1; i < mid.length; i++) expect(mid[i].stop.name === mid[i - 1].stop.name).toBe(false);
+      // the planner stops of line 6 include consecutive poles of one street with the same name (different codes: separate calls, like line 96); only one stop twice is a doubled stop
+      for (let i = 1; i < mid.length; i++) if (mid[i].stop.name === mid[i - 1].stop.name) expect(!!mid[i].stop.code && mid[i].stop.code !== mid[i - 1].stop.code, mid[i].stop.name).toBe(true);
     });
     it('line 96: poles of one street with the same name are consecutive calls without a waiting time; only a genuine twin row waits', () => {
       const l96 = data.lines.find((x) => x.number === '96')!;

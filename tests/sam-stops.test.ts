@@ -31,4 +31,43 @@ describe.skipIf(!existsSync(file))('SAM stops from the planner pattern (real dat
     expect(sam[0].legs[0].arriveEstimated).toBe(true);
     expect(sam[0].legs[0].departEstimated).toBe(false);
   });
+
+  // Rodoeste "passage" lines (4, 6, 8, 80, 107, 115, 123, 139, 142, 146, 250 ...), the line 137 sheets and the Santana lines without "Via" notes get the planner stops too
+  it.each(['4', '6', '8', '107', '115', '123', '137', '139', '142', '146', '250'])('line %s: a direction lists the planner stops between the printed ones, printed times stay', (n) => {
+    // two lines can share a number (115: the city feed and the Rodoeste sheet)
+    const auto = data.lines.filter((x: any) => x.number === n).flatMap((x: any) => x.directions).filter((d: any) => d.stopsAuto);
+    expect(auto.length, n).toBeGreaterThan(0);
+    for (const d of auto) {
+      expect(d.stops.length).toBeGreaterThan(d.printedIdx.length + 2);
+      // the printed rows are ascending in the stop list and each trip's time at them is a printed time (HH:MM) or none
+      for (let k = 1; k < d.printedIdx.length; k++) expect(d.printedIdx[k]).toBeGreaterThanOrEqual(d.printedIdx[k - 1]);
+      for (const t of d.trips) {
+        expect(t.times.length).toBe(d.stops.length);
+        // times never run backwards (a trip past midnight wraps once)
+        let prev = -1;
+        let wraps = 0;
+        for (const x of t.times) {
+          if (!x) continue;
+          const m = +x.slice(0, 2) * 60 + +x.slice(3);
+          if (m < prev - 120) wraps++;
+          prev = m;
+        }
+        expect(wraps, `${n} ${d.from}>${d.to}`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+  it('an express trip (Via Rápida) does not call at the stops of the stretch it skips', () => {
+    const l = data.lines.find((x: any) => x.number === '142');
+    const d = l.directions[0];
+    const express = d.trips.find((t: any) => t.notes?.includes('VR') && t.times[0]);
+    expect(express).toBeTruthy();
+    const called = express.times.filter(Boolean).length;
+    expect(called).toBeLessThan(d.stops.length / 2);
+  });
+  it('the directions with a "Via X" note keep their printed stops (the places are inserted per trip): Santana 56 / 103 / 138 to Arco de São Jorge', () => {
+    for (const n of ['56', '103', '138']) {
+      const l = data.lines.find((x: any) => x.number === n);
+      for (const d of l.directions.filter((x: any) => /Arco/.test(x.from + x.to))) expect(d.stopsAuto, `${n} ${d.from}>${d.to}`).toBeUndefined();
+    }
+  });
 });
