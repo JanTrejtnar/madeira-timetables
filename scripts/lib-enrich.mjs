@@ -353,6 +353,29 @@ function expandWithPattern(d, codes, offsets, table, bridge = false, minAdd = 0)
   return { ok: true, why: `${d.stops.length} stops (${anchors.length} printed anchors, ${anchors.filter((a) => !a.near).length} of them off the pattern), ${d.trips.length} trips` };
 }
 
+/**
+ * "VIA RÁPIDA" printed as a row of a table (107, 123) is the expressway across the island, not a stop: the bus does not stop there, it drives on it to the next
+ * point. The row is dropped (its time column with it, `rowNotes` renumbered) so it is never a stop to board at, never a position on the map, and the planner
+ * pattern fills the real stops of that stretch. Real stops that merely contain the words ("Viaduto Via Rapida", "Quinta Grande Via Rapida") stay.
+ */
+export function dropRoadMarkers(lines) {
+  let n = 0;
+  for (const l of lines) for (const d of l.directions ?? []) {
+    const drop = new Set();
+    d.stops?.forEach((s, i) => { if (i > 0 && i < d.stops.length - 1 && norm(s.name ?? '').replace(/\s+/g, ' ').trim() === 'via rapida') drop.add(i); });
+    if (!drop.size) continue;
+    const keep = (_, i) => !drop.has(i);
+    d.stops = d.stops.filter(keep);
+    const shift = (i) => i - [...drop].filter((x) => x < i).length;
+    for (const t of d.trips ?? []) {
+      if (t.times) t.times = t.times.filter(keep);
+      if (t.rowNotes) t.rowNotes = Object.fromEntries(Object.entries(t.rowNotes).filter(([i]) => !drop.has(+i)).map(([i, v]) => [shift(+i), v]));
+    }
+    n += drop.size;
+  }
+  return n;
+}
+
 export function fillSparseStops(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   const report = [];

@@ -16,7 +16,7 @@ import { cleanTexts } from './lib-text.mjs';
 import { addViaPlaces, attachViaRoutes } from './lib-via.mjs';
 import { attachRoutes } from './lib-routes.mjs';
 import { addTerminalStops, estimateTerminals } from './lib-terminals.mjs';
-import { enrichStops, fillSparseStops, fillAutoStops, enrichedKm, addPlannerDepartures, pinPatternStops, splitDirectionsByNote, extendByNote, joinConnectionPieces, addConnectionTrips } from './lib-enrich.mjs';
+import { enrichStops, fillSparseStops, fillAutoStops, dropRoadMarkers, enrichedKm, addPlannerDepartures, pinPatternStops, splitDirectionsByNote, extendByNote, joinConnectionPieces, addConnectionTrips } from './lib-enrich.mjs';
 import { applyOverrides, applyFunchalTerminals, terminalWalks } from './lib-overrides.mjs';
 import { applyGtfs, assignMunicipalities, gtfsAsLine } from './lib-gtfs.mjs';
 import { buildPois } from './lib-pois.mjs';
@@ -111,6 +111,7 @@ const funchalMoved = applyFunchalTerminals(data.lines, stopOverrides);
 data.terminalWalks = terminalWalks(stopOverrides);
 console.log('Funchal ends moved to the operator terminal:', funchalMoved, '- walking links:', JSON.stringify(data.terminalWalks));
 // OSRM road routes (data/routes.json, `npm run fetch:routes`) for directions without a SIGA polyline
+console.log('"Via Rápida" rows (the expressway, not a stop) dropped:', dropRoadMarkers(data.lines));
 const routed = attachRoutes(data.lines, ROOT);
 const terminalTimes = estimateTerminals(data.lines, path.join(ROOT, 'data', 'shapes'));
 const tripEnds = data.lines.reduce((n, l) => n + estimateTripEnds(l, path.join(ROOT, 'data', 'shapes')), 0);

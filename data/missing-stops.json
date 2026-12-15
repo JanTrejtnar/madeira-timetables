@@ -757,17 +757,6 @@
       ]
     },
     {
-      "name": "Via Rápida",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 4,
-      "lines": [
-        "107",
-        "123"
-      ]
-    },
-    {
       "name": "Assomada",
       "code": null,
       "status": "settlement_center",
