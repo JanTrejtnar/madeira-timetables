@@ -1,5 +1,5 @@
 {
-  "about": "Trips that are two buses although the SIGA table prints one column: the bus of `feeder` runs from the origin to the hub and the traveller changes there to the bus of this line (Rodoeste writes it \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"). Source: the Rodoeste sheets https://www.rodoeste.com.pt/horarios (locality PDFs and \"FUNCHAL TODAS AS SAIDAS\"). The planner shows such a trip as two legs (feeder, then this line), the departure boards list it under the feeder line; a trip printed with a hub stop but not named here is one bus that waits there. `feeder` = { line: id of the feeder line, dir: its direction, stop: name of the hub stop in that direction }; `hub` = name of the hub stop in the direction of `line`. `covered`: a column of the SIGA table of line 139 that is really the buses of other lines (its page 2 is a connection table: \"6 até São Vicente, aí 150 / 250\"); the column stays in the table of the line, the planner and the boards use the other lines' own trips. `cut`: the first half is this line's bus, the second another line's bus (Santa 06:00, \"d) Na Ribeira Brava muda para a carreira 7\"): the trip ends at the hub. `marks`: a mark printed in a cell (legend letter of the line) that the parser did not keep. `tailFrom`: the printed column ends at the hub; the rows after it are copied from the column named (the bus that waits there). The connection may have no waiting time at all. `self`: trips of a line with the SIGA note T (\"transbordo\"): the printed column is the first bus up to the last printed stop (the hub); the second bus's departure is not printed, the times after the hub are estimates (lines 96, 137).",
+  "about": "Trips that are two buses although the SIGA table prints one column: the bus of `feeder` runs from the origin to the hub and the traveller changes there to the bus of this line (Rodoeste writes it \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"). Source: the Rodoeste sheets https://www.rodoeste.com.pt/horarios (locality PDFs and \"FUNCHAL TODAS AS SAIDAS\"). The planner shows such a trip as two legs (feeder, then this line), the departure boards list it under the feeder line; a trip printed with a hub stop but not named here is one bus that waits there. `feeder` = { line: id of the feeder line, dir: its direction, stop: name of the hub stop in that direction }; `hub` = name of the hub stop in the direction of `line`. `covered`: a column of the SIGA table of line 139 that is really the buses of other lines (its page 2 is a connection table: \"6 até São Vicente, aí 150 / 250\"); the column stays in the table of the line, the planner and the boards use the other lines' own trips. `cut`: the first half is this line's bus, the second another line's bus (Santa 06:00, \"d) Na Ribeira Brava muda para a carreira 7\"): the trip ends at the hub. `marks`: a mark printed in a cell (legend letter of the line) that the parser did not keep. `tailFrom`: the printed column ends at the hub; the rows after it are copied from the column named (the bus that waits there). The connection may have no waiting time at all. `self`: trips of a line with the SIGA note T (\"transbordo\"): the printed column is the first bus up to the last printed stop (the hub); the second bus's departure is not printed, the times after the hub are estimates (lines 96, 137). `self` with `feeder` {line, dir}: the sheet names another line first (\"142 + 96\"): the first bus is that line's (the first line named is always the first bus), drawn on the stops of the printed column; `trips` = [{dir, depart, days}] limits the rule to those columns.",
   "changes": [
     {
       "line": 2018,
@@ -261,6 +261,88 @@
     }
   ],
   "self": [
+    {
+      "line": 2010,
+      "note": "T",
+      "key": "S7-96",
+      "trips": [
+        {
+          "dir": 0,
+          "depart": "21:15",
+          "days": [
+            "weekday"
+          ]
+        }
+      ],
+      "feeder": {
+        "line": 2006,
+        "dir": 0
+      },
+      "legend": "viagem em duas partes: carreira 7 até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 96; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)",
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 21:15 \"7 - Ribeira Brava + 27 - Caldeira até Preces + 96 - Jardim da Serra via Cabo Podão (com transbordo em Cª Lobos / no Estreito)\": the first bus is the first line named"
+    },
+    {
+      "line": 2010,
+      "note": "T",
+      "key": "S142-96",
+      "trips": [
+        {
+          "dir": 1,
+          "depart": "08:05",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        }
+      ],
+      "feeder": {
+        "line": 2018,
+        "dir": 0
+      },
+      "legend": "viagem em duas partes: carreira 142 até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 96; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)",
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 08:05 \"142 - Ponta do Pargo via Moreno via Miradouro do Cabo Girão + 96 - Corrida via Cabo Podão (com transbordo no Estreito C.Lobos)\""
+    },
+    {
+      "line": 2010,
+      "note": "T",
+      "key": "S3-96",
+      "trips": [
+        {
+          "dir": 3,
+          "depart": "17:30",
+          "days": [
+            "weekday"
+          ]
+        }
+      ],
+      "feeder": {
+        "line": 2001,
+        "dir": 0
+      },
+      "legend": "viagem em duas partes: carreira 3 até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 96; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)",
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 17:30 \"3 - Fajã das Galinhas pela VIA RÁPIDA + Fontes e Corticeiras (transb. Estreito)\""
+    },
+    {
+      "line": 2016,
+      "note": "T",
+      "key": "S27-13",
+      "trips": [
+        {
+          "dir": 1,
+          "depart": "08:00",
+          "days": [
+            "weekday",
+            "saturday"
+          ]
+        }
+      ],
+      "feeder": {
+        "line": 2008,
+        "dir": 0
+      },
+      "legend": "viagem em duas partes: carreira 27 até a Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 137; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)",
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 08:00 \"27 - Preces e Caldeira + 137 - Estreito via Covão (transb. Cª Lobos)\""
+    },
     {
       "line": 2010,
       "note": "T",

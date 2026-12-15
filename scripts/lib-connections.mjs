@@ -60,11 +60,15 @@ export function applyConnections(lines, rules, fullLegend = new Map()) {
     for (const [di, d] of line.directions.entries()) {
       for (const t of d.trips ?? []) {
         if (!(t.notes ?? []).includes(r.note)) continue;
+        if (r.trips && !r.trips.some((m) => m.dir === di && t.times[0] === m.depart && (m.days ?? t.days).some((x) => t.days.includes(x)))) continue;
         // the last printed time: not the estimated final arrival (`estLast`), not an estimated row between the printed ones
         const printed = d.printedIdx ? new Set(d.printedIdx) : null;
         const head = t.times.findLastIndex((x, k) => x && !(t.estLast && k === t.times.length - 1) && (!printed || printed.has(k)));
         if (head <= 0 || head >= t.times.length - 1) continue; // no printed hub row (a two-stop direction: the change is at a place the table does not list): the note T stays as it is
-        t.change = { feeder: line.number, feederLine: line.id, feederDir: di, feederTo: head, head, tail: head, self: true };
+        // `feeder`: the sheet names another line first ("142 + 96 Corrida"): the first bus is that line's, drawn on the stops of the printed column
+        const f = r.feeder ? byId.get(r.feeder.line) : null;
+        if (r.feeder && !f?.directions[r.feeder.dir]) throw new Error(`connections: feeder line ${r.feeder.line} direction ${r.feeder.dir} does not exist`);
+        t.change = { feeder: f ? f.number : line.number, feederLine: f ? f.id : line.id, feederDir: f ? r.feeder.dir : di, feederTo: head, head, tail: head, self: true };
         t.notes = [...new Set((t.notes ?? []).map((k) => (k === r.note ? key : k)))];
         for (const day of t.days) for (const e of d.departures?.[day] ?? []) if (e.t === t.times.find(Boolean)) e.notes = [...new Set((e.notes ?? []).map((k) => (k === r.note ? key : k)))];
         found++;

@@ -181,6 +181,22 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
     'spoj linky 139 končí v Ribeira Brava; tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 7 do Funchalu',
     'the line 139 trip ends in Ribeira Brava; there you change buses to line 7 to Funchal',
   ],
+  'viagem em duas partes: carreira 7 até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 96; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)': [
+    'spoj ve dvou částech: linka 7 jede do Estreitu de Câmara de Lobos (vytištěný čas), tam přestup na linku 96; její odjezd není vytištěn (časy po přestupu jsou odhad)',
+    'a trip in two parts: line 7 goes to Estreito de Câmara de Lobos (printed time), where you change to line 96; its departure is not printed (times after the change are estimates)',
+  ],
+  'viagem em duas partes: carreira 142 até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 96; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)': [
+    'spoj ve dvou částech: linka 142 jede do Estreitu de Câmara de Lobos (vytištěný čas), tam přestup na linku 96; její odjezd není vytištěn (časy po přestupu jsou odhad)',
+    'a trip in two parts: line 142 goes to Estreito de Câmara de Lobos (printed time), where you change to line 96; its departure is not printed (times after the change are estimates)',
+  ],
+  'viagem em duas partes: carreira 3 até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 96; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)': [
+    'spoj ve dvou částech: linka 3 jede do Estreitu de Câmara de Lobos (vytištěný čas), tam přestup na linku 96; její odjezd není vytištěn (časy po přestupu jsou odhad)',
+    'a trip in two parts: line 3 goes to Estreito de Câmara de Lobos (printed time), where you change to line 96; its departure is not printed (times after the change are estimates)',
+  ],
+  'viagem em duas partes: carreira 27 até a Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para a carreira 137; a hora de saída desta não está impressa (as horas depois do transbordo são estimadas)': [
+    'spoj ve dvou částech: linka 27 jede do Câmara de Lobos (vytištěný čas), tam přestup na linku 137; její odjezd není vytištěn (časy po přestupu jsou odhad)',
+    'a trip in two parts: line 27 goes to Câmara de Lobos (printed time), where you change to line 137; its departure is not printed (times after the change are estimates)',
+  ],
   'viagem em duas partes: este autocarro vai até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para outro; a hora de saída desse não está impressa (as horas depois do transbordo são estimadas)': [
     'spoj ve dvou částech: tento autobus jede do Estreito de Câmara de Lobos (vytištěný čas), tam přestup (vystoupíte a nastoupíte do dalšího autobusu); jeho odjezd není vytištěn (časy po přestupu jsou odhad)',
     'a trip in two parts: this bus goes to Estreito de Câmara de Lobos (printed time), where you change buses; the departure of that one is not printed (times after the change are estimates)',

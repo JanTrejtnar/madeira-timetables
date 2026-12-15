@@ -39,7 +39,7 @@ describe.skipIf(!existsSync(file))('trips that are two buses (real data)', () =>
           const c = t.change;
           if (c.self) {
             // SIGA note T: the trip is the first bus, printed to the hub (a printed time, the stop is not the last), the legend says so
-            const sk = t.notes!.find((k) => /^S\d+$/.test(k))!;
+            const sk = t.notes!.find((k) => /^S\d+(-\d+)?$/.test(k))!;
             expect(sk, `${l.number} ${t.times.find(Boolean)}`).toBeTruthy();
             expect(l.notes?.[sk]).toBeTruthy();
             expect(c.head).toBe(c.tail);
@@ -227,6 +227,31 @@ describe.skipIf(!existsSync(file))('trips that are two buses (real data)', () =>
       const at = { now: { y: 2026, m: 12, d: 14, minutes: 9 * 60 + 30 }, school: true, municipalities: ['Funchal'] as const };
       const next = board([l96], at, undefined, 12).flatMap((row) => row.next.map((u) => u.t));
       expect(next).toContain('09:45');
+    });
+    it('the sheet names another line first ("142 + 96", "7 + 27 + 96", "3 + 96", "27 + 137"): the first bus is that line, the second is 96 / 137 (rules self + feeder)', () => {
+      const t = (l: typeof l96, dir: number, depart: string, day: string) => l.directions[dir].trips!.find((x) => x.times[0] === depart && x.days.includes(day as never))!;
+      expect(t(l96, 1, '08:05', 'saturday').change).toMatchObject({ self: true, feeder: '142', feederLine: 2018 });
+      expect(t(l96, 1, '08:05', 'sunday').change).toMatchObject({ self: true, feeder: '142' });
+      expect(t(l96, 0, '21:15', 'weekday').change).toMatchObject({ self: true, feeder: '7', feederLine: 2006 });
+      expect(t(l96, 3, '17:30', 'weekday').change).toMatchObject({ self: true, feeder: '3', feederLine: 2001 });
+      expect(t(l137, 1, '08:00', 'weekday').change).toMatchObject({ self: true, feeder: '27', feederLine: 2008 });
+      expect(t(l137, 1, '08:00', 'saturday').change).toMatchObject({ self: true, feeder: '27' });
+      // the plain 96 09:45 and 137 19:15 keep their own line as the first bus
+      expect(t(l96, 0, '09:45', 'weekday').change).toMatchObject({ self: true, feeder: '96' });
+    });
+
+    it('Funchal -> Jardim da Serra 21:15: bus 7 to Estreito, then 96 (departure estimated); "direct only" does not offer it; the ride to Estreito is bus 7, not 96', () => {
+      const group = suggest(net, data.lines, 'jardim da serra').find((s) => s.group)!;
+      const r = runSearch(net, trips, { text: 'Funchal', key: city.key }, { text: 'Jardim da Serra', key: group.key }, 21 * 60, false)!;
+      const two = [...r.plan.transfers, ...r.plan.direct].find((it) => it.legs[0].depart === 21 * 60 + 15);
+      expect(two, '21:15').toBeTruthy();
+      expect(two!.legs.map((l) => l.trip.line.number)).toEqual(['7', '96']);
+      expect(two!.legs[1].departEstimated).toBe(true);
+      expect(r.plan.direct.some((it) => it.legs[0].depart === 21 * 60 + 15)).toBe(false);
+      const est = suggest(net, data.lines, 'estreito de câmara de lobos').find((s) => s.group) ?? suggest(net, data.lines, 'estreito de câmara de lobos')[0];
+      const toHub = runSearch(net, trips, { text: 'Funchal', key: city.key }, { text: 'Estreito de Câmara de Lobos', key: est.key }, 21 * 60, false)!;
+      const hit = toHub.plan.direct.find((it) => it.legs[0].depart === 21 * 60 + 15);
+      expect(hit?.legs.map((l) => l.trip.line.number)).toEqual(['7']);
     });
   });
 });

@@ -15,8 +15,11 @@ export function splitChanges(net: Network, plan: Plan): Plan {
     if (!ch || first.fromPos >= ch.tail) return it;
     if (ch.self) {
       // the trip is the first bus itself (SIGA note T of lines 96 / 137): printed to the hub, a change there to a bus whose departure is not printed, the times after it are estimates
-      if (first.toPos <= ch.head) return it; // a ride to the hub (or short of it) is just this bus
-      const headLeg = leg(first.trip, first.fromPos, ch.head);
+      // the sheet names another line first ("142 + 96 Corrida"): the first bus is that line's, on the stops of the printed column (its own timetable may not exist; when it has one, that bus is in it already: a ride to the hub is dropped, not listed twice)
+      const foreign = ch.feederLine !== first.trip.line.id ? net.lineById.get(ch.feederLine) : undefined;
+      const asFeeder = (to: number) => leg(foreign ? { ...first.trip, line: foreign, dirIndex: ch.feederDir } : first.trip, first.fromPos, to);
+      if (first.toPos <= ch.head) return foreign ? foreign.directions.some((d) => d.trips?.length) ? null : { ...it, legs: [{ ...asFeeder(first.toPos), walkBefore: first.walkBefore }, ...it.legs.slice(1)] } : it; // a ride to the hub (or short of it) is just the first bus
+      const headLeg = asFeeder(ch.head);
       const tailLeg = { ...leg(first.trip, ch.tail, first.toPos), departEstimated: true, walkBefore: 0 };
       const legs = [{ ...headLeg, walkBefore: first.walkBefore }, tailLeg, ...it.legs.slice(1)];
       return legs.length > 3 ? null : { ...it, legs };
@@ -53,5 +56,5 @@ export function splitChanges(net: Network, plan: Plan): Plan {
 /** a ride that does not start with the first bus of a two-bus column: a direct bus of its line */
 export const isOwnRide = (it: Itinerary): boolean => {
   const c = it.legs[0].trip.change;
-  return !c || (!c.self && it.legs[0].fromPos >= c.tail) || (!!c.self && it.legs[0].fromPos < c.tail && it.legs[0].toPos <= c.head);
+  return !c || (!c.self && it.legs[0].fromPos >= c.tail) || (!!c.self && c.feederLine === it.legs[0].trip.line.id && it.legs[0].fromPos < c.tail && it.legs[0].toPos <= c.head);
 };
