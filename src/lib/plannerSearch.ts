@@ -5,6 +5,8 @@ import { CITY_PREFIX, PARISH_PREFIX, hubsNear, nearbyStopNodes, nodesNearPoint, 
 import { isPoiKey } from './places';
 import type { Picked } from './plannerForm';
 import { planRaptor } from './raptorAdapter';
+import { isOwnRide, splitChanges } from './splitChanges';
+export { splitChanges };
 import { direct as allDirect, leg, routeGuard, type Itinerary, type Plan } from './router';
 import { walkTo } from './walk';
 
@@ -273,7 +275,8 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
     const extra: Itinerary[] = [];
     for (const it of allDirect(trips, S, E, at, xWalkIn, xWalkOut, routeGuard(net, S, E))) {
       const id = it.legs[0].trip.line.id;
-      if (listed.has(id) || it.depart > at + 1440) continue;
+      // (the first bus of a two-bus column is a change, it does not make its line "listed")
+      if (listed.has(id) || it.depart > at + 1440 || !isOwnRide(it)) continue;
       listed.add(id);
       extra.push(it);
     }
@@ -281,6 +284,7 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
   }
   // (after the lines that serve the parish only at another stop joined: they too board at a real stop, not at the centre of a settlement)
   if (!from.pt && (cityStart || from.key?.startsWith(PARISH_PREFIX))) found = boardAtRealStop(net, found);
+  found = splitChanges(net, found);
   const missing = na.place && A.size === 0 ? from.text : nb.place && B.size === 0 ? to.text : null;
   const far = na.widened ? from.text : nb.widened ? to.text : null;
   return {

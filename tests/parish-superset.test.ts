@@ -49,7 +49,8 @@ describe.skipIf(!existsSync(file))('a parish offers every line its stops offer (
       for (const n of net.nodes.filter((x) => x.par === par && x.muni !== 'Funchal' && nearCentre(x))) {
         const stop = new Set(net.nodes.filter((x) => x.par === par && x.key === n.key).map((x) => x.id));
         const its = toParish ? allDirect(trips, hubWithNear, stop, AT, new Map(near), undefined, routeGuard(net, hubWithNear, stop)) : allDirect(trips, stop, hub, AT, undefined, undefined, routeGuard(net, stop, hub));
-        for (const it of its) if (it.depart <= AT + 1440 && !whole.has(it.legs[0].trip.line.number)) bad.push(`${par}: line ${it.legs[0].trip.line.number} ${toParish ? 'reaches' : 'leaves'} stop ${n.name} but the parish search does not list it`);
+        // a printed column that is two buses (data/connections.json) is a change, no direct line: the search leaves it out of "direct only"
+        for (const it of its.filter((x) => !x.legs[0].trip.change || x.legs[0].fromPos >= x.legs[0].trip.change.tail)) if (it.depart <= AT + 1440 && !whole.has(it.legs[0].trip.line.number)) bad.push(`${par}: line ${it.legs[0].trip.line.number} ${toParish ? 'reaches' : 'leaves'} stop ${n.name} but the parish search does not list it`);
       }
     }
     expect([...new Set(bad)]).toEqual([]);

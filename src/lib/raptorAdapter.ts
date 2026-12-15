@@ -1,6 +1,7 @@
 // The bridge between the planner's types (Network, Trip, Itinerary) and the pure RAPTOR search in raptor.ts: turns the day's trips into
 // the flat index, carries the router's rules over as hooks (anti-reversal, short hops, no U-turn onto the same line ...) and turns the
 // journeys back into Itineraries for the UI. Not wired into the planner yet.
+import { splitChanges } from './splitChanges';
 import { dwellsAt, type Network, type Trip } from './network';
 import {
   HUB_DETOUR_M, MAX_WAIT, MAX_WAIT_FALLBACK, MIN_TRANSFER, MIN_TRANSFER_ESTIMATED, TRANSFER_PENALTY,
@@ -211,8 +212,13 @@ export function planRaptor(net: Network, trips: readonly Trip[], from: Set<numbe
     transfers = search(MAX_WAIT, true).transfers;
     if (!transfers.length) transfers = search(MAX_WAIT_FALLBACK, true).transfers;
   }
-  direct = withEveryDirect(direct, allDirect(trips as Trip[], from, to, departAt, walkIn, walkOut, routeGuard(net, from, to)), departAt);
-  return { direct, transfers: transfers.slice(0, 6) };
+  // a printed column that is two buses is a change, not a direct line: split first, so that the line's own next direct bus is added below
+  const split = splitChanges(net, { direct, transfers: transfers.slice(0, 6) });
+  const every = splitChanges(net, { direct: allDirect(trips as Trip[], from, to, departAt, walkIn, walkOut, routeGuard(net, from, to)), transfers: [] });
+  direct = withEveryDirect(split.direct, every.direct, departAt);
+  const seen = new Set(split.transfers.map((it) => it.legs.map((l) => `${l.trip.line.id}/${l.depart}/${l.arrive}`).join('>')));
+  const more = every.transfers.filter((it) => !seen.has(it.legs.map((l) => `${l.trip.line.id}/${l.depart}/${l.arrive}`).join('>')));
+  return { direct, transfers: [...split.transfers, ...more] };
 }
 
 /**

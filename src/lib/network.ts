@@ -3,7 +3,7 @@ import { addDays, serviceDay, type Ymd } from './holidays';
 import { keysFor, listFor, withMinutes } from './departures';
 import { norm, stopKey } from './search';
 import { toMinutes } from './time';
-import type { Direction, Line, Stop } from '../types';
+import type { Direction, Line, Stop, Trip as DataTrip } from '../types';
 import { viaAt, viaMinutesChain, viaStop } from './via';
 import { expandTerms } from './aliases';
 import { M_PER_DEG_LAT, metres } from '../../shared/geo.mjs';
@@ -47,6 +47,8 @@ export interface Network {
   viaOnly: Set<number>;
   /** nodes within walking distance (including the node itself with 0 minutes) */
   near: Map<number, { node: number; walk: number }[]>;
+  /** the lines by id (a trip that is two buses points at the line of its first bus) */
+  lineById: Map<number, Line>;
 }
 
 /** a terminal served by this many lines is a transfer hub */
@@ -161,7 +163,7 @@ export function buildNetwork(lines: Line[], terminalWalks: readonly { a: string;
       link(y.id, x.id, w.min);
     }
   }
-  return { nodes, dirNodes, keyToNodes, aliases, near, viaNodes, viaOnly };
+  return { nodes, dirNodes, keyToNodes, aliases, near, viaNodes, viaOnly, lineById: new Map(lines.map((l) => [l.id, l])) };
 }
 
 /** A bus run with an (absolute, minutes since 00:00 of the searched date) time at each stop it calls at. */
@@ -178,6 +180,11 @@ export interface Trip {
   /** per row: this time is an estimate between two printed timing points (`Direction.printedIdx`); absent = no row is */
   estAt?: boolean[];
   notes?: string[];
+  /**
+   * The printed column is two buses (data/connections.json): the bus of another line runs from the first stop to row `head`, the traveller changes there to this
+   * line, which leaves from row `tail` (rows of `nodes` / `times`). The search finds it as one ride and `splitChanges` (plannerSearch.ts) turns it into two legs.
+   */
+  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true };
 }
 
 function tripsOfDirection(
@@ -195,7 +202,7 @@ function tripsOfDirection(
   if (!nodes) return;
   // a direction that prints only some of its stops' times: the others are estimates
   const printed = dir.printedIdx?.length ? new Set(dir.printedIdx) : null;
-  const push = (times: (number | null)[], estimated: boolean, notes?: string[]) => {
+  const push = (times: (number | null)[], estimated: boolean, notes?: string[], change?: DataTrip['change']) => {
     const shifted = times.map((t) => (t === null || t + shift < 0 ? null : t + shift));
     if (shifted.filter((t) => t !== null).length < 2) return;
     // "Via Aeroporto"-style notes: the trip also calls at that place, between two stops of the list
@@ -205,7 +212,9 @@ function tripsOfDirection(
       const st: Stop[] = [];
       const ts: (number | null)[] = [];
       const ea: boolean[] = [];
+      const rowAt: number[] = [];
       dir.stops.forEach((s, i) => {
+        rowAt.push(ns.length);
         ns.push(nodes[i]);
         st.push(s);
         ts.push(shifted[i]);
@@ -221,17 +230,17 @@ function tripsOfDirection(
           ea.push(true);
         });
       });
-      out.push({ line, dirIndex, dir, nodes: ns, stops: st, times: ts, estimated, ...(printed ? { estAt: ea } : {}), ...(notes ? { notes } : {}) });
+      out.push({ line, dirIndex, dir, nodes: ns, stops: st, times: ts, estimated, ...(printed ? { estAt: ea } : {}), ...(notes ? { notes } : {}), ...(change ? { change: { ...change, head: rowAt[change.head], tail: rowAt[change.tail] } } : {}) });
       return;
     }
-    out.push({ line, dirIndex, dir, nodes, times: shifted, estimated, ...(printed ? { estAt: shifted.map((_, i) => !printed.has(i)) } : {}), ...(notes ? { notes } : {}) });
+    out.push({ line, dirIndex, dir, nodes, times: shifted, estimated, ...(printed ? { estAt: shifted.map((_, i) => !printed.has(i)) } : {}), ...(notes ? { notes } : {}), ...(change ? { change } : {}) });
   };
   if (dir.trips?.length) {
     const keys = keysFor(type, school);
     for (const tr of dir.trips) {
       if (!tr.days.some((d) => keys.includes(d))) continue;
       const first = tr.times.find(Boolean) as string;
-      push(tr.times.map((t) => (t ? toMinutes(t) + (toMinutes(t) < toMinutes(first) ? 1440 : 0) : null)), false, tr.notes);
+      push(tr.times.map((t) => (t ? toMinutes(t) + (toMinutes(t) < toMinutes(first) ? 1440 : 0) : null)), false, tr.notes, tr.change);
     }
   } else if (dir.stopOffsets && dir.stopOffsets.length === nodes.length) {
     for (const dep of withMinutes(listFor(dir, type, school))) {

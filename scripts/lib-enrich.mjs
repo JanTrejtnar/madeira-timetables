@@ -536,12 +536,11 @@ export function extendByNote(lines, root) {
  * goes on (142 Funchal 15:05 > Rª Brava 16:20, then 16:30 > Ponta Pargo); a head of the via-rápida line (VR, "7+142 transb. Rª Brava") is another bus
  * the traveller changes to the tail at. Either way the printed sheet (rodoeste.com.pt locality PDFs) offers one journey Funchal > Ponta Pargo, but the
  * planner never changes onto the same line, so none of them could be found. Head and tail are joined into one trip here (every head with every tail
- * that departs the hub 0-30 min after it arrives, on the same days). A join of a VR piece with a plain one is marked "TR" (change of bus at the hub).
+ * that departs the hub 0-30 min after it arrives, on the same days). Whether the traveller changes buses there is not guessed from the pieces ("VIA RÁPIDA" on one side only often means one bus that leaves the expressway): data/connections.json says so (`applyConnections`).
  * Only the directions listed here, only where the two stops at the hub carry the same name.
  */
 const JOIN_AT_HUB = { 2004: [0, 1], 2013: [0], 2018: [0], 2019: [0, 1] };
 const JOIN_MAX_WAIT = 30;
-const TRANSFER_NOTE = { key: 'TR', text: 'transbordo na paragem indicada: duas viagens combinadas no mesmo quadro (muda de autocarro)' };
 const toMin = (t) => {
   const [h, m] = String(t).split(':').map(Number);
   return h * 60 + m;
@@ -581,9 +580,7 @@ export function joinConnectionPieces(lines) {
           if (!d.trips[h].days.every((x) => d.trips[tl].days.includes(x))) continue;
           const th = d.trips[h];
           const tt = d.trips[tl];
-          const vr = (t) => (t.notes ?? []).includes('VR');
           const notes = [...new Set([...(th.notes ?? []), ...(tt.notes ?? [])])];
-          if (vr(th) !== vr(tt)) notes.push(TRANSFER_NOTE.key);
           out.push({ ...tt, ...th, days: th.days, times: th.times.map((x, i) => (i <= hs.last ? x : tt.times[i])), notes: notes.length ? notes : undefined });
           usedTail.add(tl);
           usedHead.add(h);
@@ -597,7 +594,6 @@ export function joinConnectionPieces(lines) {
         else if (!usedTail.has(i)) trips.push(t);
       });
       d.trips = trips;
-      if (trips.some((t) => (t.notes ?? []).includes(TRANSFER_NOTE.key))) l.notes = { ...l.notes, [TRANSFER_NOTE.key]: TRANSFER_NOTE.text };
       n += joined.size;
     }
   }
@@ -611,7 +607,7 @@ export function joinConnectionPieces(lines) {
  * of the 08:05 trip, nothing in them is changed; only the 09:00 and the hub arrival are new (derived: 35 min, not printed by SIGA).
  */
 const ADD_CONNECTION = {
-  2018: { dir: 0, days: ['weekday'], depart: '09:00', hubArrive: '09:35', via: '08:05', notes: ['VR', 'TR', 'CR'], hub: 5 },
+  2018: { dir: 0, days: ['weekday'], depart: '09:00', hubArrive: '09:35', via: '08:05', notes: ['VR', 'CR'], hub: 5 },
 };
 const CONNECTION_NOTE = {
   key: 'CR',
@@ -635,7 +631,7 @@ export function addConnectionTrips(lines) {
         list.sort((a, b) => toMin(a.t) - toMin(b.t));
       }
     }
-    l.notes = { ...l.notes, [TRANSFER_NOTE.key]: TRANSFER_NOTE.text, [CONNECTION_NOTE.key]: CONNECTION_NOTE.text };
+    l.notes = { ...l.notes, [CONNECTION_NOTE.key]: CONNECTION_NOTE.text };
     n++;
   }
   return n;

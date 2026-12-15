@@ -46,6 +46,12 @@ export interface Trip {
   number?: string;
   /** the time at the last stop is not printed ("Destino Final" column): estimated from the route distance */
   estLast?: true;
+  /**
+   * The printed column is two buses: the bus of line `feeder` (id `feederLine`, direction `feederDir`) runs from the first stop to the hub (row `head` of
+   * this direction = row `feederTo` of the feeder's), the traveller changes there to this line, which leaves from row `tail` (data/connections.json).
+   * `derived`: the arrival at the hub is not printed (derived).
+   */
+  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true };
 }
 
 export interface Direction {

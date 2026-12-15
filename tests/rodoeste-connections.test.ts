@@ -24,8 +24,8 @@ describe.skipIf(!existsSync(file))('Rodoeste connections at Ribeira Brava (real 
     expect(t1505.times[P[6]]).toBe('16:30');
     expect(t1505.times[P.at(-2)!]).toBe('18:20');
     const t1530 = dir.trips!.find((t) => t.times[0] === '15:30')!;
-    expect(t1530.notes).toContain('TR');
-    expect(l142.notes?.TR).toBeTruthy();
+    expect(t1530.notes).toContain('T7'); // two buses: line 7 to Ribeira Brava, a change there (data/connections.json)
+    expect(l142.notes?.T7).toBeTruthy();
   });
 
   it('the 09:00 weekday connection (7+142, transb. Rª Brava) is added, derived and labelled, the times from the hub on are the 08:05 trip\'s', () => {
@@ -35,7 +35,7 @@ describe.skipIf(!existsSync(file))('Rodoeste connections at Ribeira Brava (real 
     expect(t0900.times[P[5]]).toBe('09:35');
     const t0805 = dir.trips!.find((t) => t.times[0] === '08:05')!;
     expect(t0900.times.slice(P[6])).toEqual(t0805.times.slice(P[6]));
-    expect(t0900.notes).toEqual(expect.arrayContaining(['TR', 'CR']));
+    expect(t0900.notes).toEqual(expect.arrayContaining(['T7', 'CR']));
     expect(l142.notes?.CR).toMatch(/derivada/);
     expect(dir.departures.weekday.map((e) => e.t)).toEqual(['08:05', '09:00', '12:00', '15:05', '15:30', '17:40', '18:20']);
   });

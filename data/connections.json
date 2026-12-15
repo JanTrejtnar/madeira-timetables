@@ -1,0 +1,16 @@
+{
+  "about": "Trips that are two buses although the SIGA table prints one column: the bus of `feeder` runs from the origin to the hub and the traveller changes there to the bus of this line (Rodoeste writes it \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"). Source: the Rodoeste sheets https://www.rodoeste.com.pt/horarios (locality PDFs and \"FUNCHAL TODAS AS SAIDAS\"). The planner shows such a trip as two legs (feeder, then this line), the departure boards list it under the feeder line; a trip printed with a hub stop but not named here is one bus that waits there. `feeder` = { line: id of the feeder line, dir: its direction, stop: name of the hub stop in that direction }; `hub` = name of the hub stop in the direction of `line`.",
+  "changes": [
+    { "line": 2018, "dir": 0, "days": ["weekday"], "depart": "09:00", "hub": "Rª Brava", "feeder": { "line": 2006, "dir": 0, "stop": "Ribeira Brava" }, "source": "Rodoeste, PONTA DO PARGO: 09:00 \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"" },
+    { "line": 2018, "dir": 0, "days": ["weekday"], "depart": "15:30", "hub": "Rª Brava", "feeder": { "line": 2006, "dir": 0, "stop": "Ribeira Brava" }, "source": "Rodoeste, PONTA DO PARGO: 15:30 \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"" },
+    { "line": 2018, "dir": 0, "days": ["weekday"], "depart": "18:20", "hub": "Rª Brava", "feeder": { "line": 2017, "dir": 0, "stop": "Ribeira Brava" }, "source": "Rodoeste, PONTA DO PARGO: 18:20 \"139+142 - SANTA + PONTA PARGO (transb. Rª Brava)\"; FUNCHAL TODAS AS SAIDAS: 18:20 139 + 6 + 142 + 107 + 146 (com transbordo na Rª Brava)" },
+    { "line": 2013, "dir": 0, "days": ["weekday"], "depart": "16:30", "hub": "Rª Brava", "feeder": { "line": 2019, "dir": 0, "stop": "Rª Brava" }, "source": "Rodoeste, PAUL DO MAR: 16:30 \"146 - CARVALHAL via RÁPIDA (transbordo na Rª Brava para carreira nº 115 - PAÚL do MAR)\"" },
+    { "line": 2019, "dir": 0, "days": ["weekday"], "depart": "18:20", "hub": "Rª Brava", "feeder": { "line": 2017, "dir": 0, "stop": "Ribeira Brava" }, "source": "Rodoeste, CARVALHAL: 18:20 \"146 - CARVALHAL via Monte (transb. Na Ribeira Brava)\"; FUNCHAL TODAS AS SAIDAS: 18:20 139 ... 146 - Carvalhal via Monte (com transbordo na Rª Brava)" },
+    { "line": 2019, "dir": 0, "days": ["weekday"], "depart": "19:05", "hub": "Rª Brava", "feeder": { "line": 2004, "dir": 0, "stop": "Rª Brava" }, "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 19:05 \"6 - Arco São Jorge (via Túnel Encum.) pela VIA RÁPIDA + 139 ... + 146 - Carvalhal (transbordo na Rª Brava)\"; the same Funchal 19:05 is printed as line 6 (6 / 300, Rª Brava 19.35) in the SIGA table of line 139" }
+  ],
+  "sameBus": [
+    { "line": 2004, "dir": 0, "days": ["weekday"], "depart": "17:35", "source": "SIGA table of line 6: one column, Funchal 17:35 VIA RÁPIDA até Quinta Grande, then the local road (Rodoeste: 6 - Arco São Jorge, no change)" },
+    { "line": 2004, "dir": 0, "days": ["weekday"], "depart": "19:05", "source": "SIGA table of line 6: one column, VIA RÁPIDA até Quinta Grande, no change" },
+    { "line": 2019, "dir": 1, "days": ["weekday"], "depart": "07:45", "source": "Rodoeste, CARVALHAL: 07h45 CARVALHAL - Monte - FUNCHAL, one bus (Rª Brava 08:35 / 08:45, V.RÁPIDA from there)" }
+  ]
+}
