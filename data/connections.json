@@ -1,5 +1,5 @@
 {
-  "about": "Trips that are two buses although the SIGA table prints one column: the bus of `feeder` runs from the origin to the hub and the traveller changes there to the bus of this line (Rodoeste writes it \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"). Source: the Rodoeste sheets https://www.rodoeste.com.pt/horarios (locality PDFs and \"FUNCHAL TODAS AS SAIDAS\"). The planner shows such a trip as two legs (feeder, then this line), the departure boards list it under the feeder line; a trip printed with a hub stop but not named here is one bus that waits there. `feeder` = { line: id of the feeder line, dir: its direction, stop: name of the hub stop in that direction }; `hub` = name of the hub stop in the direction of `line`. `covered`: a column of the SIGA table of line 139 that is really the buses of other lines (its page 2 is a connection table: \"6 até São Vicente, aí 150 / 250\"); the column stays in the table of the line, the planner and the boards use the other lines' own trips. `cut`: the first half is this line's bus, the second another line's bus (Santa 06:00, \"d) Na Ribeira Brava muda para a carreira 7\"): the trip ends at the hub. `marks`: a mark printed in a cell (legend letter of the line) that the parser did not keep.",
+  "about": "Trips that are two buses although the SIGA table prints one column: the bus of `feeder` runs from the origin to the hub and the traveller changes there to the bus of this line (Rodoeste writes it \"7+142 - Rª BRAVA + PONTA PARGO (transb. Rª Brava)\"). Source: the Rodoeste sheets https://www.rodoeste.com.pt/horarios (locality PDFs and \"FUNCHAL TODAS AS SAIDAS\"). The planner shows such a trip as two legs (feeder, then this line), the departure boards list it under the feeder line; a trip printed with a hub stop but not named here is one bus that waits there. `feeder` = { line: id of the feeder line, dir: its direction, stop: name of the hub stop in that direction }; `hub` = name of the hub stop in the direction of `line`. `covered`: a column of the SIGA table of line 139 that is really the buses of other lines (its page 2 is a connection table: \"6 até São Vicente, aí 150 / 250\"); the column stays in the table of the line, the planner and the boards use the other lines' own trips. `cut`: the first half is this line's bus, the second another line's bus (Santa 06:00, \"d) Na Ribeira Brava muda para a carreira 7\"): the trip ends at the hub. `marks`: a mark printed in a cell (legend letter of the line) that the parser did not keep. `tailFrom`: the printed column ends at the hub; the rows after it are copied from the column named (the bus that waits there). The connection may have no waiting time at all. `self`: trips of a line with the SIGA note T (\"transbordo\"): the printed column is the first bus up to the last printed stop (the hub); the second bus's departure is not printed, the times after the hub are estimates (lines 96, 137).",
   "changes": [
     {
       "line": 2018,
@@ -105,6 +105,26 @@
         "stop": "Rª Brava"
       },
       "source": "SIGA, page 2 of the table of line 139 (header row of each column = the line that runs it): Saturday 17:35 is line 6 (6 / 209) to Rª Brava, \"b) Na Ribeira Brava muda para a carreira 139 / 352\""
+    },
+    {
+      "line": 2017,
+      "dir": 2,
+      "days": [
+        "weekday"
+      ],
+      "depart": "19:05",
+      "hub": "São Vicente",
+      "feeder": {
+        "line": 2004,
+        "dir": 0,
+        "stop": "São Vicente"
+      },
+      "tailFrom": {
+        "depart": "18:20"
+      },
+      "key": "T6w",
+      "legend": "viagem em duas partes: carreira 6 até São Vicente (chega às 20:00) e aí transbordo (muda de autocarro) para a carreira 139, que sai de São Vicente à mesma hora",
+      "source": "SIGA, page 2 of the table of line 139: 19:05 = line 6 / 300 to São Vicente 20:00; Rodoeste FUNCHAL TODAS AS SAIDAS: 19:05 \"6 ... + 139 Santa Porto Moniz (com transbordo em São Vicente)\"; the 139 that goes on is the 18:20 bus, which leaves São Vicente at 20:00"
     }
   ],
   "sameBus": [
@@ -175,17 +195,6 @@
     },
     {
       "line": 2017,
-      "dir": 2,
-      "days": [
-        "weekday"
-      ],
-      "depart": "19:05",
-      "key": "T6v",
-      "legend": "coluna da carreira 6 (Funchal – São Vicente, pela via rápida); a carreira 139 que continua de São Vicente é a das 18:20",
-      "source": "SIGA, page 2 of the table of line 139 (header row of each column = the line that runs it): 19:05 = line 6 / 300 (Funchal sheet: \"6 + 139 Santa Porto Moniz (com transbordo em São Vicente)\")"
-    },
-    {
-      "line": 2017,
       "dir": 3,
       "days": [
         "weekday",
@@ -249,6 +258,22 @@
       "row": "Achadas Cruz",
       "mark": "c)",
       "source": "SIGA, page 2 of the table of line 139 (header row of each column = the line that runs it): c) Aos Domingos termina nas Achadas da Cruz pelas 11.30 (the cell has no time)"
+    }
+  ],
+  "self": [
+    {
+      "line": 2010,
+      "note": "T",
+      "legend": "viagem em duas partes: este autocarro vai até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para outro; a hora de saída desse não está impressa (as horas depois do transbordo são estimadas)",
+      "source": "SIGA table of line 96, note T \"Transbordo no Estreito de Câmara de Lobos\"; Rodoeste, FUNCHAL TODAS AS SAIDAS: \"96 ... (com transbordo no Estreito)\"",
+      "key": "S96"
+    },
+    {
+      "line": 2016,
+      "note": "T",
+      "legend": "viagem em duas partes: este autocarro vai até Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para outro; a hora de saída desse não está impressa (as horas depois do transbordo são estimadas)",
+      "source": "SIGA table of line 137, note T \"com transbordo em Câmara de Lobos\"; Rodoeste, FUNCHAL TODAS AS SAIDAS: \"137 ... (com transbordo em Cª Lobos)\"",
+      "key": "S13"
     }
   ]
 }

@@ -32,18 +32,49 @@ export function applyConnections(lines, rules, fullLegend = new Map()) {
     if (!fd) throw new Error(`connections: feeder line ${r.feeder.line} direction ${r.feeder.dir} does not exist`);
     const feederTo = fd.stops.findIndex((s, i) => i > 0 && norm(s.name) === norm(r.feeder.stop));
     if (feederTo < 0) throw new Error(`connections: feeder line ${feederLine.number} has no stop "${r.feeder.stop}" in direction ${r.feeder.dir}`);
-    const key = noteKey(feederLine.number);
+    const key = r.key ?? noteKey(feederLine.number);
     for (const t of trips) {
       const head = t.times.findIndex((x, k) => k > 0 && x && norm(d.stops[k].name) === norm(r.hub));
+      // `tailFrom`: the column is printed only as far as the hub (the bus of the feeder line); the bus that waits there and goes on is another column
+      if (head >= 0 && r.tailFrom) {
+        const src = find({ ...r, depart: r.tailFrom.depart, days: r.tailFrom.days ?? r.days }).trips[0];
+        for (let k = head + 1; k < t.times.length; k++) t.times[k] = src.times[k];
+        delete t.covered;
+      }
       const tail = head < 0 ? -1 : t.times.findIndex((x, k) => k > head && x);
       if (head < 0 || tail < 0) throw new Error(`connections: line ${line.number} trip ${r.depart} has no arrival and departure row at "${r.hub}"`);
       dropTR(line, d, t);
       t.change = { feeder: feederLine.number, feederLine: feederLine.id, feederDir: r.feeder.dir, feederTo, head, tail, ...((t.notes ?? []).includes('CR') ? { derived: true } : {}) };
       t.notes = [...new Set([...(t.notes ?? []), key])];
       for (const day of t.days) for (const e of d.departures?.[day] ?? []) if (e.t === r.depart) e.notes = [...new Set([...(e.notes ?? []), key])];
-      line.notes = { ...line.notes, [key]: `viagem em duas partes: carreira ${feederLine.number} até à Ribeira Brava e aí transbordo (muda de autocarro) para esta carreira` };
+      line.notes = { ...line.notes, [key]: r.legend ?? `viagem em duas partes: carreira ${feederLine.number} até à Ribeira Brava e aí transbordo (muda de autocarro) para esta carreira` };
       n++;
     }
+  }
+  // SIGA note "T" ("Transbordo no Estreito"): the printed bus runs to the hub, the rest is another bus whose time is not printed. The trip itself is the first bus.
+  for (const r of rules.self ?? []) {
+    const line = byId.get(r.line);
+    if (!line) throw new Error(`connections: line ${r.line} does not exist`);
+    const key = r.key;
+    let found = 0;
+    for (const [di, d] of line.directions.entries()) {
+      for (const t of d.trips ?? []) {
+        if (!(t.notes ?? []).includes(r.note)) continue;
+        // the last printed time: not the estimated final arrival (`estLast`), not an estimated row between the printed ones
+        const printed = d.printedIdx ? new Set(d.printedIdx) : null;
+        const head = t.times.findLastIndex((x, k) => x && !(t.estLast && k === t.times.length - 1) && (!printed || printed.has(k)));
+        if (head <= 0 || head >= t.times.length - 1) continue; // no printed hub row (a two-stop direction: the change is at a place the table does not list): the note T stays as it is
+        t.change = { feeder: line.number, feederLine: line.id, feederDir: di, feederTo: head, head, tail: head, self: true };
+        t.notes = [...new Set((t.notes ?? []).map((k) => (k === r.note ? key : k)))];
+        for (const day of t.days) for (const e of d.departures?.[day] ?? []) if (e.t === t.times.find(Boolean)) e.notes = [...new Set((e.notes ?? []).map((k) => (k === r.note ? key : k)))];
+        found++;
+        n++;
+      }
+    }
+    if (!found) throw new Error(`connections: line ${line.number} has no trip with the note ${r.note}`);
+    line.notes = { ...line.notes, [key]: r.legend };
+    const used = line.directions.some((d) => (d.trips ?? []).some((t) => (t.notes ?? []).includes(r.note)) || Object.values(d.departures ?? {}).some((list) => list.some((e) => (e.notes ?? []).includes(r.note))));
+    if (!used) delete line.notes[r.note];
   }
   // columns of a table that are other lines' buses (SIGA table of line 139): shown in the table, never planned or listed as departures of this line
   for (const r of rules.covered ?? []) {

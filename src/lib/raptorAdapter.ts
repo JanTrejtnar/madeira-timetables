@@ -78,8 +78,17 @@ export function prepare(net: Network, trips: readonly Trip[]): Prepared {
   });
   // the group of a trip is its line: never back onto the same line right at the stop one got off. A bus that several lines run is of no
   // group (default), the line is chosen afterwards (toItinerary), so that it is not the line of the bus before or after.
+  // The group is the line AND the way it calls: the 07:35 bus of line 6 that runs non-stop from São Vicente to Arco São Jorge and the 10:50 local bus of line 6 that
+  // calls at Falca are not the bus one would have stayed on; a change from one to the other is a real way to Falca. Two trips of one line that call at the same stops
+  // stay one group (getting off to wait for the next bus of the same kind is no journey).
+  const kinds = new Map<string, number>();
   aliases.forEach((list, i) => {
-    if (list.length && list.every((a) => trips[a].line.id === trips[i].line.id)) compact[i].group = trips[i].line.id;
+    if (!list.length || !list.every((a) => trips[a].line.id === trips[i].line.id)) return;
+    const t = trips[i];
+    const key = `${t.line.id}|${t.dirIndex}|${t.nodes.filter((_, k) => t.times[k] !== null).join()}`;
+    let g = kinds.get(key);
+    if (g === undefined) kinds.set(key, (g = 1_000_000 + kinds.size));
+    compact[i].group = g;
   });
   const footpaths: [number, number, number][] = [];
   for (const [from, list] of net.near) for (const { node, walk } of list) if (node !== from) footpaths.push([from, node, walk]);
@@ -147,10 +156,16 @@ export function raptorJourneys(net: Network, trips: readonly Trip[], from: Set<n
 
 /** The itinerary of a journey, each leg on one of the lines that run its bus, never the same line twice in a row (null if that cannot be). */
 function toItinerary(j: RaptorJourney, trips: readonly Trip[], compact: CompactTrip[], aliases: number[][]): Itinerary | null {
-  const pick = (k: number, prevLine: number): number[] | null => {
+  const pick = (k: number, prev: number): number[] | null => {
     for (const a of aliases[j.legs[k].trip]) {
-      if (trips[a].line.id === prevLine) continue;
-      const rest = k + 1 < j.legs.length ? pick(k + 1, trips[a].line.id) : [];
+      // (the same line again only as another kind of bus: the group of the search, see `prepare`)
+      if (prev >= 0 && trips[a].line.id === trips[prev].line.id) {
+        if (compact[a].group === undefined || compact[prev].group === undefined || compact[a].group === compact[prev].group) continue;
+        // another kind of bus of the same line: a real change only when staying on the first bus would not reach where the second one goes
+        const stay = Array.from(compact[prev].nodes).slice(j.legs[k - 1].to + 1);
+        if (stay.includes(compact[a].nodes[j.legs[k].to])) continue;
+      }
+      const rest = k + 1 < j.legs.length ? pick(k + 1, a) : [];
       if (rest) return [a, ...rest];
     }
     return null;
@@ -172,6 +187,9 @@ const DIRECT_SHOWN = 8;
 const MAX_RUNS = 100;
 
 /** The same result shape as `plan()` (direct connections, then connections with transfers), found by RAPTOR. */
+/** a journey with a long wait is offered when it arrives at least this much earlier than everything else found */
+const SLOW_GAIN = 90;
+
 export function planRaptor(net: Network, trips: readonly Trip[], from: Set<number>, to: Set<number>, departAt: number, walkIn?: WalkIn, walkOut?: WalkOut): Plan {
   if (!from.size || !to.size) return { direct: [], transfers: [] };
   const search = (maxWait: number, relaxed = false) => {
@@ -205,6 +223,14 @@ export function planRaptor(net: Network, trips: readonly Trip[], from: Set<numbe
   const needTransfers = !nearest || nearest.depart - departAt > 60;
   let { direct, transfers } = first;
   transfers = transfers.filter((x) => needTransfers || x.finish + TRANSFER_PENALTY < bestDirectArrive);
+  // the first bus of the day is far off (Funchal > Falca: the next direct bus at 17:35): a journey with a long wait at a change that arrives hours earlier is offered too
+  // (6 at 07:35 to São Vicente, the local 6 at 10:50); only then, the extra search is not run for a busy route
+  if (needTransfers && (direct.length || transfers.length)) {
+    const best = Math.min(...[...direct, ...transfers].map((x) => x.finish));
+    const have = new Set(transfers.map((x) => x.legs[x.legs.length - 1].trip));
+    const slow = search(MAX_WAIT_FALLBACK).transfers.filter((x) => x.finish + SLOW_GAIN <= best && !have.has(x.legs[x.legs.length - 1].trip));
+    if (slow.length) transfers = [...transfers, ...slow].sort((a, b) => a.finish + (a.legs.length - 2) * TRANSFER_PENALTY - (b.finish + (b.legs.length - 2) * TRANSFER_PENALTY) || b.depart - a.depart);
+  }
   // nothing else: a long wait beats no connection at all
   if (!direct.length && !transfers.length) transfers = search(MAX_WAIT_FALLBACK).transfers;
   // still nothing: a ride away from the destination to a hub (Santana -> Funchal -> Porto Moniz) beats no connection, as in `plan()`

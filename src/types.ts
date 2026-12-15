@@ -49,9 +49,10 @@ export interface Trip {
   /**
    * The printed column is two buses: the bus of line `feeder` (id `feederLine`, direction `feederDir`) runs from the first stop to the hub (row `head` of
    * this direction = row `feederTo` of the feeder's), the traveller changes there to this line, which leaves from row `tail` (data/connections.json).
-   * `derived`: the arrival at the hub is not printed (derived).
+   * `derived`: the arrival at the hub is not printed (derived). `self`: the first bus is this trip itself (printed up to the hub, `head` = `tail`: a change there to
+   * another bus whose departure is not printed, the times after the hub are estimates; SIGA note "T" of lines 96 / 137).
    */
-  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true };
+  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true; self?: true };
   /**
    * The column is printed in this table but is really the buses of other lines (SIGA table of line 139: "6 até São Vicente, aí 150 / 250"); the planner and the
    * departure boards use those lines' own trips, the table only shows it (data/connections.json, `covered`).

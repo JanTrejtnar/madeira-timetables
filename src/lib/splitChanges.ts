@@ -11,7 +11,16 @@ export function splitChanges(net: Network, plan: Plan): Plan {
   const split = (it: Itinerary): Itinerary | null => {
     const first = it.legs[0];
     const ch = first.trip.change;
+    if (ch?.self && first.fromPos >= ch.tail) return null; // boarding at or after the hub: the time of that second bus is not printed, it is no departure
     if (!ch || first.fromPos >= ch.tail) return it;
+    if (ch.self) {
+      // the trip is the first bus itself (SIGA note T of lines 96 / 137): printed to the hub, a change there to a bus whose departure is not printed, the times after it are estimates
+      if (first.toPos <= ch.head) return it; // a ride to the hub (or short of it) is just this bus
+      const headLeg = leg(first.trip, first.fromPos, ch.head);
+      const tailLeg = { ...leg(first.trip, ch.tail, first.toPos), departEstimated: true, walkBefore: 0 };
+      const legs = [{ ...headLeg, walkBefore: first.walkBefore }, tailLeg, ...it.legs.slice(1)];
+      return legs.length > 3 ? null : { ...it, legs };
+    }
     const feeder = net.lineById.get(ch.feederLine);
     const fd = feeder?.directions[ch.feederDir];
     const fnodes = feeder && net.dirNodes.get(dirKey(feeder, ch.feederDir));
@@ -42,4 +51,7 @@ export function splitChanges(net: Network, plan: Plan): Plan {
 
 
 /** a ride that does not start with the first bus of a two-bus column: a direct bus of its line */
-export const isOwnRide = (it: Itinerary): boolean => !it.legs[0].trip.change || it.legs[0].fromPos >= it.legs[0].trip.change.tail;
+export const isOwnRide = (it: Itinerary): boolean => {
+  const c = it.legs[0].trip.change;
+  return !c || (!c.self && it.legs[0].fromPos >= c.tail) || (!!c.self && it.legs[0].fromPos < c.tail && it.legs[0].toPos <= c.head);
+};

@@ -184,7 +184,7 @@ export interface Trip {
    * The printed column is two buses (data/connections.json): the bus of another line runs from the first stop to row `head`, the traveller changes there to this
    * line, which leaves from row `tail` (rows of `nodes` / `times`). The search finds it as one ride and `splitChanges` (plannerSearch.ts) turns it into two legs.
    */
-  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true };
+  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true; self?: true };
 }
 
 function tripsOfDirection(

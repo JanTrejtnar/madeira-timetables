@@ -169,9 +169,9 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
     'sloupec linky 7 (Funchal – Ribeira Brava po rychlostní silnici); v této tabulce pokračuje jen do Ribeira Brava',
     'a column of line 7 (Funchal – Ribeira Brava by the expressway); in this table it goes only as far as Ribeira Brava',
   ],
-  'coluna da carreira 6 (Funchal – São Vicente, pela via rápida); a carreira 139 que continua de São Vicente é a das 18:20': [
-    'sloupec linky 6 (Funchal – São Vicente po rychlostní silnici); linka 139, která z São Vicente pokračuje, je ta z 18:20',
-    'a column of line 6 (Funchal – São Vicente by the expressway); the line 139 bus that goes on from São Vicente is the 18:20 one',
+  'viagem em duas partes: carreira 6 até São Vicente (chega às 20:00) e aí transbordo (muda de autocarro) para a carreira 139, que sai de São Vicente à mesma hora': [
+    'spoj ve dvou částech: linkou 6 do São Vicente (příjezd 20:00), tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 139, která odjíždí ze São Vicente ve stejnou dobu',
+    'a trip in two parts: line 6 to São Vicente (arrives 20:00), where you change buses to line 139, which leaves São Vicente at the same time',
   ],
   'coluna composta da tabela: carreira 150 / 250 até São Vicente e aí transbordo (muda de autocarro) para a carreira 6': [
     'sloupec složený z dvou linek: linkou 150 / 250 do São Vicente, tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 6; aplikace ho nabízí jako přestup mezi těmito linkami',
@@ -180,6 +180,14 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
   'a viagem da carreira 139 termina na Ribeira Brava; aí transbordo (muda de autocarro) para a carreira 7 até ao Funchal': [
     'spoj linky 139 končí v Ribeira Brava; tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na linku 7 do Funchalu',
     'the line 139 trip ends in Ribeira Brava; there you change buses to line 7 to Funchal',
+  ],
+  'viagem em duas partes: este autocarro vai até ao Estreito de Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para outro; a hora de saída desse não está impressa (as horas depois do transbordo são estimadas)': [
+    'spoj ve dvou částech: tento autobus jede do Estreito de Câmara de Lobos (vytištěný čas), tam přestup (vystoupíte a nastoupíte do dalšího autobusu); jeho odjezd není vytištěn (časy po přestupu jsou odhad)',
+    'a trip in two parts: this bus goes to Estreito de Câmara de Lobos (printed time), where you change buses; the departure of that one is not printed (times after the change are estimates)',
+  ],
+  'viagem em duas partes: este autocarro vai até Câmara de Lobos (hora impressa) e aí transbordo (muda de autocarro) para outro; a hora de saída desse não está impressa (as horas depois do transbordo são estimadas)': [
+    'spoj ve dvou částech: tento autobus jede do Câmara de Lobos (vytištěný čas), tam přestup (vystoupíte a nastoupíte do dalšího autobusu); jeho odjezd není vytištěn (časy po přestupu jsou odhad)',
+    'a trip in two parts: this bus goes to Câmara de Lobos (printed time), where you change buses; the departure of that one is not printed (times after the change are estimates)',
   ],
   'viagem em duas partes: carreira 7 até à Ribeira Brava e aí transbordo (muda de autocarro) para esta carreira': [
     'spoj ve dvou částech: linkou 7 do Ribeira Brava, tam přestup (vystoupíte a nastoupíte do dalšího autobusu) na tuto linku',

@@ -37,7 +37,12 @@ function problems(net: Network, it: Itinerary): string[] {
     else if ((l.walkBefore ?? 0) < walk) out.push(`leg ${i}: walkBefore ${l.walkBefore} < link ${walk}`);
     const buffer = prev.trip.estimated || l.trip.estimated ? MIN_TRANSFER_ESTIMATED : MIN_TRANSFER;
     if (l.depart < prev.arrive + (l.walkBefore ?? 0) + buffer) out.push(`leg ${i}: boards at ${l.depart}, arrived ${prev.arrive} + walk ${l.walkBefore} + buffer ${buffer}`);
-    if (l.trip.line.id === prev.trip.line.id) out.push(`leg ${i}: same line twice in a row`);
+    // the same line again only as another kind of bus (it calls at other stops) and only when staying on the first bus would not reach where the second goes
+    if (l.trip.line.id === prev.trip.line.id) {
+      const stay = prev.trip.nodes.slice(prev.toPos + 1).filter((_, k) => prev.trip.times[prev.toPos + 1 + k] !== null);
+      const calls = (t: typeof l.trip) => t.nodes.filter((_, k) => t.times[k] !== null).join();
+      if (calls(l.trip) === calls(prev.trip) || stay.includes(l.trip.nodes[l.toPos])) out.push(`leg ${i}: same line twice in a row`);
+    }
   });
   return out;
 }
