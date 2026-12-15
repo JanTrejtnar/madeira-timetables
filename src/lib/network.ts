@@ -235,10 +235,17 @@ function tripsOfDirection(
     }
   } else if (dir.stopOffsets && dir.stopOffsets.length === nodes.length) {
     for (const dep of withMinutes(listFor(dir, type, school))) {
-      push(dir.stopOffsets.map((o) => dep.minutes + o), true, dep.notes);
+      const express = isExpress(line, dep.notes);
+      push(dir.stopOffsets.map((o, i, a) => (express && i > 0 && i < a.length - 1 ? null : dep.minutes + o)), true, dep.notes);
     }
   }
 }
+
+/**
+ * A departure whose note names an express "pela via rápida" (555: "Exp = Expresso (Pela via rápida)") runs on the expressway and does not call at the stops
+ * between its two ends; the timetable only prints its first departure, so every middle stop would be an invented call.
+ */
+export const isExpress = (line: Line, notes?: string[]): boolean => !!notes?.some((k) => /expresso/i.test(line.notes?.[k] ?? '') && /r[aá]pida/i.test(line.notes?.[k] ?? ''));
 
 /** Stops of a trip, aligned with `trip.nodes` / `trip.times` (the direction's stops plus the "Via" places the trip calls at). */
 export const tripStops = (trip: Trip): Stop[] => trip.stops ?? trip.dir.stops;
