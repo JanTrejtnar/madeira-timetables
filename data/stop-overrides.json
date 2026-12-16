@@ -1360,6 +1360,17 @@
       "lat": 32.8033505,
       "lon": -17.0457226,
       "locationPrecision": "exact"
+    },
+    {
+      "name": "Ponta Pargo (Salão)",
+      "label": "Ponta do Pargo, stop by the Salão (line 80). OSM bus stop \"Ponta do Pargo\" (node 7132966285). Pinned because SIGA planner stop \"Ponta do Pargo - Antes/Depois Salão\" (line 243), 380 m SW, took over the name match once 243 was added; the maintainer confirmed the OSM position is the right one.",
+      "lines": [
+        "80"
+      ],
+      "lat": 32.810907,
+      "lon": -17.244688,
+      "osmNode": 7132966285,
+      "locationPrecision": "exact"
     }
   ],
   "funchalTerminals": {

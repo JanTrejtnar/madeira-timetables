@@ -1440,16 +1440,6 @@
       ]
     },
     {
-      "name": "Ponta Pargo (Salão)",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "80"
-      ]
-    },
-    {
       "name": "Portão Norte da Herdade do Chão da Lagoa",
       "code": null,
       "status": "interpolated",
