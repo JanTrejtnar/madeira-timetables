@@ -1411,19 +1411,19 @@
         "lon": -16.9158,
         "lines": [
           "53",
-          "56",
-          "103",
-          "138",
           "208"
         ]
       },
       {
         "id": "teleferico",
         "terminal": "Teleférico-Término 4A",
-        "operator": "CAM / EACL Caniço",
+        "operator": "CAM / EACL Caniço, CAM Santana (56, 103, 138: SIGA planner patterns 801 / 850 / 860 / 875 / 885 start at Teleférico Término)",
         "lat": 32.64732,
         "lon": -16.90284,
         "lines": [
+          "56",
+          "103",
+          "138",
           "155",
           "157",
           "551",
