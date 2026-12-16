@@ -88,6 +88,9 @@ describe.skipIf(!existsSync(file))('RAPTOR vs plan() (real data)', () => {
       if (mine.length) found++;
       for (const it of [...old.direct, ...old.transfers]) {
         if (it.depart > at + WINDOW) continue;
+        // RAPTOR never waits longer than MAX_WAIT_FALLBACK at a transfer (the reference planner may: 127 > 115 with 137 min between them, the same arrival is reached
+        // with another transfer on 146); the sample of stops moves whenever a line is added, so such a pair shows up only now and then
+        if (it.legs.some((l, i) => i > 0 && l.depart - it.legs[i - 1].arrive > MAX_WAIT_FALLBACK)) continue;
         compared++;
         let best = pool.find((j) => dominates(j, it));
         // `plan()` offers a ride away from the destination when nothing else is found

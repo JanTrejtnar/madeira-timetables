@@ -73,7 +73,7 @@
       "code": null,
       "status": "settlement_center",
       "lineCount": 6,
-      "tripCount": 75,
+      "tripCount": 81,
       "lines": [
         "111",
         "146",
@@ -418,17 +418,6 @@
       ]
     },
     {
-      "name": "Boqueirão",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 35,
-      "lines": [
-        "501",
-        "525"
-      ]
-    },
-    {
       "name": "Ginjas",
       "code": null,
       "status": "name_match",
@@ -481,6 +470,17 @@
       "lines": [
         "139",
         "6"
+      ]
+    },
+    {
+      "name": "Boqueirão",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 26,
+      "lines": [
+        "501",
+        "525"
       ]
     },
     {

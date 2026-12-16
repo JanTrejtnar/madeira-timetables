@@ -158,8 +158,34 @@ describe.skipIf(!existsSync(file))('553, 552 and 555: trips with a route note ha
     expect(times(pick('551', null, /assomada/i), 'sunday')).not.toContain('07:40');
     expect(count('551', 'sunday')).toBe(28);
   });
+  it('525: the trips "Até Achada" / "A" run in the Santa Cruz - Achada directions, the "B" trip in the Boqueirão one, "f" has its own direction', () => {
+    const toAchada = pick('525', null, /santa cruz/i).stops.length; // the Boqueirão direction, for the comparison below
+    const out = line('525').directions.find((d) => /santa cruz/i.test(d.from) && /achada/i.test(d.to))!;
+    const back = line('525').directions.find((d) => /achada/i.test(d.from) && /santa cruz/i.test(d.to))!;
+    const toBoq = line('525').directions.find((d) => !d.variant && /santa cruz/i.test(d.from) && /boqueir/i.test(d.to))!;
+    const fromBoq = line('525').directions.find((d) => !d.variant && /boqueir/i.test(d.from) && /santa cruz/i.test(d.to))!;
+    expect(toAchada).toBeGreaterThan(0);
+    expect(times(out, 'weekday')).toEqual(['10:45', '16:15']);
+    expect(times(out, 'saturday')).toEqual(['14:30', '16:45', '19:00']);
+    expect(times(out, 'sunday')).toEqual(['08:30', '16:30', '19:00']);
+    expect(times(back, 'weekday')).toEqual(['18:35']);
+    expect(times(back, 'saturday')).toEqual(['08:30']);
+    expect(times(fromBoq, 'sunday')).toEqual(['13:00']);
+    expect(times(toBoq, 'weekday')).not.toContain('10:45');
+    expect(times(fromBoq, 'weekday')).not.toContain('18:35');
+    const noted = (d: Direction) => Object.values(d.departures).flat().flatMap((x) => x?.notes ?? []);
+    expect(noted(out).filter((c) => /ach/i.test(c) && c.length > 1)).toEqual([]); // the PDF parser's text notes became the legend code "A"
+    const fazenda = pick('525', 'Via Fazenda', /boqueir/i);
+    expect(times(fazenda, 'weekday')).toEqual(['06:45', '12:00', '13:45']);
+    expect(fazenda.stops.length).toBeGreaterThan(toBoq.stops.length);
+  });
+  it('525: no trip is lost', () => {
+    expect(count('525', 'weekday')).toBe(22);
+    expect(count('525', 'saturday')).toBe(6);
+    expect(count('525', 'sunday')).toBe(6);
+  });
   it('the new directions have a road route and their stops lie on Madeira', () => {
-    for (const n of ['553', '552', '555', '551']) {
+    for (const n of ['553', '552', '555', '551', '525']) {
       for (const d of line(n).directions) {
         expect(d.shapeId, `${n} ${d.from} > ${d.to}`).not.toBeNull();
         for (const s of d.stops) expect(s.lat! > 32.6 && s.lat! < 32.8 && s.lon! > -17.0 && s.lon! < -16.6, `${n} ${s.name}`).toBe(true);

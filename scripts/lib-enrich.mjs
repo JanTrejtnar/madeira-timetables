@@ -282,6 +282,16 @@ const SPLIT_BY_NOTE = {
       { note: 'd', route: 'Moinhos FontesEV', from: 'Fontes', to: 'Caniço Shopping' },
     ],
   },
+  // 525 Boqueirão: the trips "Até Achada" / "A" run to / from Achada (AI / AV: the Santa Cruz - Achada direction), "B" (De/Até Boqueirão) is a Boqueirão trip listed in the Achada column
+  // (0V), "f" = via Fazenda (DV). `into` moves the trips to an existing direction instead of adding one; `alias` = the note as the PDF parser printed it (text, not the legend code)
+  525: {
+    'SANTA CRUZ': [{ note: 'A', alias: ['Até Achada', 'Ate Achada'], into: { from: 'SANTA CRUZ', to: 'ACHADA' } }],
+    BOQUEIRÃO: [
+      { note: 'A', into: { from: 'ACHADA', to: 'SANTA CRUZ' } },
+      { note: 'f', route: 'BoqueirãoDV', to: 'Santa Cruz' },
+    ],
+    ACHADA: [{ note: 'B', into: { from: 'BOQUEIRÃO', to: 'SANTA CRUZ' } }],
+  },
   // 551 Assomada (Portinho): the one trip noted "a" (Sunday 07:40) runs only Portinho - Caniço Shopping (AV)
   551: { ASSOMADA: [{ note: 'a', route: 'Assomada (Portinho)AV', to: 'Caniço Shopping' }] },
   // 552 Eiras: "b" = via Zona Industrial (BI / BV)
@@ -303,7 +313,7 @@ const SPLIT_BY_NOTE = {
   },
 };
 /** planner route names a line's note rules take for themselves (they must not become the main direction's stops) */
-const claimedRoutes = (l) => new Set(Object.values(SPLIT_BY_NOTE[l.number] ?? {}).flatMap((rs) => rs.map((r) => r.route)));
+const claimedRoutes = (l) => new Set(Object.values(SPLIT_BY_NOTE[l.number] ?? {}).flatMap((rs) => rs.map((r) => r.route).filter(Boolean)));
 /** the planner calls the Porto Santo centre "Centro"; the app's name for it (data/terminals.json) is Vila Baleira */
 const RENAMED_STOPS = { 99800: 'Vila Baleira', 99828: 'Calheta (Porto Santo)' };
 let dumpTimes = null;
@@ -327,6 +337,22 @@ function routeTimes(root, line, route) {
   }
   return dumpTimes.get(`${line}|${route}`) ?? new Set();
 }
+/**
+ * Timetables parsed as tables (SAM 525) carry `trips` next to `departures`: the trips that left a direction with their departures are taken out of it
+ * (a copy per day is returned, the arrival time at the printed end stays unknown: the new pattern's offsets estimate it).
+ */
+function takeTrips(d, day, moved) {
+  const out = [];
+  for (const x of moved) {
+    const i = (d.trips ?? []).findIndex((t) => t.days?.includes(day) && t.times[0] === x.t && (t.notes ?? []).join() === (x.notes ?? []).join());
+    if (i < 0) continue;
+    const t = d.trips[i];
+    out.push({ ...t, days: [day], times: [t.times[0], ...t.times.slice(1).map(() => null)] });
+    if (t.days.length > 1) t.days = t.days.filter((v) => v !== day);
+    else d.trips.splice(i, 1);
+  }
+  return out;
+}
 export function splitDirectionsByNote(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   if (!existsSync(file)) return 0;
@@ -339,6 +365,28 @@ export function splitDirectionsByNote(lines, root) {
       const rs = rule[String(d.from).toUpperCase()];
       if (!rs || !d.stops.length) continue;
       for (const r of rs) {
+        if (r.into) {
+          // trips of this note belong to an existing direction (same planner pattern): move them there, as the legend note
+          const target = l.directions.find((x) => x !== d && String(x.from).toUpperCase() === r.into.from && String(x.to).toUpperCase() === r.into.to);
+          if (!target) continue;
+          const notes = [r.note, ...(r.alias ?? [])];
+          for (const [day, list] of Object.entries(d.departures)) {
+            const moved = list.filter((x) => x.notes?.some((c) => notes.includes(c)));
+            if (!moved.length) continue;
+            d.departures[day] = list.filter((x) => !moved.includes(x));
+            if (!d.departures[day].length) delete d.departures[day];
+            if (d.trips && target.trips) {
+              const taken = takeTrips(d, day, moved).map((t) => ({ ...t, notes: [...new Set((t.notes ?? []).map((c) => (r.alias?.includes(c) ? r.note : c)))] }));
+              target.trips.push(...taken);
+              target.trips.sort((a, b) => a.times[0].localeCompare(b.times[0]));
+            }
+            const into = (target.departures[day] ??= []);
+            into.push(...moved.map((x) => ({ ...x, notes: [...new Set(x.notes.map((c) => (r.alias?.includes(c) ? r.note : c)))] })));
+            into.sort((a, b) => a.t.localeCompare(b.t));
+          }
+          n++;
+          continue;
+        }
         const p = (byLine[l.number] ?? []).find((x) => x.route === r.route);
         if (!p) continue;
         // a note with several routes (991 "a"): a trip goes to the route that runs at its printed time
@@ -352,12 +400,13 @@ export function splitDirectionsByNote(lines, root) {
           departures[day] = moved;
           d.departures[day] = list.filter((x) => !moved.includes(x));
           if (!d.departures[day].length) delete d.departures[day];
+          if (d.trips) takeTrips(d, day, moved);
         }
         if (!Object.keys(departures).length) continue;
         const stops = p.stops.map((c) => ({ code: c, name: RENAMED_STOPS[c] ?? table[c][0].replace(/^Calheta término$/, 'Calheta (Porto Santo)'), lat: table[c][1], lon: table[c][2], locationPrecision: 'exact' }));
         const note = l.notes?.[r.note];
         const variant = r.variant ?? (l.number !== '994' && note ? note : d.variant);
-        l.directions.push({ ...d, ...(r.from ? { from: r.from } : {}), to: r.to, variant, stops, stopOffsets: p.offsets, shapeId: null, shapeSource: undefined, terminalsOnly: undefined, isEstimated: true, enrichedFrom: 'siga-planner', departures });
+        l.directions.push({ ...d, ...(r.from ? { from: r.from } : {}), to: r.to, variant, stops, stopOffsets: p.offsets, shapeId: null, shapeSource: undefined, terminalsOnly: undefined, trips: undefined, printedIdx: undefined, isEstimated: true, enrichedFrom: 'siga-planner', departures });
         n++;
       }
     }

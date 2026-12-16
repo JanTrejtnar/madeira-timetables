@@ -116,6 +116,8 @@ describe.skipIf(!existsSync(file))('SAM (east of the island) lines', () => {
     expect(sam.filter((l) => l.hasParsedSchedule).length).toBeGreaterThanOrEqual(14);
     for (const l of sam.filter((x) => x.hasParsedSchedule)) {
       for (const d of l.directions) {
+        // a direction split off by a route note (525 "Via Fazenda") prints only the departure: its stops and times come from the planner pattern
+        if (d.variant && d.enrichedFrom === 'siga-planner') continue;
         expect(d.isEstimated).toBe(false);
         for (const t of d.trips ?? []) expect(t.times.length).toBe(d.stops.length);
       }
