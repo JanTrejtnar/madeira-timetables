@@ -49,13 +49,13 @@
     },
     {
       "name": "Achada",
-      "label": "Achada of line 111 = the Achada neighbourhood in São Gonçalo (Funchal), OSM place 32.65475, -16.919121; the Funchal bus stops 'CAM Achada Ant QTA Lago' and 'Escola Achada' lie next to it. Place centre matched by name (the line runs Funchal - Achada), the actual terminus stop is not known",
+      "label": "Achada of line 111 = the Achada in Santa Cruz parish (Caniço), not the São Gonçalo neighbourhood of Funchal: the SIGA planner pattern of 504 (the renumbered 111, Penteada - Funchal - airport - Caniço) ends at 'CAM Ribeiro do Louro (fim de percurso)', 68304 (32.682757, -16.826981), on the same road as the Achada of lines 525 / 526. Position of that end stop, matched by the route, not by the name",
       "lines": [
         "111"
       ],
-      "lat": 32.65475,
-      "lon": -16.919121,
-      "locationPrecision": "settlement_center"
+      "lat": 32.682757,
+      "lon": -16.826981,
+      "locationPrecision": "name_match"
     },
     {
       "name": "Achada",

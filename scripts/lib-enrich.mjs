@@ -312,6 +312,14 @@ const SPLIT_BY_NOTE = {
       { note: 'c', route: 'Ponta da OliveiraCV', to: 'Caniço Shopping' },
     ],
   },
+  // 701 Machico > Funchal: the main direction is the planner's all-stops pattern (AV: via Bemposta and Gaula, "b"); "a" = via Aeroporto runs 0V (airport, Gaula, no Bemposta);
+  // the Saturday 14:25 trip "Até St. Cruz" runs CV (Machico - Av. 25 de Junho, Santa Cruz)
+  701: {
+    MACHICO: [
+      { note: 'a', route: 'Machico0V', to: 'Funchal' },
+      { note: 'Até St. Cruz', route: 'MachicoCV', to: 'Santa Cruz', variant: 'Até St. Cruz' },
+    ],
+  },
   993: {
     CENTRO: [{ note: 'a', route: 'Campo de CimaEI', to: 'R da Ponta' }],
     'CAMPO DE CIMA': [{ note: 'a', route: 'Campo de CimaEV', from: 'R da Ponta', to: 'Centro' }],
@@ -359,6 +367,8 @@ function takeTrips(d, day, moved) {
   }
   return out;
 }
+/** a trip's printed notes can be one cell with several letters ("a g" = via Aeroporto and via Gaula) */
+const hasNote = (x, code) => x.notes?.some((c) => c === code || (/^[A-Za-z]{1,2}( [A-Za-z]{1,2})+$/.test(c) && c.split(' ').includes(code)));
 export function splitDirectionsByNote(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   if (!existsSync(file)) return 0;
@@ -402,7 +412,7 @@ export function splitDirectionsByNote(lines, root) {
         const takes = (x) => (r.times ? r.times.includes(x.t) : same.length === 1 || times.has(x.t));
         const departures = {};
         for (const [day, list] of Object.entries(d.departures)) {
-          const moved = list.filter((x) => x.notes?.includes(r.note) && takes(x));
+          const moved = list.filter((x) => hasNote(x, r.note) && takes(x));
           if (!moved.length) continue;
           departures[day] = moved;
           d.departures[day] = list.filter((x) => !moved.includes(x));
@@ -590,7 +600,7 @@ export function fillSparseStops(lines, root) {
 const AUTO_MEAN_M = 700;
 /** timetable families whose printed stops are filled from the planner (`AUTO_FAMILIES=a,b` overrides it for experiments); directions whose trips carry a "Via X" note are left alone outside SAM */
 const AUTO_FAMILIES = new Set((process.env.AUTO_FAMILIES ?? 'sam,passage,rowtables,manual').split(','));
-const AUTO_PREFER = { '6:0': 'Funchal - Arco de São Jorge via Encumeada e Falca' };
+const AUTO_PREFER = { '6:0': 'Funchal - Arco de São Jorge via Encumeada e Falca', '701:0': 'MachicoAV' };
 export function fillAutoStops(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   const report = [];
