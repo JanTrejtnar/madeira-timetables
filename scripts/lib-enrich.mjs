@@ -98,9 +98,11 @@ export function enrichStops(lines, root, report) {
   const shapesDir = path.join(root, 'data', 'shapes');
   const file = path.join(root, 'data', 'siga-patterns.json');
   if (!existsSync(file)) return 0;
-  const { stops: table, lines: byLine } = JSON.parse(readFileSync(file, 'utf8'));
+  const { stops: table, lines: all } = JSON.parse(readFileSync(file, 'utf8'));
   let n = 0;
   for (const l of lines) {
+    const claimed = claimedRoutes(l);
+    const byLine = claimed.size ? Object.fromEntries(Object.entries(all).map(([k, ps]) => [k, ps.filter((p) => !claimed.has(p.route))])) : all;
     for (const [di, d] of l.directions.entries()) {
       if (!d.terminalsOnly || d.stops.length !== 2 || d.stops.some((s) => s.lat === undefined)) continue;
       const note = (ok, why) => report?.push({ line: l.number, dir: di, from: d.from, to: d.to, ok, why });
@@ -215,12 +217,56 @@ export function pinPatternStops(lines, root) {
 
 /**
  * Trips of a direction that follow another planner route get a direction of their own: 994 "Calheta" trips noted "a" (Termino Aeroporto)
- * continue from the centre to the airport (route CalhetaAV); the others end at the centre. Appended after the existing directions.
+ * continue from the centre to the airport (route CalhetaAV); the others end at the centre. Porto Santo 991 / 992 / 993: the trips noted
+ * "a" / "e" run another route than the regular one (via the school, via Sítio Pé do Pico: the planner's EI / EV patterns, which have
+ * their own end stops, e.g. 993 "a" ends at R da Ponta, not at Campo de Cima). Rules: direction start -> [{ note, route, to, from?, variant? }].
+ * More rules for one note (991 "a": a loop via the school first, a loop via Camacha first) share the noted trips by their printed
+ * departure time, which the planner dump gives for every pattern; the printed time wins when the planner's differs (993 07:30 / 07:40).
+ * The main direction is enriched from the remaining patterns (`claimedRoutes`). Appended after the existing directions.
  * Run after pinPatternStops. Returns the number of directions added.
  */
 const SPLIT_BY_NOTE = {
-  994: { CALHETA: { note: 'a', route: 'CalhetaAV', to: 'AEROPORTO' } },
+  994: { CALHETA: [{ note: 'a', route: 'CalhetaAV', to: 'AEROPORTO' }] },
+  991: {
+    CENTRO: [
+      { note: 'a', route: 'CamachaEV', to: 'Centro', variant: 'Via Escola B+S Prof. Dr. Francisco de Freitas Branco, Camacha' },
+      { note: 'a', route: 'CamachaEI', to: 'Centro', variant: 'Via Camacha, Escola B+S Prof. Dr. Francisco de Freitas Branco' },
+    ],
+  },
+  992: {
+    CENTRO: [{ note: 'e', route: 'Serra de ForaEI', to: 'Porto dos Frades' }],
+    'SERRA DE FORA': [{ note: 'e', route: 'Serra de ForaEV', from: 'Porto dos Frades', to: 'Centro' }],
+  },
+  993: {
+    CENTRO: [{ note: 'a', route: 'Campo de CimaEI', to: 'R da Ponta' }],
+    'CAMPO DE CIMA': [{ note: 'a', route: 'Campo de CimaEV', from: 'R da Ponta', to: 'Centro' }],
+  },
 };
+/** planner route names a line's note rules take for themselves (they must not become the main direction's stops) */
+const claimedRoutes = (l) => new Set(Object.values(SPLIT_BY_NOTE[l.number] ?? {}).flatMap((rs) => rs.map((r) => r.route)));
+/** the planner calls the Porto Santo centre "Centro"; the app's name for it (data/terminals.json) is Vila Baleira */
+const RENAMED_STOPS = { 99800: 'Vila Baleira', 99828: 'Calheta (Porto Santo)' };
+let dumpTimes = null;
+/** printed first-stop departure times of every trip of a planner route (days are not told apart: the CAM ids carry no calendar) */
+function routeTimes(root, line, route) {
+  if (!dumpTimes) {
+    dumpTimes = new Map();
+    const file = path.join(root, 'data', 'sources', 'siga', 'siga-otp-dump.json');
+    if (existsSync(file)) {
+      for (const r of JSON.parse(readFileSync(file, 'utf8')).routes) {
+        for (const p of r.patterns ?? []) {
+          const set = dumpTimes.get(`${r.shortName}|${r.longName}`) ?? new Set();
+          for (const t of p.trips ?? []) {
+            const s = t.stoptimes?.[0]?.scheduledDeparture;
+            if (s !== undefined) set.add(`${String(Math.floor(s / 3600) % 24).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`);
+          }
+          dumpTimes.set(`${r.shortName}|${r.longName}`, set);
+        }
+      }
+    }
+  }
+  return dumpTimes.get(`${line}|${route}`) ?? new Set();
+}
 export function splitDirectionsByNote(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   if (!existsSync(file)) return 0;
@@ -230,20 +276,30 @@ export function splitDirectionsByNote(lines, root) {
     const rule = SPLIT_BY_NOTE[l.number];
     if (!rule) continue;
     for (const d of [...l.directions]) {
-      const r = rule[String(d.from).toUpperCase()];
-      const p = r && (byLine[l.number] ?? []).find((x) => x.route === r.route);
-      if (!p || !d.stops.length) continue;
-      const departures = {};
-      for (const [day, list] of Object.entries(d.departures)) {
-        const moved = list.filter((x) => x.notes?.includes(r.note));
-        if (!moved.length) continue;
-        departures[day] = moved;
-        d.departures[day] = list.filter((x) => !x.notes?.includes(r.note));
+      const rs = rule[String(d.from).toUpperCase()];
+      if (!rs || !d.stops.length) continue;
+      for (const r of rs) {
+        const p = (byLine[l.number] ?? []).find((x) => x.route === r.route);
+        if (!p) continue;
+        // a note with several routes (991 "a"): a trip goes to the route that runs at its printed time
+        const same = rs.filter((x) => x.note === r.note);
+        const times = routeTimes(root, l.number, r.route);
+        const takes = (x) => same.length === 1 || times.has(x.t);
+        const departures = {};
+        for (const [day, list] of Object.entries(d.departures)) {
+          const moved = list.filter((x) => x.notes?.includes(r.note) && takes(x));
+          if (!moved.length) continue;
+          departures[day] = moved;
+          d.departures[day] = list.filter((x) => !moved.includes(x));
+          if (!d.departures[day].length) delete d.departures[day];
+        }
+        if (!Object.keys(departures).length) continue;
+        const stops = p.stops.map((c) => ({ code: c, name: RENAMED_STOPS[c] ?? table[c][0].replace(/^Calheta término$/, 'Calheta (Porto Santo)'), lat: table[c][1], lon: table[c][2], locationPrecision: 'exact' }));
+        const note = l.notes?.[r.note];
+        const variant = r.variant ?? (l.number !== '994' && note ? note : d.variant);
+        l.directions.push({ ...d, ...(r.from ? { from: r.from } : {}), to: r.to, variant, stops, stopOffsets: p.offsets, shapeId: null, shapeSource: undefined, terminalsOnly: undefined, isEstimated: true, enrichedFrom: 'siga-planner', departures });
+        n++;
       }
-      if (!Object.keys(departures).length) continue;
-      const stops = p.stops.map((c) => ({ code: c, name: table[c][0].replace(/^Calheta término$/, 'Calheta (Porto Santo)'), lat: table[c][1], lon: table[c][2], locationPrecision: 'exact' }));
-      l.directions.push({ ...d, to: r.to, stops, stopOffsets: p.offsets, shapeId: null, departures });
-      n++;
     }
   }
   return n;

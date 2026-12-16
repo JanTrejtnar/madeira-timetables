@@ -134,20 +134,6 @@
       ]
     },
     {
-      "name": "Vila Baleira",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 5,
-      "tripCount": 238,
-      "lines": [
-        "991",
-        "992",
-        "993",
-        "994",
-        "995"
-      ]
-    },
-    {
       "name": "Lugar Baixo",
       "code": null,
       "status": "name_match",
@@ -879,16 +865,6 @@
       ]
     },
     {
-      "name": "Camacha (Porto Santo)",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 34,
-      "lines": [
-        "991"
-      ]
-    },
-    {
       "name": "Estreito (ESCOLA)",
       "code": null,
       "status": "name_match",
@@ -909,16 +885,6 @@
       ]
     },
     {
-      "name": "Campo de Cima",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 29,
-      "lines": [
-        "993"
-      ]
-    },
-    {
       "name": "Portela",
       "code": null,
       "status": "name_match",
@@ -936,6 +902,16 @@
       "tripCount": 29,
       "lines": [
         "20"
+      ]
+    },
+    {
+      "name": "Camacha (Porto Santo)",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 1,
+      "tripCount": 28,
+      "lines": [
+        "991"
       ]
     },
     {
@@ -1006,6 +982,16 @@
       "tripCount": 24,
       "lines": [
         "137"
+      ]
+    },
+    {
+      "name": "Campo de Cima",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 1,
+      "tripCount": 23,
+      "lines": [
+        "993"
       ]
     },
     {

@@ -58,4 +58,29 @@ describe.skipIf(!existsSync(file))('Porto Santo (lines 991-995, CAM)', () => {
       expect(d[0].legs.every((leg) => leg.trip.line.number === '994')).toBe(true);
     }
   });
+  it('trips noted "a" / "e" run their own planner route: 991 loops via the school, 992 via Sítio Pé do Pico, 993 ends at R da Ponta', () => {
+    const times = (d: { departures: Record<string, { t: string }[] | undefined> }) => Object.values(d.departures).flatMap((v) => (v ?? []).map((x) => x.t)).sort();
+    const noted = (n: string) => line(n).directions.filter((d) => d.variant);
+    const school = (d: { stops: { name: string }[] }) => d.stops.some((s) => s.name === 'Escola');
+    // 993: Centro -> R da Ponta (13:15 16:55 17:50 18:35) and back from R da Ponta (07:30 14:50), 29 - 31 stops via the school
+    const [out993, back993] = noted('993');
+    expect([out993.from, out993.to, times(out993)]).toEqual(['Centro', 'R da Ponta', ['13:15', '16:55', '17:50', '18:35']]);
+    expect([back993.from, back993.to, times(back993)]).toEqual(['R da Ponta', 'Centro', ['07:30', '14:50']]);
+    expect(school(out993) && school(back993) && out993.stops.length > 25 && back993.stops.length > 25).toBe(true);
+    for (const d of line('993').directions.filter((x) => !x.variant)) expect(times(d)).not.toEqual(expect.arrayContaining(['13:15']));
+    expect(line('993').directions.filter((d) => !d.variant).every((d) => !school(d))).toBe(true);
+    // 991: two loops that start at the centre
+    const loops = noted('991');
+    expect(loops.length).toBe(2);
+    expect(loops.map(times).sort()).toEqual([['07:50', '15:00'], ['13:15', '16:55', '17:50', '18:35']]);
+    expect(loops.every((d) => d.stops[0].name === d.stops.at(-1)!.name)).toBe(true);
+    // 992: the "e" trips go to Porto dos Frades and come back from there; the regular direction keeps only its own trips
+    const [out992, back992] = noted('992');
+    expect([out992.to, times(out992)]).toEqual(['Porto dos Frades', ['13:40', '17:15', '18:15', '18:55']]);
+    expect([back992.from, times(back992)]).toEqual(['Porto dos Frades', ['07:30', '14:35']]);
+    const regular = line('992').directions.filter((d) => !d.variant);
+    expect(regular.flatMap(times)).not.toContain('13:40');
+    // the planner finds the school stop only on the "a" trips
+    expect(direct('Vila Baleira', 'Pavilhão Multiusos').some((r) => r.legs.some((leg) => leg.trip.line.number === '993' || leg.trip.line.number === '991'))).toBe(true);
+  });
 });
