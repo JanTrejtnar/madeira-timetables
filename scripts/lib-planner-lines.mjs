@@ -1,0 +1,106 @@
+// Lines that the SIGA journey planner knows but SIGA publishes no PDF timetable for (mostly school runs of Rodoeste): built from the planner dump
+// (data/sources/siga/siga-otp-dump.json). Every pattern is a direction of its own with the planner's full stop list, every trip carries the time
+// at every stop. The day comes from the trip id (`op2_222_A_1_0800_0829_0_UE`): UE = weekdays in school term, UNE = weekdays outside it, S, D.
+// Lines are listed in PLANNER_LINES; `npm run add:planner-lines` merges them into data/schedules.json (parse.mjs does the same after the PDF parsers).
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+export const PLANNER_LINES = {
+  222: { name: 'Ribeira Brava – Tabúa – Candelária', municipality: 'Ribeira Brava' },
+  229: { name: 'Ribeira Brava – Terreiros / Jardim (Campanário)', municipality: 'Ribeira Brava' },
+  230: { name: 'Campanário – Fontainhas / Cruz da Caldeira', municipality: 'Ribeira Brava' },
+  231: { name: 'Campanário – Pedregal / Espigão / São Paulo', municipality: 'Ribeira Brava' },
+  233: { name: 'Ribeira Brava – Pico – Tabúa (circuito)', municipality: 'Ribeira Brava' },
+  249: { name: 'Ponta do Sol – Madalena do Mar', municipality: 'Ponta do Sol' },
+  251: { name: 'Porto Moniz – Seixal', municipality: 'Porto Moniz' },
+  252: { name: 'Porto Moniz – Achadas da Cruz', municipality: 'Porto Moniz' },
+  256: { name: 'Quinta Grande – Carmo', municipality: 'Câmara de Lobos' },
+  257: { name: 'Carmo – Caldeira – Francelheira', municipality: 'Câmara de Lobos' },
+};
+const DAY = { UE: 'weekday_school', UNE: 'weekday_holiday', S: 'saturday', D: 'sunday' };
+const clean = (n) => String(n).replace(/\s*\(\d+\)\s*$/, '').replace(/\s+/g, ' ').trim();
+const place = (n) => (/^Estacao R Brava$/i.test(n) ? 'Ribeira Brava' : n);
+const hhmm = (s) => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+const sk = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+
+/** the planner lines as `Line` objects of data/schedules.json (family "planner"); `numbers` limits them */
+export function plannerLines(root, numbers = Object.keys(PLANNER_LINES)) {
+  const file = path.join(root, 'data', 'sources', 'siga', 'siga-otp-dump.json');
+  if (!existsSync(file)) return [];
+  const routes = JSON.parse(readFileSync(file, 'utf8')).routes;
+  return numbers.map((number) => {
+    const meta = PLANNER_LINES[number];
+    const dirs = new Map();
+    for (const r of routes.filter((x) => x.shortName === number)) {
+      for (const p of r.patterns ?? []) {
+        if (!p.trips?.length || p.stops.length < 2) continue;
+        const key = p.stops.map((s) => s.code).join(',');
+        const [head, via] = String(p.headsign ?? '').split('|').map((x) => x.trim());
+        const d = dirs.get(key) ?? {
+          variant: via || null,
+          from: place(clean(p.stops[0].name)),
+          to: head || place(clean(p.stops.at(-1).name)),
+          longName: r.longName,
+          shapeId: null,
+          stopSource: 'siga-planner',
+          stops: p.stops.map((s) => ({ code: String(s.code), name: clean(s.name), lat: +s.lat, lon: +s.lon, locationPrecision: 'exact' })),
+          departures: {},
+          trips: [],
+          rows: new Map(),
+        };
+        dirs.set(key, d);
+        for (const t of p.trips) {
+          const day = DAY[t.gtfsId.match(/_(UE|UNE|S|D)$/)?.[1]];
+          if (!day || t.stoptimes.length !== p.stops.length) continue;
+          const times = t.stoptimes.map((x) => hhmm(x.scheduledDeparture));
+          const k = times.join(' ');
+          const row = d.rows.get(k) ?? { days: [], times };
+          if (!row.days.includes(day)) row.days.push(day);
+          d.rows.set(k, row);
+        }
+      }
+    }
+    const directions = [...dirs.values()].filter((d) => d.rows.size).map((d) => {
+      d.trips = [...d.rows.values()].sort((a, b) => sk(a.times[0]) - sk(b.times[0]));
+      for (const t of d.trips) for (const day of t.days) (d.departures[day] ??= []).push({ t: t.times[0] });
+      for (const l of Object.values(d.departures)) l.sort((a, b) => sk(a.t) - sk(b.t));
+      return d;
+    });
+    // two patterns between the same ends need a distinguishing label: the planner's "via ..." text, else the route name
+    const seen = new Map();
+    for (const d of directions) {
+      const k = `${d.from}|${d.to}`;
+      seen.set(k, (seen.get(k) ?? 0) + 1);
+    }
+    const used = new Map();
+    for (const d of directions) {
+      const k = `${d.from}|${d.to}`;
+      if (seen.get(k) > 1) {
+        d.variant ??= d.longName;
+        const v = `${k}|${d.variant}`;
+        used.set(v, (used.get(v) ?? 0) + 1);
+        if (used.get(v) > 1) d.variant = `${d.variant} (${used.get(v)})`;
+      }
+      delete d.longName;
+      delete d.rows;
+    }
+    return {
+      id: 9000 + +number,
+      number,
+      newNumber: null,
+      oldNumber: number,
+      name: meta.name,
+      route: meta.name,
+      municipality: meta.municipality,
+      type: 'interurbano',
+      pdfUrl: '',
+      jpgUrl: null,
+      family: 'planner',
+      hasParsedSchedule: directions.length > 0,
+      notes: {},
+      directions,
+      warnings: ['timetable from the SIGA journey planner (no PDF published)'],
+      manualSource: 'SIGA journey planner (OTP), no published PDF timetable',
+    };
+  });
+}

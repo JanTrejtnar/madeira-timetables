@@ -137,6 +137,8 @@ export function dirLabel(dir: Direction, fallback: string): string {
 export function PdfButton({ line, big = false }: { line: Line; big?: boolean }) {
   const { t } = useT();
   const href = pdfHref(line);
+  // a line SIGA publishes no PDF for (family "planner") has nothing to open
+  if (!href) return null;
   return (
     <div className="flex flex-col gap-1.5">
       <a

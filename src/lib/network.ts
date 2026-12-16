@@ -252,11 +252,13 @@ function tripsOfDirection(
         let delta = toMinutes(ch.tailAt) - toMinutes(dep.t);
         if (delta < 0) delta += 1440;
         const tailAt = dep.minutes + delta;
+        // the offsets are an estimate: when they put the hub after the printed departure there, squeeze the earlier stops so the first bus never arrives later than the second one leaves
+        const k = hubO > delta && hubO > 0 ? delta / hubO : 1;
         push(
-          dir.stopOffsets.map((o, i) => (i < ch.hub ? dep.minutes + o : tailAt + (o - hubO))),
+          dir.stopOffsets.map((o, i) => (i < ch.hub ? dep.minutes + Math.floor(o * k) : tailAt + (o - hubO))),
           true,
           dep.notes,
-          { feeder: ch.feeder, feederLine: ch.feederLine, feederDir: ch.feederDir, feederTo: ch.hub, head: ch.hub, tail: ch.hub, self: true, tailAt, headAt: dep.minutes + hubO },
+          { feeder: ch.feeder, feederLine: ch.feederLine, feederDir: ch.feederDir, feederTo: ch.hub, head: ch.hub, tail: ch.hub, self: true, tailAt, headAt: Math.min(dep.minutes + hubO, tailAt) },
         );
         continue;
       }

@@ -400,7 +400,7 @@ export function ConnectionDetail({ it, shared, base, onBack, fromPt, toPt, map, 
               <Icon name="map" className="size-5" />
             </button>
           )}
-          {it.legs.map((l, i) => (
+          {it.legs.filter((l) => pdfHref(l.trip.line)).map((l, i) => (
             <a key={i} href={pdfHref(l.trip.line)} target="_blank" rel="noreferrer" aria-label={`${t('pdfShort')}: ${l.trip.line.number}`} title={`${t('pdfShort')}: ${l.trip.line.number}`} data-testid="open-pdf" className={iconBtn}>
               <Icon name="file" className="size-5" />
               {it.legs.length > 1 && <span className="text-xs">{badgeText(l.trip.line)}</span>}

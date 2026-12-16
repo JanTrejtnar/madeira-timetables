@@ -1,4 +1,5 @@
 // Builds data/schedules.json from data/lines.json + data/raw. Usage: node scripts/parse.mjs [--only <number|id>]
+import { plannerLines } from './lib-planner-lines.mjs';
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -303,6 +304,11 @@ for (const line of lines) {
 }
 
 if (!ONLY) {
+  // lines SIGA publishes no PDF for, from the journey planner dump (lib-planner-lines.mjs)
+  for (const l of plannerLines(ROOT)) {
+    result.push(l);
+    report.push({ number: l.number, id: l.id, family: l.family, ok: l.hasParsedSchedule, warnings: l.warnings });
+  }
   for (const [id, poly] of gtfsShapesUsed) await writeFile(path.join(ROOT, 'data', 'shapes', `${id}.json`), JSON.stringify(poly));
   await writeFile(path.join(ROOT, 'data', 'schedules.json'), JSON.stringify({ generatedAt: new Date().toISOString(), source: 'https://siga.madeira.gov.pt/horarios', lines: result }));
   await writeFile(path.join(ROOT, 'data', 'parse-report.json'), JSON.stringify(report, null, 2));

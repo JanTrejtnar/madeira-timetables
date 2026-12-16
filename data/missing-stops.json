@@ -20,23 +20,6 @@
       ]
     },
     {
-      "name": "Qª Grande",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 8,
-      "tripCount": 74,
-      "lines": [
-        "115",
-        "123",
-        "139",
-        "142",
-        "146",
-        "4",
-        "6",
-        "8"
-      ]
-    },
-    {
       "name": "Cª Lobos",
       "code": null,
       "status": "name_match",
@@ -607,7 +590,7 @@
     {
       "name": "Lamaceiros",
       "code": null,
-      "status": "settlement_center",
+      "status": "name_match",
       "lineCount": 2,
       "tripCount": 17,
       "lines": [
@@ -618,7 +601,7 @@
     {
       "name": "Ribeira Janela",
       "code": null,
-      "status": "settlement_center",
+      "status": "name_match",
       "lineCount": 2,
       "tripCount": 17,
       "lines": [
@@ -1650,7 +1633,7 @@
     {
       "name": "Ribeira da Janela",
       "code": null,
-      "status": "settlement_center",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 3,
       "lines": [
@@ -2058,16 +2041,6 @@
       ]
     },
     {
-      "name": "Cabo Girão",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 1,
-      "lines": [
-        "139"
-      ]
-    },
-    {
       "name": "E. Monumental",
       "code": null,
       "status": "name_match",
@@ -2135,6 +2108,16 @@
       "tripCount": 1,
       "lines": [
         "107"
+      ]
+    },
+    {
+      "name": "Qª Grande",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 1,
+      "lines": [
+        "123"
       ]
     },
     {

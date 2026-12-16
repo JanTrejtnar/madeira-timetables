@@ -35,7 +35,7 @@ export function operatorOf(line: Pick<Line, 'number' | 'family' | 'municipality'
   if ((line.family === 'siga-grid' || line.family === 'unsupported') && n < 200) return 'hf';
   if (line.municipality === 'Machico') return 'sam';
   if (line.municipality === 'Santana' || line.municipality === 'Porto Santo') return 'cam';
-  if (['rod', 'passage', 'manual', 'rowtables'].includes(line.family) && n < 400) return 'rodoeste';
+  if (['rod', 'passage', 'manual', 'rowtables', 'planner'].includes(line.family) && n < 400) return 'rodoeste';
   return 'cam';
 }
 
@@ -43,4 +43,4 @@ export function operatorOf(line: Pick<Line, 'number' | 'family' | 'municipality'
 export const RODOESTE_FUNCHAL_PDF = 'https://www.rodoeste.com.pt/assets/front/pdf/schedules/locality/FUNCHAL%20TODAS%20AS%20SAIDAS.pdf';
 
 /** The Rodoeste sheet for a line of that operator, else null. */
-export const rodoesteHref = (line: Pick<Line, 'number' | 'family' | 'municipality' | 'operator'>): string | null => (operatorOf(line) === 'rodoeste' ? RODOESTE_FUNCHAL_PDF : null);
+export const rodoesteHref = (line: Pick<Line, 'number' | 'family' | 'municipality' | 'operator'>): string | null => (operatorOf(line) === 'rodoeste' && line.family !== 'planner' ? RODOESTE_FUNCHAL_PDF : null);
