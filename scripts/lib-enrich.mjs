@@ -352,7 +352,8 @@ function takeTrips(d, day, moved) {
     const i = (d.trips ?? []).findIndex((t) => t.days?.includes(day) && t.times[0] === x.t && (t.notes ?? []).join() === (x.notes ?? []).join());
     if (i < 0) continue;
     const t = d.trips[i];
-    out.push({ ...t, days: [day], times: [t.times[0], ...t.times.slice(1).map(() => null)] });
+    // the printed time of the end stop is unknown: expandWithPattern estimates the rest of the trip from the planner running times (`estLast`: the final arrival is an estimate)
+    out.push({ ...t, days: [day], times: [t.times[0], ...t.times.slice(1).map(() => null)], estLast: true });
     if (t.days.length > 1) t.days = t.days.filter((v) => v !== day);
     else d.trips.splice(i, 1);
   }
@@ -517,6 +518,11 @@ function expandWithPattern(d, codes, offsets, table, bridge = false, minAdd = 0)
         out[ix] = hhmm(Math.round(a.m + f * (nx.m - a.m)));
       }
     });
+    // a trip whose end stop has no printed time but is flagged `estLast` (525 "Até Achada": only the departure is printed) runs the whole pattern: the planner's running times from its last printed stop
+    const lastA = abs.findLast(Boolean);
+    if (tr.estLast && lastA && !abs.at(-1) && lastA.ix < items.length - 1) {
+      for (let ix = lastA.ix + 1; ix < items.length; ix++) out[ix] = hhmm(Math.round(lastA.m + items[ix].off - items[lastA.ix].off));
+    }
     tr.times = out;
   }
   const lastEst = d.trips.some((t) => t.estLast);

@@ -55,8 +55,8 @@ describe.skipIf(!existsSync(file))('directions with a SIGA planner shape (run `n
       expect(d.sigaPattern, `${l.number}#${i}`).toBeTruthy();
       const s: [number, number][] = JSON.parse(readFileSync(`public/data/shapes/${d.shapeId}.json`, 'utf8'));
       const placed = d.stops.filter((x) => x.lat !== undefined);
-      expect(m(s[0], [placed[0].lat!, placed[0].lon!]), `${l.number}#${i} start`).toBeLessThan(120);
-      expect(m(s.at(-1)!, [placed.at(-1)!.lat!, placed.at(-1)!.lon!]), `${l.number}#${i} end`).toBeLessThan(120);
+      expect(m(s[0], [placed[0].lat!, placed[0].lon!]), `${l.number}#${i} start`).toBeLessThan(60);
+      expect(m(s.at(-1)!, [placed.at(-1)!.lat!, placed.at(-1)!.lon!]), `${l.number}#${i} end`).toBeLessThan(60);
     }
   });
   it('every printed stop lies within 120 m of the shape', () => {

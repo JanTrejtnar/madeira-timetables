@@ -4,7 +4,7 @@
 // Output: data/shapes/<id>.json (the same ids as the OSRM routes) and an entry with `source: 'siga-otp'` and `sigaPattern` in data/routes.json.
 // A pattern is accepted only when (guards, all of them):
 //   - its polyline passes every stop printed in the timetable (`printedIdx`, else every official stop) within PASS_M and in the order of the stops,
-//   - it passes the first and the last positioned stop within END_M, and is cut to the part between them (a pattern may start at another stop of the town),
+//   - it passes the first and the last positioned stop within END_M (50 m), and is cut to the part between them (a pattern may start at another stop of the town),
 //   - every other positioned stop (also those added by the planner enrichment) lies within PASS_M of it too (MISS_SHARE = 0: a tolerance of 5 % let line 20 / 53 miss two stops their trips call at, a dashed link on the map),
 //   - it is at most MAX_LONGER times longer than the straight chain of the stops (a loop or a different variant is not taken).
 // Of the accepted patterns the one with the shortest polyline wins. Usage: node scripts/fetch-siga-shapes.mjs [--line 139] [--family planner,sam|all] [--dry]
@@ -22,7 +22,7 @@ const dry = process.argv.includes('--dry');
 const famArg = process.argv.includes('--family') ? process.argv[process.argv.indexOf('--family') + 1] : 'planner,sam';
 const FAMILIES = famArg === 'all' ? null : new Set(famArg.split(','));
 export const PASS_M = 120;
-export const END_M = 120;
+export const END_M = 50; // the drawn line must end at the pin of the first / last stop (a pin 117 m off the pattern left the line starting in the air, 526 Achada)
 export const MISS_SHARE = 0;
 export const MAX_LONGER = 2.2;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -101,12 +101,19 @@ function foot(p, a, b) {
  */
 export function fit(pl, d, pts) {
   const first = pts[0].p, last = pts.at(-1).p;
+  // the segment nearest to the stop within the first (last) stretch of the pattern that passes it: the first one within END_M can be a stretch BEFORE the stop
+  // (the pattern runs 60 m past the stop and back), which drew the line out beyond the end pin (526 Achada)
+  const dist = (p, k) => metresToSegment(p, pl[k], pl[k + 1]);
   let a = -1;
-  for (let k = 0; k < pl.length - 1 && a < 0; k++) if (metresToSegment(first, pl[k], pl[k + 1]) <= END_M) a = k;
+  for (let k = 0; k < pl.length - 1 && a < 0; k++) if (dist(first, k) <= PASS_M) a = k;
   if (a < 0) return { reason: 'start' };
+  for (let k = a + 1; k < pl.length - 1 && dist(first, k) <= PASS_M; k++) if (dist(first, k) < dist(first, a) - 1) a = k;
+  if (dist(first, a) > END_M) return { reason: 'start' };
   let z = -1;
-  for (let k = pl.length - 2; k >= a && z < 0; k--) if (metresToSegment(last, pl[k], pl[k + 1]) <= END_M) z = k;
+  for (let k = pl.length - 2; k >= a && z < 0; k--) if (dist(last, k) <= PASS_M) z = k;
   if (z < 0) return { reason: 'end' };
+  for (let k = z - 1; k >= a && dist(last, k) <= PASS_M; k--) if (dist(last, k) < dist(last, z) - 1) z = k;
+  if (dist(last, z) > END_M) return { reason: 'end' };
   const line = [foot(first, pl[a], pl[a + 1]), ...pl.slice(a + 1, z + 1), foot(last, pl[z], pl[z + 1])];
   const chain = lengthM(pts.map((x) => x.p));
   if (lengthM(line) > MAX_LONGER * Math.max(chain, 500)) return { reason: 'long' };
@@ -185,9 +192,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
       accepted.sort((a, b) => a.len - b.len);
       const best = accepted[0];
-      if (old?.source === 'siga-otp' && old.sig === sig && old.sigaPattern === best.code && existsSync(path.join(ROOT, 'data', 'shapes', `${old.shapeId}.json`))) { kept++; continue; }
-      const shapeId = routeShapeId(l.id, i);
+      const shapeFile = path.join(ROOT, 'data', 'shapes', `${routeShapeId(l.id, i)}.json`);
       const line = simplify(best.pl, 2);
+      // unchanged = same stops, same pattern and the same cut line (the cutting rules may change)
+      if (old?.source === 'siga-otp' && old.sig === sig && old.sigaPattern === best.code && existsSync(shapeFile) && readFileSync(shapeFile, 'utf8') === JSON.stringify(line)) { kept++; continue; }
+      const shapeId = routeShapeId(l.id, i);
       console.log(`${l.number}#${i} ${d.from} -> ${d.to}: ${best.n} ${best.code} "${best.name}", ${line.length} points, ${(best.len / 1000).toFixed(1)} km (${accepted.length} fit)`);
       if (dry) continue;
       writeFileSync(path.join(ROOT, 'data', 'shapes', `${shapeId}.json`), JSON.stringify(line));
