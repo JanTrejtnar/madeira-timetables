@@ -104,11 +104,13 @@ for (const l of data.lines) {
     const d = l.directions[i];
     const key = `${l.id}:${i}`;
     // a SIGA shape exists (generated shapes carry shapeSource 'osrm' when build:data attaches them)
-    if (d.shapeId != null && d.shapeSource !== 'osrm') continue;
+    if (d.shapeId != null && d.shapeSource !== 'osrm' && d.shapeSource !== 'siga-otp') continue;
     const pts = waypointsOf(d);
     if (pts.length < 2) { skipped++; continue; }
     const sig = signature(pts);
     const old = store.routes[key];
+    // taken from the SIGA planner by fetch:siga-shapes (which runs first and drops the entry when no pattern fits any more)
+    if (old?.source === 'siga-otp' && old.sig === sig && existsSync(path.join(ROOT, 'data', 'shapes', `${old.shapeId}.json`))) continue;
     if (!force && old && old.sig === sig && existsSync(path.join(ROOT, 'data', 'shapes', `${old.shapeId}.json`))) continue;
     try {
       const r = await route(pts);

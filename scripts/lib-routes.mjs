@@ -80,7 +80,8 @@ export function attachRoutes(lines, root) {
       if (!r) return;
       if (!existsSync(path.join(root, 'data', 'shapes', `${r.shapeId}.json`))) { stale++; return; }
       d.shapeId = r.shapeId;
-      d.shapeSource = 'osrm';
+      d.shapeSource = r.source === 'siga-otp' ? 'siga-otp' : 'osrm';
+      if (r.sigaPattern) d.sigaPattern = r.sigaPattern;
       attached++;
     });
   }
