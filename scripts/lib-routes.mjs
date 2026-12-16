@@ -7,7 +7,8 @@ import { haversineKm } from '../shared/geo.mjs';
 
 /** shape ids of generated routes start here; SIGA ids are five digits */
 export const ROUTE_ID_BASE = 1_000_000;
-export const routeShapeId = (lineId, dirIdx) => ROUTE_ID_BASE + lineId * 10 + dirIdx;
+// a direction index of 10 or more would run into the next line's ids (2015 dir 10 = 2016 dir 0): those get a range of their own
+export const routeShapeId = (lineId, dirIdx) => (dirIdx < 10 ? ROUTE_ID_BASE + lineId * 10 + dirIdx : 100_000_000 + lineId * 100 + dirIdx);
 
 const has = (s) => s.lat !== undefined && s.lon !== undefined;
 // name_match / settlement_center positions may lie in a field: they are only waypoints when the router finds a road next to them

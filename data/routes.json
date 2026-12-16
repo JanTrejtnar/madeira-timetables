@@ -3140,6 +3140,26 @@
    "waypoints": 80,
    "dropped": 0,
    "km": 26.4
+  },
+  "2015:10": {
+   "shapeId": 100201510,
+   "sig": "r45|32.69464,-17.02928;32.69481,-17.02913;32.7059,-17.02907",
+   "line": "127",
+   "from": "CZ Espigao",
+   "to": "Espigão",
+   "waypoints": 3,
+   "dropped": 0,
+   "km": 2.6
+  },
+  "2015:11": {
+   "shapeId": 100201511,
+   "sig": "r45|32.7059,-17.02907;32.69481,-17.02913",
+   "line": "127",
+   "from": "Largo do Espigão",
+   "to": "São Paulo",
+   "waypoints": 2,
+   "dropped": 0,
+   "km": 2.6
   }
  },
  "fetched": "2026-12-16"

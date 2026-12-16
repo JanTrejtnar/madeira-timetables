@@ -23,6 +23,9 @@ export const PLANNER_LINES = {
   256: { name: 'Quinta Grande – Carmo', municipality: 'Câmara de Lobos' },
   257: { name: 'Carmo – Caldeira – Francelheira', municipality: 'Câmara de Lobos' },
 };
+// Planner services that SIGA numbers as part of a published line (renumbering notice): no line of their own, the directions are appended to that line
+// (`Direction.number` = the planner number, `plannerNumber` marks them so that the merge is repeatable). 286 São Paulo – Espigão is in the cell of old line 127.
+export const PLANNER_INTO = { 286: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava' } };
 const DAY = { UE: 'weekday_school', UNE: 'weekday_holiday', S: 'saturday', D: 'sunday' };
 const clean = (n) => String(n).replace(/\s*\(\d+\)\s*$/, '').replace(/\s+/g, ' ').trim();
 const place = (n) => (/^Estacao R Brava$/i.test(n) ? 'Ribeira Brava' : n);
@@ -30,12 +33,12 @@ const hhmm = (s) => `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(M
 const sk = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
 
 /** the planner lines as `Line` objects of data/schedules.json (family "planner"); `numbers` limits them */
-export function plannerLines(root, numbers = Object.keys(PLANNER_LINES)) {
+export function plannerLines(root, numbers = Object.keys(PLANNER_LINES), table = PLANNER_LINES) {
   const file = path.join(root, 'data', 'sources', 'siga', 'siga-otp-dump.json');
   if (!existsSync(file)) return [];
   const routes = JSON.parse(readFileSync(file, 'utf8')).routes;
   return numbers.map((number) => {
-    const meta = PLANNER_LINES[number];
+    const meta = table[number];
     const dirs = new Map();
     for (const r of routes.filter((x) => x.shortName === number)) {
       for (const p of r.patterns ?? []) {
@@ -109,4 +112,20 @@ export function plannerLines(root, numbers = Object.keys(PLANNER_LINES)) {
       manualSource: 'SIGA journey planner (OTP), no published PDF timetable',
     };
   });
+}
+
+/** appends the directions of PLANNER_INTO services to their published lines (repeatable); returns the number of directions added */
+export function mergePlannerInto(lines, root) {
+  let n = 0;
+  for (const [number, meta] of Object.entries(PLANNER_INTO)) {
+    const target = lines.find((l) => String(l.id) === meta.lineId);
+    if (!target) continue;
+    target.directions = target.directions.filter((d) => d.plannerNumber !== number);
+    const [built] = plannerLines(root, [number], PLANNER_INTO);
+    for (const d of built?.directions ?? []) {
+      target.directions.push({ ...d, variant: d.variant === 'Ribeira Brava' ? null : d.variant, number, plannerNumber: number });
+      n++;
+    }
+  }
+  return n;
 }
