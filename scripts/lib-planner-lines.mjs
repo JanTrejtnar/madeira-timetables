@@ -13,6 +13,7 @@ export const PLANNER_LINES = {
   233: { name: 'Ribeira Brava – Pico – Tabúa (circuito)', municipality: 'Ribeira Brava' },
   249: { name: 'Ponta do Sol – Madalena do Mar', municipality: 'Ponta do Sol' },
   243: { name: 'Ponta do Pargo – Escola Calheta (Prazeres)', municipality: 'Calheta' },
+  560: { name: 'Funchal (Teleférico) – Café Jardim / Reis Magos (Cristo Rei)', municipality: 'Santa Cruz' }, // CAM (Garajau, Caniço); dia ze služby OTP
   605: { name: 'Camacha – Santo da Serra (escola)', municipality: 'Santa Cruz', day: 'weekday_school' }, // CAM; id spoje bez dne, služba OTP „DU (PE)“ = všední dny ve škole
   247: { name: 'Ponta do Sol – Carvalhal / Salões / Lombo de São João', municipality: 'Ponta do Sol' },
   251: { name: 'Porto Moniz – Seixal', municipality: 'Porto Moniz' },
@@ -26,6 +27,9 @@ export const PLANNER_LINES = {
 // Planner services that SIGA numbers as part of a published line (renumbering notice): no line of their own, the directions are appended to that line
 // (`Direction.number` = the planner number, `plannerNumber` marks them so that the merge is repeatable). 286 São Paulo – Espigão is in the cell of old line 127.
 export const PLANNER_INTO = { 286: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava' } };
+// CAM trips carry no day in the id; their OTP service does ("DU (PE)" school-term weekdays, "DU (PNE)" weekdays out of term)
+const SERVICE_DAY = { 'DU (PE)': 'weekday_school', 'DU (PNE)': 'weekday_holiday', Sabado: 'saturday', 'Dom. e Fer.': 'sunday' };
+const serviceDay = (id) => SERVICE_DAY[String(id ?? '').replace(/^1:op\d+_/, '').replace(/\s*\/.*$/, '').trim()];
 const DAY = { UE: 'weekday_school', UNE: 'weekday_holiday', S: 'saturday', D: 'sunday' };
 const clean = (n) => String(n).replace(/\s*\(\d+\)\s*$/, '').replace(/\s+/g, ' ').trim();
 const place = (n) => (/^Estacao R Brava$/i.test(n) ? 'Ribeira Brava' : n);
@@ -59,7 +63,7 @@ export function plannerLines(root, numbers = Object.keys(PLANNER_LINES), table =
         };
         dirs.set(key, d);
         for (const t of p.trips) {
-          const day = DAY[t.gtfsId.match(/_(UE|UNE|S|D)$/)?.[1]] ?? meta.day;
+          const day = DAY[t.gtfsId.match(/_(UE|UNE|S|D)$/)?.[1]] ?? serviceDay(t.serviceId) ?? meta.day;
           if (!day || t.stoptimes.length !== p.stops.length) continue;
           const times = t.stoptimes.map((x) => hhmm(x.scheduledDeparture));
           const k = times.join(' ');

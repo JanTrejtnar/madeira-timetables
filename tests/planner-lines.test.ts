@@ -39,7 +39,7 @@ describe.skipIf(!existsSync(file) || !existsSync(dumpFile))('planner-only lines 
         }
       }
     }
-    expect(Object.keys(ds.lines.find((x) => x.number === '222')!.directions[0].departures)).toEqual(['weekday_school']);
+    expect(Object.keys(ds.lines.find((x) => x.number === '222')!.directions[0].departures)).toEqual(['weekday_school', 'weekday_holiday']); // the Dec 2026 dump also has the out-of-term (UNE) trips
     expect(Object.keys(ds.lines.find((x) => x.number === '233')!.directions[0].departures)).toEqual(['sunday']);
   });
   it('stops lie on Madeira and every direction has a road route', () => {

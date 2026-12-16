@@ -9,7 +9,7 @@ const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? dumpFile;
 const scan = process.argv.includes('--scan');
 const names = new Set(JSON.parse(readFileSync(dumpFile, 'utf8')).routes.map((r) => r.shortName));
 if (scan) for (let i = 1; i < 1000; i++) names.add(String(i));
-const Q = (n) => `{ routes(name:${JSON.stringify(n)}){ gtfsId shortName longName agency{name} patterns{ code headsign stops{ gtfsId code name lat lon } trips{ gtfsId stoptimes{ scheduledDeparture stop{ gtfsId code } } } } } }`;
+const Q = (n) => `{ routes(name:${JSON.stringify(n)}){ gtfsId shortName longName agency{name} patterns{ code headsign stops{ gtfsId code name lat lon } trips{ gtfsId serviceId stoptimes{ scheduledDeparture stop{ gtfsId code } } } } } }`;
 async function one(n) {
   for (let k = 0; k < 4; k++) {
     try {
