@@ -271,6 +271,32 @@ const SPLIT_BY_NOTE = {
     'CAMACHA SHOPPING': [{ note: 'a', route: 'Camacha / Sta CruzAI', to: 'Santa Cruz' }],
     'SANTA CRUZ': [{ note: 'a', route: 'Camacha / Sta CruzAV', to: 'Camacha Shopping' }],
   },
+  // 553 Moinhos: the main pattern is "a" (via Garajau, AI / AV); "b" via Figueirinhas (BI / BV), "c" Vargem - Fontes only (EI), "d" Fontes - Vargem only (EV)
+  553: {
+    'FUNCHAL (FONTES)': [
+      { note: 'b', route: 'MoinhosBI', to: 'Moinhos (Fontes)' },
+      { note: 'c', route: 'Moinhos FontesEI', from: 'Vargem', to: 'Fontes' },
+    ],
+    'MOINHOS (FONTES)': [
+      { note: 'b', route: 'MoinhosBV', to: 'Funchal (Fontes)' },
+      { note: 'd', route: 'Moinhos FontesEV', from: 'Fontes', to: 'Caniço Shopping' },
+    ],
+  },
+  // 551 Assomada (Portinho): the one trip noted "a" (Sunday 07:40) runs only Portinho - Caniço Shopping (AV)
+  551: { ASSOMADA: [{ note: 'a', route: 'Assomada (Portinho)AV', to: 'Caniço Shopping' }] },
+  // 552 Eiras: "b" = via Zona Industrial (BI / BV)
+  552: {
+    FUNCHAL: [{ note: 'b', route: 'EirasBI', to: 'Eiras' }],
+    EIRAS: [{ note: 'b', route: 'EirasBV', to: 'Funchal' }],
+  },
+  // 555 Ponta da Oliveira: the main pattern is "a" (via Garajau); "b" via Figueirinhas (BI / BV), "c" Zimbeiros - Caniço Shopping (CV); the express trips (Exp) keep the main direction (data/express-rules.json)
+  555: {
+    FUNCHAL: [{ note: 'b', route: 'Ponta da OliveiraBI', to: 'Ponta da Oliveira' }],
+    'PONTA DA OLIVEIRA': [
+      { note: 'b', route: 'Ponta da OliveiraBV', to: 'Funchal' },
+      { note: 'c', route: 'Ponta da OliveiraCV', to: 'Caniço Shopping' },
+    ],
+  },
   993: {
     CENTRO: [{ note: 'a', route: 'Campo de CimaEI', to: 'R da Ponta' }],
     'CAMPO DE CIMA': [{ note: 'a', route: 'Campo de CimaEV', from: 'R da Ponta', to: 'Centro' }],

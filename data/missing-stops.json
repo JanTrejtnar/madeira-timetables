@@ -145,7 +145,7 @@
       "code": null,
       "status": "settlement_center",
       "lineCount": 4,
-      "tripCount": 55,
+      "tripCount": 42,
       "lines": [
         "505",
         "527",
@@ -385,17 +385,6 @@
       ]
     },
     {
-      "name": "Eiras",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 2,
-      "tripCount": 54,
-      "lines": [
-        "552",
-        "575"
-      ]
-    },
-    {
       "name": "Câmara de Lobos",
       "code": null,
       "status": "name_match",
@@ -415,6 +404,17 @@
       "lines": [
         "703",
         "726"
+      ]
+    },
+    {
+      "name": "Eiras",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 2,
+      "tripCount": 45,
+      "lines": [
+        "552",
+        "575"
       ]
     },
     {
@@ -752,7 +752,7 @@
       "code": null,
       "status": "settlement_center",
       "lineCount": 1,
-      "tripCount": 103,
+      "tripCount": 102,
       "lines": [
         "551"
       ]

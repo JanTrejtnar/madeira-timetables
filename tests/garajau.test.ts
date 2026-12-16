@@ -12,12 +12,14 @@ describe.skipIf(!existsSync(file))('terminal-only lines (real data)', () => {
 
   it('gives the scanned 155/555 its terminals, the planner stops in both directions, and the Via places', () => {
     const l = data.lines.find((x) => x.number === '555')!;
-    expect(l.directions.map((d) => [d.stops[0].name, d.stops.at(-1)!.name])).toEqual([['Ponta da Oliveira', 'Funchal'], ['Funchal', 'Ponta da Oliveira']]);
+    // the trips noted b / c run other planner patterns (tests/note-routes-madeira.test.ts): their directions carry a `variant`, the main ones do not
+    expect(l.directions.filter((d) => !d.variant).map((d) => [d.stops[0].name, d.stops.at(-1)!.name])).toEqual([['Ponta da Oliveira', 'Funchal'], ['Funchal', 'Ponta da Oliveira']]);
     expect(Object.keys(l.via ?? {}).sort()).toEqual(['a', 'b']);
     expect(l.directions.every((d) => d.isEstimated && d.stopOffsets!.length === d.stops.length)).toBe(true);
     for (const d of l.directions) {
       expect(d.enrichedFrom).toBe('siga-planner');
-      expect(d.stops.length).toBeGreaterThan(20);
+      // the Zimbeiros - Caniço Shopping trip (note c) is a short pattern of its own
+      expect(d.stops.length).toBeGreaterThan(d.variant?.startsWith('Entre') ? 10 : 20);
     }
     // Garajau is placed on the planner stops of both directions
     expect(l.via!.a[0].name).toBe('Garajau');

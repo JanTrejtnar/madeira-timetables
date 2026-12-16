@@ -103,3 +103,67 @@ describe.skipIf(!existsSync(file))('503 and 604: trips with a route note have th
     }
   });
 });
+
+/** 553 Moinhos, 552 Eiras, 555 Ponta da Oliveira: the printed route notes (b "Via Figueirinhas" / "Via Zona Industrial", c / d "only between ...") are patterns of their own. */
+describe.skipIf(!existsSync(file))('553, 552 and 555: trips with a route note have their own direction', () => {
+  const ds = JSON.parse(readFileSync(file, 'utf8')) as Dataset;
+  const line = (n: string) => ds.lines.find((l) => l.number === n)!;
+  const pick = (n: string, v: string | null, from: RegExp) => line(n).directions.find((d) => (d.variant ?? null) === v && from.test(d.from))!;
+  const count = (n: string, day: 'weekday_school' | 'weekday_holiday' | 'saturday' | 'sunday' | 'weekday') => line(n).directions.reduce((c, d) => c + ((d.departures as Record<string, unknown[]>)[day]?.length ?? 0), 0);
+
+  it('553: "Via Figueirinhas" has its own direction each way, the main direction is the Garajau route', () => {
+    const outB = pick('553', 'Via Figueirinhas', /funchal/i);
+    const backB = pick('553', 'Via Figueirinhas', /moinhos/i);
+    expect(times(outB, 'weekday')).toEqual(['12:15', '16:40', '19:15']);
+    expect(times(backB, 'weekday')).toEqual(['06:40', '13:15']);
+    expect(outB.stops.length).toBeLessThan(pick('553', null, /funchal/i).stops.length);
+    expect(pick('553', null, /moinhos/i).stops.length).toBeGreaterThan(backB.stops.length);
+  });
+  it('553: "c" (Vargem - Fontes) and "d" (Fontes - Vargem) are short trips that do not go to Funchal', () => {
+    const c = pick('553', 'Entre a Vargem e as Fontes', /vargem/i);
+    const d = pick('553', 'Entre as Fontes e a Vargem', /fontes/i);
+    expect(times(c, 'weekday')).toEqual(['09:15']);
+    expect(times(d, 'weekday')).toEqual(['09:30']);
+    expect(c.stops.length).toBeLessThan(30);
+    expect(d.stops.length).toBeLessThan(30);
+  });
+  it('553: no trip is lost (14 + 15 printed trips per week-day type)', () => {
+    expect(count('553', 'weekday')).toBe(16);
+    expect(count('553', 'saturday')).toBe(8);
+    expect(count('553', 'sunday')).toBe(5);
+  });
+  it('552: "Via Zona Industrial" trips have their own direction; the plain trips keep the main one', () => {
+    expect(times(pick('552', 'Via Zona Industrial', /funchal/i), 'weekday')).toEqual(['07:30', '11:50', '19:20']);
+    expect(times(pick('552', 'Via Zona Industrial', /eiras/i), 'weekday')).toEqual(['08:00', '12:20']);
+    expect(times(pick('552', null, /funchal/i), 'weekday')).not.toContain('07:30');
+    expect(count('552', 'weekday')).toBe(23);
+  });
+  it('555: "Via Figueirinhas" and the Caniço Shopping trip have their own directions; the express trips stay on the main one', () => {
+    expect(times(pick('555', 'Via Figueirinhas', /funchal/i), 'weekday')).toEqual(['11:30', '13:30', '17:15']);
+    expect(times(pick('555', 'Via Figueirinhas', /ponta/i), 'weekday')).toEqual(['07:45', '08:55', '14:15', '18:10']);
+    const c = pick('555', 'Entre a Ponta da Oliveira e a Vargem', /ponta/i);
+    expect(times(c, 'saturday')).toEqual(['08:10']);
+    expect(c.stops.at(-1)!.name).toMatch(/Caniço Shopping/);
+    for (const d of line('555').directions.filter((x) => !x.variant)) {
+      expect(d.express, `${d.from}`).toBeDefined();
+      expect(Object.values(d.departures).flat().some((x) => x?.notes?.includes('Exp'))).toBe(true);
+    }
+    expect(count('555', 'weekday')).toBe(24 + 26);
+  });
+  it('551: the one trip noted "a" (Sunday 07:40) is a short Portinho - Caniço Shopping direction, the rest keeps the Funchal one', () => {
+    const short = pick('551', 'Entre o Portinho e a Vargem', /assomada/i);
+    expect(times(short, 'sunday')).toEqual(['07:40']);
+    expect(short.stops.at(-1)!.name).toMatch(/Caniço Shopping/);
+    expect(short.stops.length).toBeLessThan(30);
+    expect(times(pick('551', null, /assomada/i), 'sunday')).not.toContain('07:40');
+    expect(count('551', 'sunday')).toBe(28);
+  });
+  it('the new directions have a road route and their stops lie on Madeira', () => {
+    for (const n of ['553', '552', '555', '551']) {
+      for (const d of line(n).directions) {
+        expect(d.shapeId, `${n} ${d.from} > ${d.to}`).not.toBeNull();
+        for (const s of d.stops) expect(s.lat! > 32.6 && s.lat! < 32.8 && s.lon! > -17.0 && s.lon! < -16.6, `${n} ${s.name}`).toBe(true);
+      }
+    }
+  });
+});
