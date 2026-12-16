@@ -5,7 +5,7 @@ import { plan } from '../src/lib/router';
 import type { Dataset, Direction } from '../src/types';
 
 const file = 'public/data/schedules.json';
-const times = (d: Direction, day: 'weekday_school' | 'weekday_holiday' | 'saturday' | 'sunday') => (d.departures[day] ?? []).map((x) => x.t);
+const times = (d: Direction, day: 'weekday' | 'weekday_school' | 'weekday_holiday' | 'saturday' | 'sunday') => (d.departures[day] ?? []).map((x) => x.t);
 
 /** Lines 503 and 604 print a note ("De/Até Camacha", "Via Ribeiro Serrão", "Via Bairro Nogueira"): such a trip runs another planner pattern than the main one. */
 describe.skipIf(!existsSync(file))('503 and 604: trips with a route note have their own direction', () => {
@@ -191,5 +191,21 @@ describe.skipIf(!existsSync(file))('553, 552 and 555: trips with a route note ha
         for (const s of d.stops) expect(s.lat! > 32.6 && s.lat! < 32.8 && s.lon! > -17.0 && s.lon! < -16.6, `${n} ${s.name}`).toBe(true);
       }
     }
+  });
+});
+
+/** 220: the planner runs the 18:25 trip on a longer pattern (to Volta do Riquinho) than 12:00 and 13:30 (to Ribeira do Poço); the PDF prints them in one column */
+describe.skipIf(!existsSync(file))('220: the 18:25 trip has its own direction', () => {
+  const ds = JSON.parse(readFileSync(file, 'utf8')) as Dataset;
+  const line = ds.lines.find((l) => l.number === '220')!;
+  it('18:25 runs to Volta do Riquinho, the other trips keep Ribeira do Poço', () => {
+    const main = line.directions.find((d) => !d.variant && /brava/i.test(d.from))!;
+    const long = line.directions.find((d) => d.variant === 'Até Volta do Riquinho')!;
+    expect(times(main, 'weekday')).toEqual(['12:00', '13:30']);
+    expect(times(long, 'weekday')).toEqual(['18:25']);
+    expect(long.shapeId).not.toBeNull();
+    expect(long.stops.at(-1)!.name).toBe('Volta do Riquinho');
+    expect(long.stops.length).toBeGreaterThan(main.stops.length);
+    expect(Object.values(long.departures).flat()).toHaveLength(1);
   });
 });

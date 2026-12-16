@@ -295,6 +295,8 @@ const SPLIT_BY_NOTE = {
     ],
     ACHADA: [{ note: 'B', into: { from: 'BOQUEIRÃO', to: 'SANTA CRUZ' } }],
   },
+  // 220 Serra de Água: the 18:25 trip runs the planner's longer pattern (50 stops, to Volta do Riquinho), the others end at Ribeira do Poço (30 stops)
+  220: { 'RIBEIRA BRAVA': [{ note: 'a', times: ['18:25'], count: 50, to: 'Volta do Riquinho', variant: 'Até Volta do Riquinho' }] },
   // 551 Assomada (Portinho): the one trip noted "a" (Sunday 07:40) runs only Portinho - Caniço Shopping (AV)
   551: { ASSOMADA: [{ note: 'a', route: 'Assomada (Portinho)AV', to: 'Caniço Shopping' }] },
   // 552 Eiras: "b" = via Zona Industrial (BI / BV)
@@ -390,12 +392,13 @@ export function splitDirectionsByNote(lines, root) {
           n++;
           continue;
         }
-        const p = (byLine[l.number] ?? []).find((x) => x.route === r.route);
+        // `count` picks one of several patterns that share a route name (220), `times` limits the rule to the trips printed at those times
+        const p = (byLine[l.number] ?? []).find((x) => (!r.route || x.route === r.route) && (!r.count || x.stops.length === r.count));
         if (!p) continue;
         // a note with several routes (991 "a"): a trip goes to the route that runs at its printed time
         const same = rs.filter((x) => x.note === r.note);
         const times = routeTimes(root, l.number, r.route);
-        const takes = (x) => same.length === 1 || times.has(x.t);
+        const takes = (x) => (r.times ? r.times.includes(x.t) : same.length === 1 || times.has(x.t));
         const departures = {};
         for (const [day, list] of Object.entries(d.departures)) {
           const moved = list.filter((x) => x.notes?.includes(r.note) && takes(x));
