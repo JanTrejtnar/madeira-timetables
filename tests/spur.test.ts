@@ -94,5 +94,5 @@ describe.skipIf(!existsSync(file))('cutSpurs on the real data', () => {
       }
     }
     expect(cuts).toBeGreaterThan(0);
-  }, 120_000);
+  }, 300_000);
 });

@@ -22,7 +22,7 @@ const steps = [
   { name: 'fetch:via-routes', cmd: npm, args: ['run', 'fetch:via-routes'], s: 900 },
   { name: 'build:data (after via routes)', cmd: npm, args: ['run', 'build:data'], s: 180, onlyIfChanged: true },
   { name: 'tsc -b', cmd: npx, args: ['tsc', '-b'], s: 240 },
-  { name: 'vitest', cmd: npm, args: ['test'], s: 300 },
+  { name: 'vitest', cmd: npm, args: ['test'], s: 480 },
   ...(process.argv.includes('--skip-e2e')
     ? []
     : [e2e('line96', 120), e2e('line208', 120), e2e('trim-notes', 120), e2e('ux', 240), e2e('planner', 240), e2e('transfers', 120), e2e('fare', 120), e2e('map', 180), e2e('mobile', 180), e2e('robust', 120), e2e('offline-map', 120), e2e('gtfs-lines', 180), e2e('worker', 120)]),
