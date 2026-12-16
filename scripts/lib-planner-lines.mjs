@@ -12,8 +12,11 @@ export const PLANNER_LINES = {
   231: { name: 'Campanário – Pedregal / Espigão / São Paulo', municipality: 'Ribeira Brava' },
   233: { name: 'Ribeira Brava – Pico – Tabúa (circuito)', municipality: 'Ribeira Brava' },
   249: { name: 'Ponta do Sol – Madalena do Mar', municipality: 'Ponta do Sol' },
+  247: { name: 'Ponta do Sol – Carvalhal / Salões / Lombo de São João', municipality: 'Ponta do Sol' },
   251: { name: 'Porto Moniz – Seixal', municipality: 'Porto Moniz' },
   252: { name: 'Porto Moniz – Achadas da Cruz', municipality: 'Porto Moniz' },
+  264: { name: 'Calheta – Arco da Calheta / Lombos / Loreto', municipality: 'Calheta' },
+  266: { name: 'São Vicente – Arco de São Jorge / Falca', municipality: 'São Vicente' },
   256: { name: 'Quinta Grande – Carmo', municipality: 'Câmara de Lobos' },
   257: { name: 'Carmo – Caldeira – Francelheira', municipality: 'Câmara de Lobos' },
 };

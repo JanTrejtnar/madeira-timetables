@@ -242,9 +242,16 @@ export function planRaptor(net: Network, trips: readonly Trip[], from: Set<numbe
   const split = splitChanges(net, { direct, transfers: transfers.slice(0, 6) });
   const every = splitChanges(net, { direct: allDirect(trips as Trip[], from, to, departAt, walkIn, walkOut, routeGuard(net, from, to)), transfers: [] });
   direct = withEveryDirect(split.direct, every.direct, departAt);
-  const seen = new Set(split.transfers.map((it) => it.legs.map((l) => `${l.trip.line.id}/${l.depart}/${l.arrive}`).join('>')));
-  const more = every.transfers.filter((it) => !seen.has(it.legs.map((l) => `${l.trip.line.id}/${l.depart}/${l.arrive}`).join('>')));
-  return { direct, transfers: [...split.transfers, ...more] };
+  // the same buses boarded at the same minutes are one connection, whatever estimate of the last arrival a second search gives (line 96: two tails at 19:16)
+  const sameRide = (it: Itinerary) => it.legs.map((l) => `${l.trip.line.id}/${l.depart}`).join('>');
+  const seen = new Set<string>();
+  const transfers2 = [...split.transfers, ...every.transfers].filter((it) => {
+    const k = sameRide(it);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  return { direct, transfers: transfers2 };
 }
 
 /**

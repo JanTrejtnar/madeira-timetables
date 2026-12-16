@@ -15,6 +15,8 @@ const only = process.argv.includes('--line') ? process.argv[process.argv.indexOf
 /** a road route longer than this many times the straight stop-to-stop distance (mountain serpentines reach ~2.4), or one that lost this share of its waypoints, is a detour or loop (one-way streets): the existing route is kept */
 const MAX_DETOUR = 2.6;
 const MAX_DROPPED = 0.25;
+const LEG_MIN_KM = 2.5;
+const LEG_RATIO = 25;
 const rad = Math.PI / 180;
 const straightKm = (pts) => pts.slice(1).reduce((s, x, k) => s + metres(x.p, pts[k].p) / 1000, 0);
 /** an end of the route further than this from its stop is joined to it with a straight piece */
@@ -39,7 +41,7 @@ async function osrm(pts) {
         throw Object.assign(new Error(`NoSegment ${j.message ?? ''}`), { noSegment: k ? +k[1] : -1 });
       }
       if (j.code !== 'Ok') throw new Error(j.code + (j.message ? ` ${j.message}` : ''));
-      return { line: j.routes[0].geometry.coordinates.map(([lon, lat]) => [+lat.toFixed(6), +lon.toFixed(6)]), snap: j.waypoints.map((w) => w.distance), km: j.routes[0].distance / 1000 };
+      return { line: j.routes[0].geometry.coordinates.map(([lon, lat]) => [+lat.toFixed(6), +lon.toFixed(6)]), snap: j.waypoints.map((w) => w.distance), km: j.routes[0].distance / 1000, legs: j.routes[0].legs.map((g) => g.distance / 1000) };
     } catch (e) {
       if (e.noSegment !== undefined) throw e;
       last = e;
@@ -63,6 +65,9 @@ async function route(pts) {
       if (part.length < 2) break;
       try {
         const r = await osrm(part);
+        // a stop beside an expressway ramp can pull the router onto the expressway and back (line 256, CZ Preces): a leg that is several times longer than the straight way between its two stops drops the later stop of that leg
+        const k = r.legs.findIndex((g, n) => g > LEG_MIN_KM && g > LEG_RATIO * Math.max(hav(part[n].p, part[n + 1].p), 0.05) && !part[n + 1].end);
+        if (k >= 0) { bad = part[k + 1]; await sleep(400); break; }
         km += r.km;
         out.push(...(out.length ? r.line.slice(1) : r.line));
       } catch (e) {

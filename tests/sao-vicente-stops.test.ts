@@ -12,7 +12,9 @@ describe.skipIf(!existsSync(file))('São Vicente: a platform per direction of tr
   const data: Dataset = JSON.parse(readFileSync(file, 'utf8'));
   it('every São Vicente stop has the measured position of its direction', () => {
     let n = 0;
-    for (const l of data.lines)
+    for (const l of data.lines) {
+      // planner-only lines (family 'planner', e.g. 266) keep the official SIGA position of their stops (10 m from the measured platform)
+      if (l.family === 'planner') continue;
       for (const d of l.directions) {
         const idx = d.stops.flatMap((s, i) => (/^São Vicente( \(Partida\))?$/.test(s.name) ? [i] : []));
         if (!idx.length) continue;
@@ -23,6 +25,7 @@ describe.skipIf(!existsSync(file))('São Vicente: a platform per direction of tr
           n++;
         }
       }
+    }
     expect(n).toBeGreaterThanOrEqual(14);
   });
 });

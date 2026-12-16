@@ -2,6 +2,17 @@
   "_comment": "Hand-checked stop positions. A matching stop gets these coordinates with absolute priority over SIGA / GTFS / OSM name matching; its settlement_center warning is dropped. `name` is compared like a stop name (case, accents, punctuation ignored); `lines` (optional) limits the override to those line numbers.",
   "overrides": [
     {
+      "name": "Ginjas",
+      "label": "Ginjas of lines 6 / 139 = the stops 'Ginjas (86187)' / 'Ginjas - Volta (86186)' of the official SIGA planner (line 265), on the side road to Ginjas; position of the old name match, pinned so that stops of other planner lines named 'Reta Ginjas' / 'CZ Lanço Ginjas' on the main road do not move it. Matched by name, not confirmed by the operator",
+      "lines": [
+        "6",
+        "139"
+      ],
+      "lat": 32.78095,
+      "lon": -17.04341,
+      "locationPrecision": "name_match"
+    },
+    {
       "name": "Fôro-Corticeiras-Fontes",
       "label": "HAND-PLACED, NOT VERIFIED: terminus of line 96 (Funchal - Estreito - Fôro/Corticeiras/Fontes), in the hamlet Fontes in the upper part of Jardim da Serra (Câmara de Lobos), on the ER229 / Caminho das Fontes. Position approximate (about 32.700, -16.985, given by the maintainer, not measured); the exact terminus platform is not known - check on site or in the operator's data. OSM also has a neighbourhood Fontes at 32.680, -16.977 and bus stops named Fontes at about -17.019, which were not used",
       "lines": [

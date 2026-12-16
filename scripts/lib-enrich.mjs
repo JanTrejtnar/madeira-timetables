@@ -584,6 +584,7 @@ export function fillSparseStops(lines, root) {
 const AUTO_MEAN_M = 700;
 /** timetable families whose printed stops are filled from the planner (`AUTO_FAMILIES=a,b` overrides it for experiments); directions whose trips carry a "Via X" note are left alone outside SAM */
 const AUTO_FAMILIES = new Set((process.env.AUTO_FAMILIES ?? 'sam,passage,rowtables,manual').split(','));
+const AUTO_PREFER = { '6:0': 'Funchal - Arco de São Jorge via Encumeada e Falca' };
 export function fillAutoStops(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   const report = [];
@@ -626,6 +627,9 @@ export function fillAutoStops(lines, root) {
       }
       if (!cands.length) { note(false, pool.length ? 'no planner pattern runs through the printed stops' : 'no planner pattern under ' + keys.join('/')); continue; }
       cands.sort((x, y) => Math.round(x.mean / 100) - Math.round(y.mean / 100) || y.p.trips - x.p.trips || +x.reversed - +y.reversed);
+      // two planner patterns of one line can lie within a few metres of the same mean distance, so a stop position moved by another line flips the pick (line 6 Funchal > Arco São Jorge: the pattern that visits São Vicente in the order of the printed stops wins)
+      const pref = AUTO_PREFER[`${l.number}:${di}`];
+      if (pref) cands.sort((x, y) => +(y.p.route === pref) - +(x.p.route === pref));
       for (const c of cands) {
         const codes = c.reversed ? [...c.p.stops].reverse() : c.p.stops;
         const offsets = c.reversed ? [...c.p.offsets].reverse().map((o) => c.p.offsets.at(-1) - o) : c.p.offsets;

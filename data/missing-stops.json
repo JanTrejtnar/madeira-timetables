@@ -1173,7 +1173,7 @@
     {
       "name": "F. Penedo",
       "code": null,
-      "status": "settlement_center",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 9,
       "lines": [
@@ -1223,7 +1223,7 @@
     {
       "name": "Fajã Penedo",
       "code": null,
-      "status": "settlement_center",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 7,
       "lines": [
