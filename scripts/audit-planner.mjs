@@ -1,7 +1,7 @@
-// Audit: SIGA planner (OTP dump) against our timetable data, line by line. Read-only; nothing is changed.
+// `node scripts/audit-planner.mjs [out.json] [dump.json]`. Audit: SIGA planner (OTP dump) against our timetable data, line by line. Read-only; nothing is changed.
 // Per line: trips and departure times (first stop, all days together, since the dump has no calendar) in both sources, and the longest stop list.
 import { readFileSync, writeFileSync } from 'node:fs';
-const dump = JSON.parse(readFileSync('data/sources/siga/siga-otp-dump.json', 'utf8'));
+const dump = JSON.parse(readFileSync(process.argv[3] ?? 'data/sources/siga/siga-otp-dump.json', 'utf8'));
 const data = JSON.parse(readFileSync('public/data/schedules.json', 'utf8'));
 const hm = (s) => { const m = Math.round(s / 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 const byNum = new Map();
