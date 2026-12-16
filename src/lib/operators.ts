@@ -38,3 +38,9 @@ export function operatorOf(line: Pick<Line, 'number' | 'family' | 'municipality'
   if (['rod', 'passage', 'manual', 'rowtables'].includes(line.family) && n < 400) return 'rodoeste';
   return 'cam';
 }
+
+/** Rodoeste's own sheet "Funchal – todas as saídas" (every departure from Funchal, with the changes at Ribeira Brava): the operator's page next to the SIGA PDF. */
+export const RODOESTE_FUNCHAL_PDF = 'https://www.rodoeste.com.pt/assets/front/pdf/schedules/locality/FUNCHAL%20TODAS%20AS%20SAIDAS.pdf';
+
+/** The Rodoeste sheet for a line of that operator, else null. */
+export const rodoesteHref = (line: Pick<Line, 'number' | 'family' | 'municipality' | 'operator'>): string | null => (operatorOf(line) === 'rodoeste' ? RODOESTE_FUNCHAL_PDF : null);

@@ -26,10 +26,6 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
   'termina viagem no Estreito de Câmara de Lobos': ['jízda končí v Estreito de Câmara de Lobos', 'trip ends at Estreito de Câmara de Lobos'],
   'Transbordo junto à entrada para a Estrada da Terra Chã.': ['Přestup u odbočky na Estrada da Terra Chã.', 'Change bus at the junction to Estrada da Terra Chã.'],
   'Transbordo junto à entrada para a Seara Velha de Baixo.': ['Přestup u odbočky na Seara Velha de Baixo.', 'Change bus at the junction to Seara Velha de Baixo.'],
-  'começa ou termina na FAJÃ DAS GALINHAS (horário publicado em rodoeste.com.pt; paragens e horas do troço Castelejo - Fajã das Galinhas derivadas, não oficiais)': [
-    'jízda začíná nebo končí ve Fajã das Galinhas (podle jízdního řádu na rodoeste.com.pt); zastávky a časy úseku Castelejo – Fajã das Galinhas jsou odvozené, ne oficiální',
-    'trip starts or ends at Fajã das Galinhas (per the timetable on rodoeste.com.pt); the stops and times of the Castelejo – Fajã das Galinhas stretch are derived, not official',
-  ],
   'circula pela VIA RÁPIDA': ['jede po rychlostní silnici (VIA RÁPIDA)', 'runs on the expressway (VIA RÁPIDA)'],
   'inicia viagem no Estreito de Câmara de Lobos - PARAGEM DAMASQUEIRO (Estrada João Gonçalves Zarco)': [
     'jízda začíná v Estreito de Câmara de Lobos – zastávka DAMASQUEIRO (Estrada João Gonçalves Zarco)',
@@ -135,6 +131,18 @@ export const EXTRA: Record<string, [cs: string, en: string]> = {
   'viagem publicada em rodoeste.com.pt (carreira 7 via rápida + esta carreira, transbordo na Ribeira Brava); a hora de chegada à Ribeira Brava é derivada (35 min como nas viagens equivalentes), não consta do quadro SIGA': [
     'spoj z jízdního řádu na rodoeste.com.pt (linka 7 po rychlostní silnici + tato linka, přestup v Ribeira Brava); čas příjezdu do Ribeira Brava je odvozený (35 min jako u stejných spojů), v tabulce SIGA není',
     'trip published on rodoeste.com.pt (express line 7 + this line, change in Ribeira Brava); the arrival time in Ribeira Brava is derived (35 min, as for the equivalent trips), it is not in the SIGA table',
+  ],
+  'viagem em duas partes: carreira 137 de Funchal até Câmara de Lobos e aí transbordo (muda de autocarro) para a carreira 27, que sai de lá à hora indicada (CL); a hora de chegada do primeiro autocarro é estimada': [
+    'dvě části cesty: linka 137 z Funchalu do Câmara de Lobos, tam přestup na linku 27, která odtud odjíždí v uvedený čas (CL); čas příjezdu prvního autobusu je odhad',
+    'two-part journey: line 137 from Funchal to Câmara de Lobos, a change there to line 27, which leaves from there at the time given (CL); the arrival time of the first bus is an estimate',
+  ],
+  'viagem em duas partes: carreira 7 de Funchal até Câmara de Lobos e aí transbordo (muda de autocarro) para a carreira 27, que sai de lá à hora indicada (CL); a hora de chegada do primeiro autocarro é estimada': [
+    'dvě části cesty: linka 7 z Funchalu do Câmara de Lobos, tam přestup na linku 27, která odtud odjíždí v uvedený čas (CL); čas příjezdu prvního autobusu je odhad',
+    'two-part journey: line 7 from Funchal to Câmara de Lobos, a change there to line 27, which leaves from there at the time given (CL); the arrival time of the first bus is an estimate',
+  ],
+  'viagem em duas partes: carreira 96 de Funchal até Câmara de Lobos e aí transbordo (muda de autocarro) para a carreira 27, que sai de lá à hora indicada (CL); a hora de chegada do primeiro autocarro é estimada': [
+    'dvě části cesty: linka 96 z Funchalu do Câmara de Lobos, tam přestup na linku 27, která odtud odjíždí v uvedený čas (CL); čas příjezdu prvního autobusu je odhad',
+    'two-part journey: line 96 from Funchal to Câmara de Lobos, a change there to line 27, which leaves from there at the time given (CL); the arrival time of the first bus is an estimate',
   ],
   // table of line 139 (page 2): the marks a) – f) next to a stop time
   'Em São Vicente muda para a carreira 150 / 250. In São Vicente bus change to line nr. 150 / 250': [

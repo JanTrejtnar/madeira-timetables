@@ -27,7 +27,7 @@ export function addTerminalStops(lines, root) {
       const b = resolve(terminals, l, d.to);
       if (!a || !b) { out.skipped.push(`${l.number}: ${d.from} - ${d.to}`); continue; }
       // a bus stop of OSM is an official position; the middle of a village (or a hand-checked terminal) is only approximate
-      d.stops = [a, b].map((t) => ({ code: null, name: t.name, lat: t.lat, lon: t.lon, ...(t.precision === 'exact' ? { locationPrecision: 'exact' } : { approx: true, locationPrecision: 'settlement_center' }) }));
+      d.stops = [a, b].map((t) => ({ code: null, name: t.name, lat: t.lat, lon: t.lon, ...(t.precision === 'exact' ? { locationPrecision: 'exact' } : { approx: true, locationPrecision: t.precision ?? 'settlement_center' }) }));
       d.terminalsOnly = true;
       out.done++;
     }

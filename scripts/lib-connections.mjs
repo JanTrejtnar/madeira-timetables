@@ -110,6 +110,29 @@ export function applyConnections(lines, rules, fullLegend = new Map()) {
       n++;
     }
   }
+  // a line that prints only departures (27): the column with the note T is the second bus; the first one is the first line the sheet names, up to the hub row of this line,
+  // and the printed "CL-hh:mm" note is the departure of this line's bus there (`Departure.change`, read by network.ts)
+  for (const r of rules.departures ?? []) {
+    const line = byId.get(r.line);
+    const d = line?.directions[r.dir];
+    if (!d || (d.trips ?? []).length) throw new Error(`connections: line ${r.line} direction ${r.dir} is not a departures-only direction`);
+    const hub = d.stops.findIndex((s) => s.name === r.hub);
+    if (hub <= 0 || hub >= d.stops.length - 1) throw new Error(`connections: line ${r.line} has no hub stop "${r.hub}"`);
+    for (const tr of r.trips) {
+      const f = byId.get(tr.feeder.line);
+      if (!f?.directions[tr.feeder.dir]) throw new Error(`connections: feeder line ${tr.feeder.line} direction ${tr.feeder.dir} does not exist`);
+      const key = noteKey(f.number);
+      for (const day of tr.days) {
+        const e = (d.departures?.[day] ?? []).find((x) => x.t === tr.depart);
+        const cl = e?.notes?.find((k) => /^CL-\d{2}:\d{2}$/.test(k));
+        if (!e || !cl) throw new Error(`connections: line ${line.number} has no T departure ${tr.depart} on ${day} with a printed "CL-hh:mm"`);
+        e.change = { feeder: f.number, feederLine: f.id, feederDir: tr.feeder.dir, hub, tailAt: cl.slice(3) };
+        e.notes = [...new Set(e.notes.map((k) => (k === 'T' ? key : k)))];
+        n++;
+      }
+      line.notes = { ...line.notes, [key]: `viagem em duas partes: carreira ${f.number} de Funchal até Câmara de Lobos e aí transbordo (muda de autocarro) para a carreira ${line.number}, que sai de lá à hora indicada (CL); a hora de chegada do primeiro autocarro é estimada` };
+    }
+  }
   // a column whose second half is another line's bus: this line's trip ends at the hub (the arrival row stays), the other line's own trip goes on from there
   for (const r of rules.cut ?? []) {
     const { line, d, trips } = find(r);

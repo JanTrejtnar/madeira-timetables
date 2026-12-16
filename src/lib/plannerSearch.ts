@@ -184,6 +184,32 @@ function reboard(plan: Plan, pick: (it: Itinerary) => number | null): Plan {
 }
 
 /**
+ * A picked stop counts the stops a few minutes' walk away too (the other side of the road), but a bus that calls at the picked stop itself, a little further on,
+ * takes the traveller to it: "Funchal > Falca" ends at Falca (which has a time), not at "Igreja da Falca" 25 m before it. Only a stop the same bus really calls at
+ * with a time is used; a neighbouring stop of another direction stays as it is.
+ */
+export function alightAtPicked(plan: Plan, base: ReadonlySet<number>, walkOut: ReadonlyMap<number, number> | undefined): Plan {
+  const fix = (it: Itinerary): Itinerary => {
+    const last = it.legs[it.legs.length - 1];
+    if (base.has(last.trip.nodes[last.toPos])) return it;
+    let j = -1;
+    for (let k = last.toPos + 1; k < last.trip.nodes.length; k++) if (base.has(last.trip.nodes[k]) && last.trip.times[k] !== null) { j = k; break; }
+    if (j < 0) return it;
+    const moved = { ...leg(last.trip, last.fromPos, j), walkBefore: last.walkBefore, ...(last.also ? { also: last.also } : {}) };
+    const arrive = moved.arrive;
+    return { ...it, arrive, finish: arrive + (walkOut?.get(last.trip.nodes[j]) ?? 0), legs: [...it.legs.slice(0, -1), moved] };
+  };
+  const once = (list: Itinerary[]) => {
+    const seen = new Set<string>();
+    return list.filter((it) => {
+      const key = it.legs.map((l) => `${tripId(l.trip)}/${l.fromPos}/${l.toPos}`).join('>');
+      return !seen.has(key) && !!seen.add(key);
+    });
+  };
+  return { direct: once(plan.direct.map(fix)), transfers: once(plan.transfers.map(fix)) };
+}
+
+/**
  * The connections from `from` to `to` leaving at `at` (minutes from midnight of the chosen day, may pass 24:00), among `trips`
  * (the day's trips after the type / operator filter). null while a field is empty.
  */
@@ -295,6 +321,11 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
       for (const it of allDirect(trips, farS, farE, at, undefined, undefined, routeGuard(net, farS, farE))) {
         const id = it.legs[0].trip.line.id;
         if (listed.has(id) || it.depart > at + 1440 || !isOwnRide(it)) continue;
+        // a stop that is more than MAX_END_WALK_MIN on foot from the centre is no way to get to the parish (Poiso, 18 km up the mountain in Camacha): not offered at all
+        const centre = wholeEnd ? prefB : prefA;
+        const far = net.nodes[wholeEnd ? it.legs.at(-1)!.trip.nodes[it.legs.at(-1)!.toPos] : it.legs[0].trip.nodes[it.legs[0].fromPos]];
+        const pts = centre ? pointsOf(net, centre) : [];
+        if (pts.length && far?.lat !== undefined && Math.min(...pts.map((pt) => walkTo(pt, far)?.min ?? 0)) > MAX_END_WALK_MIN) continue;
         listed.add(id);
         rest.push(it);
       }
@@ -303,6 +334,7 @@ export function runSearch(net: Network, trips: Trip[], from: Picked, to: Picked,
   }
   // (after the lines that serve the parish only at another stop joined: they too board at a real stop, not at the centre of a settlement)
   if (!from.pt && (cityStart || from.key?.startsWith(PARISH_PREFIX))) found = boardAtRealStop(net, found);
+  if (nb.base && nb.extra?.size) found = alightAtPicked(found, nb.base, walkOut);
   found = splitChanges(net, found);
   const missing = na.place && A.size === 0 ? from.text : nb.place && B.size === 0 ? to.text : null;
   const far = na.widened ? from.text : nb.widened ? to.text : null;

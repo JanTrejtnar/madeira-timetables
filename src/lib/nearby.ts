@@ -1,6 +1,6 @@
 // "Stops near me": nodes of the network within a radius of a GPS position, and the next departures from one of them.
 import type { Line } from '../types';
-import { dirKey, expressSkips, type Network } from './network';
+import { dirKey, expressOffset, expressSkips, type Network } from './network';
 import { isChangeDeparture, nextAtStop, nextDepartures, type Ctx, type Upcoming } from './departures';
 import { toMinutes } from './time';
 import { haversineM } from '../../shared/geo.mjs';
@@ -71,8 +71,9 @@ export function departuresFrom(net: Network, lines: Line[], keyOrNode: { nodeId:
         const own = { ...dir, trips: dir.trips.filter((t) => !t.covered && (!t.change || (t.change.self ? t.change.feederLine === line.id && idx < t.change.tail : idx >= t.change.tail))) };
         for (const next of nextAtStop(own, idx, ctx, 1)) out.push({ line, dirIndex: di, next, estimated: false });
       } else if (dir.isEstimated && dir.stopOffsets) {
-        const off = dir.stopOffsets[idx] ?? 0;
+        const base = dir.stopOffsets[idx] ?? 0;
         for (const u of nextDepartures(dir, ctx, idx > 0 ? 8 : 1).filter((x) => !expressSkips(dir, x.notes, idx, nodes.length) && !isChangeDeparture(x.notes)).slice(0, 1)) {
+          const off = expressOffset(dir, u.notes, base);
           out.push({ line, dirIndex: di, next: idx ? { ...u, t: hhmm((toMinutes(u.t) + off) % 1440), inMin: u.inMin + off } : u, estimated: idx > 0 });
         }
       }

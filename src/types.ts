@@ -5,6 +5,8 @@ export interface Departure {
   notes?: string[];
   /** the number this trip runs under when the line carries several (CAM Santana: 801, 850, 885 …), printed in the "Car." column */
   number?: string;
+  /** a departure of a line that prints only departures and is the second bus of a two-bus journey: the bus of `feeder` runs from the first stop to stop `hub`, the traveller changes there to this line, which leaves at `tailAt` (data/connections.json `departures`) */
+  change?: { feeder: string; feederLine: number; feederDir: number; hub: number; tailAt: string };
 }
 
 export interface Stop {
@@ -52,7 +54,7 @@ export interface Trip {
    * `derived`: the arrival at the hub is not printed (derived). `self`: the first bus is this trip itself (printed up to the hub, `head` = `tail`: a change there to
    * another bus whose departure is not printed, the times after the hub are estimates; SIGA note "T" of lines 96 / 137).
    */
-  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true; self?: true };
+  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true; self?: true; tailAt?: number; headAt?: number };
   /**
    * The column is printed in this table but is really the buses of other lines (SIGA table of line 139: "6 até São Vicente, aí 150 / 250"); the planner and the
    * departure boards use those lines' own trips, the table only shows it (data/connections.json, `covered`).
@@ -100,7 +102,7 @@ export interface Direction {
   extendedBy?: { stop: string; minutes: number; derived: true };
   speedKmh?: number;
   /** departures with one of these notes are express (on the expressway): they call only at the two ends of the direction and at the stops from `fromIdx` on / up to `toIdx` (data/express-rules.json) */
-  express?: { notes: string[]; fromIdx?: number; toIdx?: number };
+  express?: { notes: string[]; fromIdx?: number; toIdx?: number; minutes?: number };
 }
 
 export interface Line {

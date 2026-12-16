@@ -1,5 +1,5 @@
 {
- "_comment": "Departures noted as express (they drive on the expressway) call only at the two ends of the direction and at the stops that `from` / `to` keep (names of stops of the direction: `from` = that stop and every later one, `to` = every stop up to and including that one). Key = line id; dirs = index of the direction. 3006 (555): 'Exp = Expresso (Pela via rápida)'. 84 (129 Camacha): 'E) Expresso / Express - Through the high way': Funchal terminal, then non-stop to Camacha Shopping. 2006 (7 Funchal - Ribeira Brava): E = VIA RÁPIDA (the whole way; the other notes f / g / h are partly on the old road): the terminal of Funchal, then the stops of Ribeira Brava from Calvário R. Brava (the bus leaves the expressway there).",
+ "_comment": "Departures noted as express (they drive on the expressway) call only at the two ends of the direction and at the stops that `from` / `to` keep (names of stops of the direction: `from` = that stop and every later one, `to` = every stop up to and including that one). Key = line id; dirs = index of the direction. 3006 (555): 'Exp = Expresso (Pela via rápida)'. 84 (129 Camacha): 'E) Expresso / Express - Through the high way': Funchal terminal, then non-stop to Camacha Shopping. 2006 (7 Funchal - Ribeira Brava): E = VIA RÁPIDA (the whole way; the other notes f / g / h are partly on the old road): the terminal of Funchal, then non-stop to the terminal Ribeira Brava in `minutes` (35 = the running time Rodoeste prints: Funchal 09:00, Rª Brava 09:35; the offsets of the stopping pattern are rescaled).",
  "lines": {
   "3006": {
    "notes": [
@@ -29,10 +29,12 @@
    ],
    "dirs": {
     "0": {
-     "from": "Calvario R. Brava"
+     "from": "Ribeira Brava",
+    "minutes": 35
     },
     "1": {
-     "to": "Calvario R. Brava"
+     "to": "Ribeira Brava",
+    "minutes": 35
     }
    }
   }

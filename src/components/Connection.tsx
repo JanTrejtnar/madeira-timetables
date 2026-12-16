@@ -17,6 +17,7 @@ import { connectionLink, type Picked } from '../lib/plannerForm';
 import { placeLabel } from '../lib/placeLabel';
 import { sameTrip } from '../lib/trips-store';
 import type { Itinerary, Leg } from '../lib/router';
+import { rodoesteHref } from '../lib/operators';
 import { BackBar, badgeText, LEG_COLORS, LineBadge, MapPin, PrecisionWarning, dirLabel, lineRailCls, pdfHref, type RideEnds, type RideWhen, type Shared } from './common';
 import { Icon } from './Icons';
 
@@ -403,6 +404,12 @@ export function ConnectionDetail({ it, shared, base, onBack, fromPt, toPt, map, 
             <a key={i} href={pdfHref(l.trip.line)} target="_blank" rel="noreferrer" aria-label={`${t('pdfShort')}: ${l.trip.line.number}`} title={`${t('pdfShort')}: ${l.trip.line.number}`} data-testid="open-pdf" className={iconBtn}>
               <Icon name="file" className="size-5" />
               {it.legs.length > 1 && <span className="text-xs">{badgeText(l.trip.line)}</span>}
+            </a>
+          ))}
+          {[...new Map(it.legs.filter((l) => rodoesteHref(l.trip.line)).map((l) => [rodoesteHref(l.trip.line)!, l])).keys()].map((href) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" aria-label={t('rodoestePdf')} title={t('rodoestePdf')} data-testid="open-rodoeste-pdf" className={iconBtn}>
+              <Icon name="file" className="size-5" />
+              <span className="text-xs">R</span>
             </a>
           ))}
       </BackBar>

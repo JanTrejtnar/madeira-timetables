@@ -16,6 +16,10 @@ const PINNED = {
 };
 /** a stop of a planner pattern counts as lying on the drawn route within this distance */
 const ON_ROUTE_M = 400;
+/** a terminal that is only a village centre moves to the planner stop its pattern ends at when that lies within this distance */
+const SNAP_END_M = 1500;
+/** ... or, when the planner stop is named otherwise, only this close */
+const SNAP_NEAR_M = 250;
 /** metres from a point { lat, lon } to a table row [id, lat, lon] */
 const metres = (a, b) => flatMetres(a, { lat: b[1], lon: b[2] });
 const fold = (s) => norm(String(s).replace(/\(.*?\)/g, ' '));
@@ -117,8 +121,19 @@ export function enrichStops(lines, root, report) {
       const codes = reversed ? [...best.stops].reverse() : best.stops;
       const offsets = reversed ? [...best.offsets].reverse().map((o) => best.offsets.at(-1) - o) : best.offsets;
       const mid = codes.slice(1, -1).map((c) => ({ code: c, name: table[c][0], lat: table[c][1], lon: table[c][2], locationPrecision: 'exact' }));
-      d.stops = [a, ...mid, b];
-      d.stopOffsets = offsets;
+      // a terminal that is only the middle of a village (OSM place) is moved to the planner stop the pattern really ends at: the bus does not drive
+      // on to the centroid and back (154 Fontainhas: the road ends 500 m before the place); the printed name stays
+      const snapped = (t, c) => (t.locationPrecision !== 'exact' && (sameName(table[c][0], t.name) ? metres(t, table[c]) <= SNAP_END_M : metres(t, table[c]) <= SNAP_NEAR_M) ? { ...t, code: c, lat: table[c][1], lon: table[c][2], locationPrecision: 'exact' } : t);
+      let stops = [snapped(a, codes[0]), ...mid, snapped(b, codes.at(-1))];
+      let offs = offsets;
+      // the planner lists a terminus as two stops of one name (arrival and departure platform: Aeroporto 68207 + 68209): one stop is enough
+      const pen = stops.length - 2;
+      if (pen > 0 && sameName(stops[pen].name, stops.at(-1).name) && flatMetres(stops[pen], stops.at(-1)) <= 150) {
+        stops.splice(pen, 1);
+        offs = offs.filter((_, i) => i !== pen);
+      }
+      d.stops = stops;
+      d.stopOffsets = offs;
       d.isEstimated = true;
       d.speedKmh = undefined;
       d.stopKm = undefined;
@@ -532,7 +547,7 @@ export function fillAutoStops(lines, root) {
  * Returns the number of directions added.
  */
 const EXTEND_BY_NOTE = {
-  3: { note: 'FG', code: '12927', name: 'Fajã das Galinhas', forward: { from: 'FUNCHAL', to: 'CASTELEJO' }, back: { from: 'CASTELEJO', to: 'FUNCHAL' } },
+  // (none: line 3 "FG" = Fajã das Galinhas came from the Rodoeste site only; the SIGA table ends these trips at Castelejo and the app keeps the printed terminus)
 };
 const ROAD_FACTOR = 1.4;
 const KMH = 20;

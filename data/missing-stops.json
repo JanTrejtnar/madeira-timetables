@@ -3,25 +3,6 @@
   "missing": [],
   "estimated": [
     {
-      "name": "Santa Cruz",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 10,
-      "tripCount": 205,
-      "lines": [
-        "208",
-        "505",
-        "525",
-        "526",
-        "527",
-        "528",
-        "604",
-        "675",
-        "703",
-        "Via Rápida"
-      ]
-    },
-    {
       "name": "Campanário",
       "code": null,
       "status": "name_match",
@@ -53,22 +34,6 @@
         "4",
         "6",
         "8"
-      ]
-    },
-    {
-      "name": "Estreito de Câmara de Lobos",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 7,
-      "tripCount": 145,
-      "lines": [
-        "154",
-        "159",
-        "260",
-        "261",
-        "262",
-        "3",
-        "96"
       ]
     },
     {
@@ -134,6 +99,20 @@
       ]
     },
     {
+      "name": "Vila Baleira",
+      "code": "99800",
+      "status": "name_match",
+      "lineCount": 5,
+      "tripCount": 220,
+      "lines": [
+        "991",
+        "992",
+        "993",
+        "994",
+        "995"
+      ]
+    },
+    {
       "name": "Lugar Baixo",
       "code": null,
       "status": "name_match",
@@ -145,6 +124,20 @@
         "142",
         "146",
         "4"
+      ]
+    },
+    {
+      "name": "Estreito de Câmara de Lobos",
+      "code": "12906",
+      "status": "name_match",
+      "lineCount": 5,
+      "tripCount": 16,
+      "lines": [
+        "154",
+        "159",
+        "260",
+        "261",
+        "262"
       ]
     },
     {
@@ -906,8 +899,8 @@
     },
     {
       "name": "Camacha (Porto Santo)",
-      "code": null,
-      "status": "settlement_center",
+      "code": "99808",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 28,
       "lines": [
@@ -992,6 +985,16 @@
       "tripCount": 23,
       "lines": [
         "993"
+      ]
+    },
+    {
+      "name": "Santa Cruz",
+      "code": "68252",
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 23,
+      "lines": [
+        "604"
       ]
     },
     {
@@ -1212,16 +1215,6 @@
       "tripCount": 9,
       "lines": [
         "528"
-      ]
-    },
-    {
-      "name": "Aeroporto (Porto Santo)",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 8,
-      "lines": [
-        "994"
       ]
     },
     {
@@ -1885,16 +1878,6 @@
       ]
     },
     {
-      "name": "Jardim da Serra",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 2,
-      "lines": [
-        "261"
-      ]
-    },
-    {
       "name": "Lombada ER 222",
       "code": null,
       "status": "manual_osm_match",
@@ -1972,6 +1955,16 @@
       "tripCount": 2,
       "lines": [
         "80"
+      ]
+    },
+    {
+      "name": "Reis Magos",
+      "code": "67970",
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 2,
+      "lines": [
+        "556"
       ]
     },
     {
@@ -2125,6 +2118,16 @@
       ]
     },
     {
+      "name": "Jardim da Serra",
+      "code": "12963",
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 1,
+      "lines": [
+        "261"
+      ]
+    },
+    {
       "name": "Paul Mar",
       "code": null,
       "status": "name_match",
@@ -2165,19 +2168,9 @@
       ]
     },
     {
-      "name": "Fajã das Galinhas",
-      "code": "12927",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 0,
-      "lines": [
-        "3"
-      ]
-    },
-    {
       "name": "Fontainhas",
-      "code": null,
-      "status": "settlement_center",
+      "code": "13014",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 0,
       "lines": [
@@ -2197,7 +2190,7 @@
     {
       "name": "Lugar da Serra",
       "code": null,
-      "status": "settlement_center",
+      "status": "manual_osm_match",
       "lineCount": 1,
       "tripCount": 0,
       "lines": [

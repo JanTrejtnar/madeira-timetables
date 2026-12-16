@@ -363,5 +363,63 @@
       "source": "SIGA table of line 137, note T \"com transbordo em Câmara de Lobos\"; Rodoeste, FUNCHAL TODAS AS SAIDAS: \"137 ... (com transbordo em Cª Lobos)\"",
       "key": "S13"
     }
+  ],
+  "departures": [
+    {
+      "line": 2008,
+      "dir": 0,
+      "hub": "ESTR JOAO Goncalves Zarco",
+      "about": "Line 27 prints only departures (estimated times). Its SIGA column with the note T \"Transbordo em Câmara de Lobos\" and \"CL-hh:mm\" is the second bus: the first bus (the first line the Rodoeste sheet names) runs from Funchal to Câmara de Lobos (the stop of line 27 beside the CL stop of line 137, row `hub`), the 27 leaves there at the printed CL time.",
+      "trips": [
+    {
+      "feeder": { "line": 2016, "dir": 0, "number": "137" },
+      "depart": "20:00",
+      "days": ["weekday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 20:05 \"137 - Estreito via Covão via centro C. Lobos + 27 - Preces e Caldeira (com transbordo em Cª Lobos)\" (SIGA: Funchal 20:00, line 137 20:00 and the 27 column \"T CL-20:30\")"
+    },
+    {
+      "feeder": { "line": 2006, "dir": 0, "number": "7" },
+      "depart": "21:15",
+      "days": ["weekday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 21:15 \"7 - Ribeira Brava + 27 - Caldeira até Preces + 96 - Jardim da Serra (com transbordo em Cª Lobos / no Estreito)\""
+    },
+    {
+      "feeder": { "line": 2006, "dir": 0, "number": "7" },
+      "depart": "22:30",
+      "days": ["weekday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS: 22:30 \"7 - Ribeira Brava + 27 - Caldeira até Preces (com transbordo em Cª Lobos)\""
+    },
+    {
+      "feeder": { "line": 2010, "dir": 0, "number": "96" },
+      "depart": "15:05",
+      "days": ["saturday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS, Saturdays: 15:05 \"96 - Jardim da Serra via Cabo Podão + 27 - Preces e Caldeira (transbordo C.Lobos)\""
+    },
+    {
+      "feeder": { "line": 2010, "dir": 0, "number": "96" },
+      "depart": "21:15",
+      "days": ["saturday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS, Saturdays: 21:15 \"96 - Jardim da Serra via Cabo Podão + 27 - Preces e Caldeira (com transbordo em Cª Lobos)\""
+    },
+    {
+      "feeder": { "line": 2016, "dir": 0, "number": "137" },
+      "depart": "12:05",
+      "days": ["sunday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS, Sundays: 12.05 \"137 - Estreito via Covão via Centro C. Lobos + 27 - Preces e Caldeira (com transbordo em Cª Lobos)\""
+    },
+    {
+      "feeder": { "line": 2010, "dir": 0, "number": "96" },
+      "depart": "15:05",
+      "days": ["sunday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS, Sundays: 15:05 \"96 - Jardim da Serra via Cabo Podão + 27 - Preces e Caldeira (com transbordo em Cª Lobos)\""
+    },
+    {
+      "feeder": { "line": 2010, "dir": 0, "number": "96" },
+      "depart": "21:15",
+      "days": ["sunday"],
+      "source": "Rodoeste, FUNCHAL TODAS AS SAIDAS, Sundays: 21:15 \"96 - Jardim da Serra via Cabo Podão + 27 - Preces e Caldeira (com transbordo em Cª Lobos)\""
+    }
+      ]
+    }
   ]
 }

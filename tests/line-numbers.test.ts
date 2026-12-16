@@ -81,6 +81,10 @@ describe('the real overrides', () => {
     expect(formerNumber(l)).toBe('80');
     expect(l.directions.map((d) => dirLabel(d, l.name))).toEqual(['380 Funchal → Porto Moniz', '381 Porto Moniz → Funchal']);
   });
+  it('a name is no former number: line 500 stays "Aerobus", not "formerly Aerobus"', () => {
+    expect(formerNumber({ number: '500', oldNumber: 'Aerobus' } as never)).toBeNull();
+    expect(formerNumber({ number: '80', newNumber: '380', oldNumber: '80' } as never)).toBe('80');
+  });
   it('lines that already have a new number in SIGA\'s index are untouched', () => {
     const l = applied.find((x) => x.number === '503')!;
     expect(l.newNumbers).toBeUndefined();

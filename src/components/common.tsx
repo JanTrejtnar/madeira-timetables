@@ -1,3 +1,4 @@
+import { sortNoteCodes } from '../lib/notes';
 import { useRef, useState, type ReactNode } from 'react';
 import { assetUrl } from '../data';
 import { useT } from '../i18n';
@@ -12,6 +13,7 @@ import type { Ctx } from '../lib/departures';
 import { googleMapsUrl, mapyCzUrl } from '../lib/maps';
 import { isApproxPosition } from '../lib/precision';
 import { lineNumberLabel } from '../lib/lineNumber';
+import { rodoesteHref } from '../lib/operators';
 import type { Direction, Line, MapLayer, Stop } from '../types';
 import { Icon, type IconName } from './Icons';
 
@@ -150,6 +152,11 @@ export function PdfButton({ line, big = false }: { line: Line; big?: boolean }) 
         <Icon name="file" className="size-4" />
         {t('showPdf')}
       </a>
+      {rodoesteHref(line) && (
+        <a href={rodoesteHref(line)!} target="_blank" rel="noreferrer" data-testid="open-rodoeste-pdf" className="px-1 text-xs text-slate-500 underline-offset-2 hover:underline">
+          {t('rodoestePdf')}
+        </a>
+      )}
       {line.pdfLocal && (
         <a href={line.pdfUrl} target="_blank" rel="noreferrer" className="px-1 text-xs text-slate-500 underline-offset-2 hover:underline">
           {t('openOriginal')}
@@ -291,14 +298,14 @@ export function Times({ list, t }: { list: Upcoming[]; t: ReturnType<typeof useT
       <span className="flex items-baseline gap-2">
         <span className="text-xl font-semibold tabular-nums">
           {first.t}
-          {first.notes?.length ? <sup className="ml-0.5 text-xs font-normal text-slate-500">{first.notes.join(',')}</sup> : null}
+          {first.notes?.length ? <sup className="ml-0.5 text-xs font-normal text-slate-500">{sortNoteCodes(first.notes).join(',')}</sup> : null}
         </span>
         <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">{relative(first, t)}</span>
       </span>
       {rest.map((u, i) => (
         <span key={i} className="text-sm tabular-nums text-slate-500 dark:text-slate-400">
           {u.t}
-          {u.notes?.length ? <sup className="ml-0.5 text-xs">{u.notes.join(',')}</sup> : null}
+          {u.notes?.length ? <sup className="ml-0.5 text-xs">{sortNoteCodes(u.notes).join(',')}</sup> : null}
         </span>
       ))}
     </span>

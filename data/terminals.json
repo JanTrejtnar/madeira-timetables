@@ -23,7 +23,7 @@
     "ribeira brava": { "name": "Ribeira Brava", "lat": 32.67319107416557, "lon": -17.06428240057993, "lines": ["221", "7", "220", "127"], "precision": "exact", "label": "Ribeira Brava, position measured on site and given by the maintainer (the same as the override of the stop Ribeira Brava / Rª Brava in stop-overrides.json)" },
     "furna": { "name": "Furna", "lat": 32.705894, "lon": -17.045453, "lines": ["221"], "auto": true, "label": "OSM place Furna, within 12 km of the other end of the line / its municipality" },
     "serra agua": { "name": "Serra de Água", "lat": 32.726705, "lon": -17.028485, "lines": ["220"], "auto": true, "precision": "exact", "label": "OSM bus stop Serra de Água (node 13342722997), within 12 km of the other end of the line / its municipality" },
-    "lugar da serra": { "name": "Lugar da Serra", "lat": 32.69519, "lon": -17.018519, "lines": ["127"], "auto": true, "label": "OSM place Lugar da Serra, within 12 km of the other end of the line / its municipality" },
+    "lugar da serra": { "name": "Lugar da Serra", "lat": 32.6953486, "lon": -17.0170274, "lines": ["127"], "precision": "manual_osm_match", "label": "Position of the stop Lugar da Serra given by the maintainer (32.6953486, -17.0170274; map reading, not an official operator position); before it was the OSM place centre" },
     "boa morte": { "name": "Boa Morte", "lat": 32.680082, "lon": -17.044092, "lines": ["127", "228"], "auto": true, "precision": "exact", "label": "OSM bus stop Boa Morte (node 13320061809), within 12 km of the other end of the line / its municipality" },
     "sao joao": { "name": "São João", "lat": 32.674708, "lon": -17.04984, "lines": ["127"], "auto": true, "label": "OSM place São João, within 12 km of the other end of the line / its municipality" },
     "preces caldeira": { "name": "Preces - Caldeira", "lat": 32.653563, "lon": -16.984998, "lines": ["27"], "precision": "exact", "label": "Rotunda do Rancho (Preces - Caldeira), SIGA planner stop \"R João Hemógenes Barros\": the end of every planner route 270 / 271 / 272 of line 27" },
@@ -41,8 +41,8 @@
     "jardim da serra": { "name": "Jardim da Serra", "lat": 32.685377, "lon": -16.989312, "lines": ["261"], "auto": true, "label": "OSM place Jardim da Serra, within 12 km of the other end of the line / its municipality" },
     "paul do mar": { "name": "Paúl do Mar", "lat": 32.754456, "lon": -17.226763, "lines": ["263"], "auto": true, "label": "OSM place Paul do Mar, within 12 km of the other end of the line / its municipality" },
     "aeroporto": [
-      { "name": "Aeroporto", "lat": 32.689369, "lon": -16.781723, "lines": ["500"], "auto": true, "precision": "exact", "label": "OSM bus stop (name starts with it) Aeroporto-Zona 25 (node 6467000421), within 25 km of the other end of the line / its municipality" },
-      { "name": "Aeroporto (Porto Santo)", "lat": 33.073628, "lon": -16.348155, "lines": ["994"], "label": "OSM aerodrome Aeroporto do Porto Santo (Nominatim); the platform is not known" }
+      { "name": "Aeroporto", "lat": 32.693175, "lon": -16.775315, "lines": ["500"], "precision": "exact", "label": "SIGA planner stop \"Aeroporto\" 68209 (start and end of the planner route 500 Aerobus)" },
+      { "name": "Aeroporto do Porto Santo", "lat": 33.07065, "lon": -16.345161, "lines": ["994"], "precision": "exact", "label": "SIGA planner stop \"Aeroporto do Porto Santo\" 98000 (start and end of the planner routes 994 AI / AV)" }
     ],
     "centro": { "name": "Vila Baleira", "lat": 33.059233, "lon": -16.333711, "lines": ["991", "992", "993", "994", "995"], "auto": true, "label": "OSM place Vila Baleira, within 12 km of the other end of the line / its municipality" },
     "camacha": { "name": "Camacha (Porto Santo)", "lat": 33.086968, "lon": -16.342266, "lines": ["991"], "auto": true, "label": "OSM place Camacha, within 12 km of the other end of the line / its municipality" },

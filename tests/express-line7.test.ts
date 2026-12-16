@@ -14,8 +14,8 @@ describe.skipIf(!existsSync(file))('line 7 express departures (real data)', () =
       expect(dir.express?.notes, `dir ${di}`).toEqual(['E']);
       const n = dir.stops.length;
       const kept = dir.stops.filter((_, i) => !expressSkips(dir, ['E'], i, n)).length;
-      expect(kept, `dir ${di}`).toBeGreaterThan(2);
-      expect(kept, `dir ${di}`).toBeLessThan(15);
+      expect(kept, `dir ${di}`).toBe(2);
+      
       expect(expressSkips(dir, [], Math.floor(n / 2), n), 'a stopping departure keeps every stop').toBe(false);
       expect(expressSkips(dir, ['E'], Math.floor(n / 2), n), 'an express one skips the middle').toBe(true);
     }
@@ -27,8 +27,21 @@ describe.skipIf(!existsSync(file))('line 7 express departures (real data)', () =
     const e = trips.filter((t) => t.notes?.includes('E'));
     const stopping = trips.filter((t) => !t.notes?.includes('E'));
     expect(e.length).toBeGreaterThan(3);
-    for (const t of e) expect(calls(t)).toBeLessThan(15);
+    for (const t of e) expect(calls(t)).toBe(2);
     expect(Math.max(...stopping.map(calls))).toBeGreaterThan(50);
+  });
+  it('an E bus takes 35 min Funchal > Ribeira Brava (as printed by Rodoeste), a stopping one clearly longer', () => {
+    const net = buildNetwork(data.lines);
+    for (const dirIndex of [0, 1]) {
+      const trips = servicesFor(net, data.lines, { y: 2026, m: 12, d: 14 }, true, ['Funchal']).filter((t) => t.line.id === 2006 && t.dirIndex === dirIndex);
+      const span = (t: (typeof trips)[number]) => { const ts = t.times.filter((x): x is number => x !== null); return ts[ts.length - 1] - ts[0]; };
+      const e = trips.filter((t) => t.notes?.includes('E'));
+      expect(e.length, `dir ${dirIndex}`).toBeGreaterThan(0);
+      for (const t of e) expect(span(t), `dir ${dirIndex}`).toBe(35);
+      const stopping = trips.filter((x) => !x.notes?.includes('E')).map(span);
+      expect(Math.min(...stopping), `dir ${dirIndex}`).toBeGreaterThan(35);
+      expect(Math.max(...stopping), `dir ${dirIndex}`).toBeGreaterThanOrEqual(60);
+    }
   });
   it('the expressway road of the skipped stretch is stored for both directions', () => {
     const via = JSON.parse(readFileSync('data/via-routes.json', 'utf8')) as { routes: Record<string, unknown> };

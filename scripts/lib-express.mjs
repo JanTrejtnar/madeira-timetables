@@ -15,7 +15,7 @@ export function applyExpressRules(lines, rules) {
         if (i < 0) throw new Error(`express rule: line ${id} direction ${di} has no stop "${name}"`);
         return i;
       };
-      d.express = { notes: rule.notes, ...(cfg.from ? { fromIdx: at(cfg.from) } : {}), ...(cfg.to ? { toIdx: at(cfg.to) } : {}) };
+      d.express = { notes: rule.notes, ...(cfg.from ? { fromIdx: at(cfg.from) } : {}), ...(cfg.to ? { toIdx: at(cfg.to) } : {}), ...(cfg.minutes ? { minutes: cfg.minutes } : {}) };
       n++;
     }
   }

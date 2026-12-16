@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PARISH_PREFIX, buildNetwork, nearbyStopNodes, nodeIdsOfKeys, servicesFor } from '../src/lib/network';
-import { runSearch } from '../src/lib/plannerSearch';
+import { MAX_END_WALK_MIN, runSearch } from '../src/lib/plannerSearch';
+import { walkTo } from '../src/lib/walk';
+import { parishCentre } from '../src/lib/network';
 import { fromWire, toWire } from '../src/lib/searchWire';
 import { direct as allDirect, routeGuard } from '../src/lib/router';
 import type { Dataset } from '../src/types';
@@ -43,14 +45,29 @@ describe.skipIf(!existsSync(file))('a whole parish: the centre first, the rest o
     const near = nearbyStopNodes(net, hub, 3);
     const from = new Set([...hub, ...near.keys()]);
     const to = new Set(net.nodes.filter((n) => n.par === name && n.muni !== 'Funchal').map((n) => n.id));
+    const centrePts = [...parishCentre(net, `${PARISH_PREFIX}${name}`)].map((id) => net.nodes[id]).filter((n) => n.lat !== undefined);
+    // a stop farther than MAX_END_WALK_MIN on foot from the centre is no way to get to the parish (Poiso in Camacha): it is not listed on purpose
+    const tooFar = (nodeId: number) => centrePts.length > 0 && Math.min(...centrePts.map((c) => walkTo({ lat: c.lat as number, lon: c.lon as number }, net.nodes[nodeId])?.min ?? 0)) > MAX_END_WALK_MIN;
     const lost: string[] = [];
     for (const it of allDirect(trips, from, to, 9 * 60, new Map(near), undefined, routeGuard(net, from, to))) {
       const first = it.legs[0];
       if (first.trip.change && first.fromPos < first.trip.change.tail) continue; // the first bus of a two-bus column is a change
+      if (tooFar(first.trip.nodes[first.toPos])) continue;
       if (it.depart <= 9 * 60 + 1440 && !listed.has(first.trip.line.id)) lost.push(`${name}: line ${first.trip.line.number}`);
     }
     expect([...new Set(lost)]).toEqual([]);
   }, 60000);
+
+  it('Camacha: no stop of the rest is more than 45 min on foot from the centre (no Poiso, 18 km up the mountain)', () => {
+    const r = runSearch(net, trips, funchal as never, parish('Camacha') as never, 9 * 60, false)!;
+    const centre = [...parishCentre(net, `${PARISH_PREFIX}Camacha`)].map((id) => net.nodes[id]).filter((n) => n.lat !== undefined);
+    for (const it of r.rest?.itins ?? []) {
+      const l = it.legs[it.legs.length - 1];
+      const stop = net.nodes[l.trip.nodes[l.toPos]];
+      expect(Math.min(...centre.map((c) => walkTo({ lat: c.lat as number, lon: c.lon as number }, stop)?.min ?? 0)), stop.name).toBeLessThanOrEqual(MAX_END_WALK_MIN);
+      expect(stop.name).not.toMatch(/poiso/i);
+    }
+  });
 
   it('the rest survives the Web Worker wire (line and direction objects are put back)', () => {
     const r = runSearch(net, trips, funchal as never, parish('Arco de São Jorge') as never, 9 * 60, false)!;

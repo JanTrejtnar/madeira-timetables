@@ -292,3 +292,11 @@ export function variantLabel(variant: string, lang: Lang): string {
   }
   return translateNote(variant, lang);
 }
+
+/** Legend codes in reading order: the letters a, b, c … (case ignored) first, then the longer codes in the order they came in. */
+export function sortNoteCodes<T extends string | [string, ...unknown[]]>(items: readonly T[]): T[] {
+  const key = (x: T) => (typeof x === 'string' ? x : x[0]);
+  const letter = (x: T) => /^[a-z]$/i.test(key(x));
+  const letters = items.filter(letter).sort((a, b) => key(a).toLowerCase().localeCompare(key(b).toLowerCase()) || key(a).localeCompare(key(b)));
+  return [...letters, ...items.filter((x) => !letter(x))];
+}

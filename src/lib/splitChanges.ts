@@ -11,7 +11,7 @@ export function splitChanges(net: Network, plan: Plan): Plan {
   const split = (it: Itinerary): Itinerary | null => {
     const first = it.legs[0];
     const ch = first.trip.change;
-    if (ch?.self && first.fromPos >= ch.tail) return null; // boarding at or after the hub: the time of that second bus is not printed, it is no departure
+    if (ch?.self && ch.tailAt === undefined && first.fromPos >= ch.tail) return null; // boarding at or after the hub: the time of that second bus is not printed, it is no departure
     if (!ch || first.fromPos >= ch.tail) return it;
     if (ch.self) {
       // the trip is the first bus itself (SIGA note T of lines 96 / 137): printed to the hub, a change there to a bus whose departure is not printed, the times after it are estimates
@@ -19,8 +19,9 @@ export function splitChanges(net: Network, plan: Plan): Plan {
       const foreign = ch.feederLine !== first.trip.line.id ? net.lineById.get(ch.feederLine) : undefined;
       const asFeeder = (to: number) => leg(foreign ? { ...first.trip, line: foreign, dirIndex: ch.feederDir } : first.trip, first.fromPos, to);
       if (first.toPos <= ch.head) return foreign ? foreign.directions.some((d) => d.trips?.length) ? null : { ...it, legs: [{ ...asFeeder(first.toPos), walkBefore: first.walkBefore }, ...it.legs.slice(1)] } : it; // a ride to the hub (or short of it) is just the first bus
-      const headLeg = asFeeder(ch.head);
-      const tailLeg = { ...leg(first.trip, ch.tail, first.toPos), departEstimated: true, walkBefore: 0 };
+      // a departure-only line (27): the second bus leaves at its printed time (`tailAt`), the first one arrives a few minutes before it (`headAt`, an estimate)
+      const headLeg = ch.headAt === undefined ? asFeeder(ch.head) : { ...asFeeder(ch.head), arrive: ch.headAt, arriveEstimated: true };
+      const tailLeg = { ...leg(first.trip, ch.tail, first.toPos), departEstimated: ch.tailAt === undefined, walkBefore: 0 };
       const legs = [{ ...headLeg, walkBefore: first.walkBefore }, tailLeg, ...it.legs.slice(1)];
       return legs.length > 3 ? null : { ...it, legs };
     }

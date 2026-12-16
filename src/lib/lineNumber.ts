@@ -11,7 +11,8 @@ export const lineNumberLabel = (line: Pick<Line, 'number' | 'newNumber' | 'newNu
 
 /** The old number worth showing as "formerly …": only when it differs from what the line is called now. */
 export function formerNumber(line: Pick<Line, 'number' | 'newNumber' | 'newNumbers' | 'oldNumber'>): string | null {
-  if (!line.oldNumber) return null;
+  // only a number: the airport line 500 is still "Aerobus" (a name, not a former number)
+  if (!line.oldNumber || !/^\d+[a-z]?$/i.test(line.oldNumber)) return null;
   const now = lineNumbers(line);
   if (line.newNumbers?.length) return now.includes(line.oldNumber) ? null : line.oldNumber;
   return line.newNumber && line.oldNumber !== String(Number(line.newNumber)) ? line.oldNumber : null;

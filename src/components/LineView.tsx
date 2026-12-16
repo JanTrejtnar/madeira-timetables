@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useT, type Key } from '../i18n';
 import { scrollBehavior } from '../lib/motion';
 import { stopLabel, withoutPole } from '../lib/text';
-import { expressSkips, sameCall } from '../lib/network';
+import { expressOffset, expressSkips, sameCall } from '../lib/network';
 import { hasGps } from '../lib/precision';
 import { dayKeysOf, keysFor, listFor, timesAtStop, withMinutes, type Timed } from '../lib/departures';
 import { fmtMinutes, toMinutes } from '../lib/time';
@@ -29,7 +29,7 @@ function defaultDay(types: DayType[], shared: Shared): DayType | undefined {
   return (type && types.includes(type) ? type : undefined) ?? types[0];
 }
 
-import { translateNote, variantLabel } from '../lib/notes';
+import { sortNoteCodes, translateNote, variantLabel } from '../lib/notes';
 import { formerNumber, lineNumberLabel, lineNumbers } from '../lib/lineNumber';
 
 const NOTE_SCHOOL_ONLY = 'Apenas no período escolar';
@@ -270,7 +270,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
     if (!dir || !sel) return [];
     return dir.stops.map((_, i) => {
       if (sel.trip) return sel.trip.times[i] ?? null;
-      if (hasOffsets) return i === 0 ? sel.t : expressSkips(dir, sel.notes, i, dir.stops.length) ? null : fmtMinutes(sel.minutes + (dir.stopOffsets?.[i] ?? 0));
+      if (hasOffsets) return i === 0 ? sel.t : expressSkips(dir, sel.notes, i, dir.stops.length) ? null : fmtMinutes(sel.minutes + expressOffset(dir, sel.notes, dir.stopOffsets?.[i] ?? 0));
       return i === 0 ? sel.t : null;
     });
   }, [dir, sel, hasOffsets]);
@@ -432,7 +432,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
     }
     return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
   })();
-  const legendCodes = (notes?: readonly string[]) => (notes ?? []).filter((k) => k in line.notes && k.length <= 3);
+  const legendCodes = (notes?: readonly string[]) => sortNoteCodes((notes ?? []).filter((k) => k in line.notes && k.length <= 3));
   const isFree = (k: string) => !(k in line.notes) || k.length > 3;
   const hasFreeNote = (notes?: readonly string[]) => (notes ?? []).some(isFree);
   // mark at the time for free text of a trip. "via ..." only names the route (shown with the selected trip) and gets no mark; the mark is
@@ -786,7 +786,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
             </p>
           )}
           <ul className="space-y-1 px-1 text-sm">
-            {Object.entries(line.notes).map(([k, v]) => {
+            {sortNoteCodes(Object.entries(line.notes)).map(([k, v]) => {
               const on = selNotes.includes(k) || selMarks.includes(k);
               const dim = (selNotes.length > 0 || selMarks.length > 0) && !on;
               return (

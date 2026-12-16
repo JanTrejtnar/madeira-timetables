@@ -184,7 +184,7 @@ export interface Trip {
    * The printed column is two buses (data/connections.json): the bus of another line runs from the first stop to row `head`, the traveller changes there to this
    * line, which leaves from row `tail` (rows of `nodes` / `times`). The search finds it as one ride and `splitChanges` (plannerSearch.ts) turns it into two legs.
    */
-  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true; self?: true };
+  change?: { feeder: string; feederLine: number; feederDir: number; feederTo: number; head: number; tail: number; derived?: true; self?: true; tailAt?: number; headAt?: number };
 }
 
 function tripsOfDirection(
@@ -230,10 +230,10 @@ function tripsOfDirection(
           ea.push(true);
         });
       });
-      out.push({ line, dirIndex, dir, nodes: ns, stops: st, times: ts, estimated, ...(printed ? { estAt: ea } : {}), ...(notes ? { notes } : {}), ...(change ? { change: { ...change, head: rowAt[change.head], tail: rowAt[change.tail] } } : {}) });
+      out.push({ line, dirIndex, dir, nodes: ns, stops: st, times: ts, estimated, ...(printed ? { estAt: ea } : {}), ...(notes ? { notes } : {}), ...(change ? { change: { ...change, head: rowAt[change.head], tail: rowAt[change.tail], ...(change.tailAt !== undefined ? { tailAt: change.tailAt + shift, headAt: (change.headAt ?? 0) + shift } : {}) } } : {}) });
       return;
     }
-    out.push({ line, dirIndex, dir, nodes, times: shifted, estimated, ...(printed ? { estAt: shifted.map((_, i) => !printed.has(i)) } : {}), ...(notes ? { notes } : {}), ...(change ? { change } : {}) });
+    out.push({ line, dirIndex, dir, nodes, times: shifted, estimated, ...(printed ? { estAt: shifted.map((_, i) => !printed.has(i)) } : {}), ...(notes ? { notes } : {}), ...(change ? { change: change.tailAt !== undefined ? { ...change, tailAt: change.tailAt + shift, headAt: (change.headAt ?? 0) + shift } : change } : {}) });
   };
   if (dir.trips?.length) {
     const keys = keysFor(type, school);
@@ -245,7 +245,22 @@ function tripsOfDirection(
     }
   } else if (dir.stopOffsets && dir.stopOffsets.length === nodes.length) {
     for (const dep of withMinutes(listFor(dir, type, school))) {
-      push(dir.stopOffsets.map((o, i, a) => (expressSkips(dir, dep.notes, i, a.length) ? null : dep.minutes + o)), true, dep.notes);
+      const ch = dep.change;
+      if (ch) {
+        // the second bus of a two-bus journey (27 after 137 / 7 / 96): the time of the stop where the buses meet is the printed departure of this line's bus; the first bus arrives there a few minutes earlier (`headAt`, estimate)
+        const hubO = dir.stopOffsets[ch.hub] ?? 0;
+        let delta = toMinutes(ch.tailAt) - toMinutes(dep.t);
+        if (delta < 0) delta += 1440;
+        const tailAt = dep.minutes + delta;
+        push(
+          dir.stopOffsets.map((o, i) => (i < ch.hub ? dep.minutes + o : tailAt + (o - hubO))),
+          true,
+          dep.notes,
+          { feeder: ch.feeder, feederLine: ch.feederLine, feederDir: ch.feederDir, feederTo: ch.hub, head: ch.hub, tail: ch.hub, self: true, tailAt, headAt: dep.minutes + hubO },
+        );
+        continue;
+      }
+      push(dir.stopOffsets.map((o, i, a) => (expressSkips(dir, dep.notes, i, a.length) ? null : dep.minutes + expressOffset(dir, dep.notes, o))), true, dep.notes);
     }
   }
 }
@@ -258,6 +273,14 @@ export const expressSkips = (dir: Direction, notes: string[] | undefined, i: num
   const e = dir.express;
   if (!e || !notes?.some((k) => e.notes.includes(k)) || i <= 0 || i >= n - 1) return false;
   return !((e.fromIdx !== undefined && i >= e.fromIdx) || (e.toIdx !== undefined && i <= e.toIdx));
+};
+
+/** Running time of an express departure at a stop: the offsets of the stopping pattern scaled to the express running time of the rule (`Direction.express.minutes`), e.g. line 7 Funchal - Ribeira Brava 35 min on the expressway instead of 75 on the old road. */
+export const expressOffset = (dir: Direction, notes: string[] | undefined, o: number): number => {
+  const e = dir.express;
+  const last = dir.stopOffsets?.at(-1);
+  if (!e?.minutes || !last || !notes?.some((k) => e.notes.includes(k))) return o;
+  return Math.round((o * e.minutes) / last);
 };
 
 /** Stops of a trip, aligned with `trip.nodes` / `trip.times` (the direction's stops plus the "Via" places the trip calls at). */
