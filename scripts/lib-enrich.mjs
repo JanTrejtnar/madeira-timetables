@@ -13,6 +13,9 @@ const FAR_M = 4500;
 const PINNED = {
   // [a name of the direction's ends, first stop code, last stop code] (in the direction of travel)
   201: [['vargem', '01705', '10011'], ['vargem', '10004', '01705'], ['frades', '01705', '13078'], ['frades', '13105', '01705']],
+  // 154 on Sundays: Estreito 09:15 > Fontainhas runs "Estreito C.Lobos - Fontaínhas", Fontainhas 06:00 > Estreito runs "Fontaínhas - Estreito C.Lobos via Francelheira" (the planner's times equal the printed ones)
+  // (both Fontainhas > Estreito patterns end at the same stops, so a pin may name the planner route too)
+  154: [['estreito', '12906', '13014', 'Estreito C.Lobos - Fontaínhas'], ['estreito', '13015', '12906', 'Fontaínhas - Estreito C.Lobos via Francelheira']],
 };
 /** a stop of a planner pattern counts as lying on the drawn route within this distance */
 const ON_ROUTE_M = 400;
@@ -34,7 +37,7 @@ const sameName = (x, y) => {
 const EXTRA_KEYS = { 27: ['270', '271', '272'] };
 /** Planner route numbers a line may be listed under: its own, the 2026 one, and the 200-series number of a one-digit Rodoeste line (3 <-> 203) and 154 -> 254. */
 const keysOf = (line) =>
-  [...new Set([...(PINNED[line.number] ? ['236'] : []), ...(EXTRA_KEYS[line.number] ?? []), line.number, line.newNumber, +line.number < 100 ? String(200 + +line.number) : null, /^2\d\d$/.test(line.number) ? String(+line.number - 200) : null].filter(Boolean))];
+  [...new Set([...(line.number === '201' ? ['236'] : []), ...(EXTRA_KEYS[line.number] ?? []), line.number, line.newNumber, +line.number < 100 ? String(200 + +line.number) : null, /^2\d\d$/.test(line.number) ? String(+line.number - 200) : null].filter(Boolean))];
 
 /** Share of the pattern's stops that lie within ON_ROUTE_M of the polyline. */
 function onRoute(poly, codes, table) {
@@ -85,7 +88,7 @@ export function pickPattern(l, d, poly, byLine, table) {
   const pins = PINNED[l.number];
   if (pins) {
     const end = (c) => (c.reversed ? [c.p.stops.at(-1), c.p.stops[0]] : [c.p.stops[0], c.p.stops.at(-1)]);
-    const pinned = ok.filter((c) => pins.some(([n, f, t]) => fold(d.from + ' ' + d.to).includes(n) && end(c)[0] === f && end(c)[1] === t));
+    const pinned = ok.filter((c) => pins.some(([n, f, t, route]) => fold(d.from + ' ' + d.to).includes(n) && end(c)[0] === f && end(c)[1] === t && (!route || c.p.route === route)));
     if (pinned.length) ok.splice(0, ok.length, ...pinned);
   }
   // the main variant (most daily trips) wins over one-off school or combined runs; a forward pattern is preferred over a flipped one
@@ -174,7 +177,7 @@ export function addPlannerDepartures(lines, root) {
   for (const l of lines) {
     for (const d of l.directions) {
       // a direction without printed times is filled; on the lines listed in PINNED (201) the planner trips are added to the printed ones
-      if (d.enrichedFrom !== 'siga-planner' || (!PINNED[l.number] && Object.values(d.departures).some((v) => v?.length))) continue;
+      if (d.enrichedFrom !== 'siga-planner' || (l.number !== '201' && Object.values(d.departures).some((v) => v?.length))) continue;
       patterns ??= JSON.parse(readFileSync(file, 'utf8')).routes.flatMap((r) => r.patterns ?? []);
       // the pattern whose stop codes are the ones given to the direction (terminals aside)
       const mid = d.stops.slice(1, -1).map((s) => s.code).join(',');

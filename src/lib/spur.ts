@@ -12,7 +12,12 @@ export interface TripStopPt {
 }
 
 const M_LON = M_PER_DEG_LON_EQ * MADEIRA_COS;
-const dist = (a: Pt, b: Pt) => Math.hypot((a[0] - b[0]) * M_PER_DEG_LAT, (a[1] - b[1]) * M_LON);
+// Math.sqrt of the squares, not Math.hypot: this runs in the innermost loops of spurAround (hypot is several times slower)
+const dist = (a: Pt, b: Pt) => {
+  const dy = (a[0] - b[0]) * M_PER_DEG_LAT;
+  const dx = (a[1] - b[1]) * M_LON;
+  return Math.sqrt(dy * dy + dx * dx);
+};
 
 /** the road comes back to within this distance of the junction: out and back on one road */
 const JUNCTION_M = 25;
