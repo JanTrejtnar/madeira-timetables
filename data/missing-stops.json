@@ -908,16 +908,6 @@
       ]
     },
     {
-      "name": "Funchal",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 27,
-      "lines": [
-        "503"
-      ]
-    },
-    {
       "name": "Lombo Faias",
       "code": null,
       "status": "interpolated_road_point",
@@ -985,16 +975,6 @@
       "tripCount": 23,
       "lines": [
         "993"
-      ]
-    },
-    {
-      "name": "Santa Cruz",
-      "code": "68252",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 23,
-      "lines": [
-        "604"
       ]
     },
     {
@@ -1138,6 +1118,16 @@
       ]
     },
     {
+      "name": "Funchal",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 1,
+      "tripCount": 13,
+      "lines": [
+        "503"
+      ]
+    },
+    {
       "name": "Miradouro (Jangão)",
       "code": null,
       "status": "manual_osm_match",
@@ -1145,6 +1135,16 @@
       "tripCount": 13,
       "lines": [
         "4"
+      ]
+    },
+    {
+      "name": "Santa Cruz",
+      "code": "68252",
+      "status": "name_match",
+      "lineCount": 1,
+      "tripCount": 13,
+      "lines": [
+        "604"
       ]
     },
     {

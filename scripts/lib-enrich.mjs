@@ -252,6 +252,25 @@ const SPLIT_BY_NOTE = {
     CENTRO: [{ note: 'e', route: 'Serra de ForaEI', to: 'Porto dos Frades' }],
     'SERRA DE FORA': [{ note: 'e', route: 'Serra de ForaEV', from: 'Porto dos Frades', to: 'Centro' }],
   },
+  // 503 Boqueirão: "a" = De/Até Camacha (BI / BV; 16:30 with "c" is CI / CV, via Bairro Nogueira), "b" = via Ribeiro Serrão (AI / AV), "c" = via Bairro Nogueira (DI)
+  503: {
+    FUNCHAL: [
+      { note: 'a', route: 'BoqueirãoBI', to: 'Camacha Shopping' },
+      { note: 'a', route: 'BoqueirãoCI', to: 'Camacha Shopping', variant: 'De/Até Camacha, Via Bairro Nogueira' },
+      { note: 'b', route: 'BoqueirãoAI', to: 'Fonte Almocreves' },
+      { note: 'c', route: 'BoqueirãoDI', to: 'Fonte Almocreves' },
+    ],
+    'FONTE ALMOCREVES': [
+      { note: 'a', route: 'BoqueirãoBV', from: 'Camacha', to: 'Funchal' },
+      { note: 'a', route: 'BoqueirãoCV', from: 'Camacha', to: 'Funchal', variant: 'De/Até Camacha, Via Bairro Nogueira' },
+      { note: 'b', route: 'BoqueirãoAV', to: 'Funchal' },
+    ],
+  },
+  // 604 Camacha / Santa Cruz: "a" = via Ribeiro Serrão (AI / AV)
+  604: {
+    'CAMACHA SHOPPING': [{ note: 'a', route: 'Camacha / Sta CruzAI', to: 'Santa Cruz' }],
+    'SANTA CRUZ': [{ note: 'a', route: 'Camacha / Sta CruzAV', to: 'Camacha Shopping' }],
+  },
   993: {
     CENTRO: [{ note: 'a', route: 'Campo de CimaEI', to: 'R da Ponta' }],
     'CAMPO DE CIMA': [{ note: 'a', route: 'Campo de CimaEV', from: 'R da Ponta', to: 'Centro' }],

@@ -1,0 +1,105 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildNetwork, resolveNodes, servicesFor } from '../src/lib/network';
+import { plan } from '../src/lib/router';
+import type { Dataset, Direction } from '../src/types';
+
+const file = 'public/data/schedules.json';
+const times = (d: Direction, day: 'weekday_school' | 'weekday_holiday' | 'saturday' | 'sunday') => (d.departures[day] ?? []).map((x) => x.t);
+
+/** Lines 503 and 604 print a note ("De/Até Camacha", "Via Ribeiro Serrão", "Via Bairro Nogueira"): such a trip runs another planner pattern than the main one. */
+describe.skipIf(!existsSync(file))('503 and 604: trips with a route note have their own direction', () => {
+  const ds = JSON.parse(readFileSync(file, 'utf8')) as Dataset;
+  const line = (n: string) => ds.lines.find((l) => l.number === n)!;
+  const byVariant = (n: string, v: string | null, from: RegExp, to: RegExp) =>
+    line(n).directions.find((d) => (d.variant ?? null) === v && from.test(d.from) && to.test(d.to))!;
+  const net = buildNetwork(ds.lines);
+  const trips = servicesFor(net, ds.lines, { y: 2026, m: 10, d: 23 } as never, true, ['Funchal']);
+  const direct = (a: string, b: string, at: number) => plan(net, trips, resolveNodes(net, a), resolveNodes(net, b), at).direct;
+  const noted = (d: Direction) => Object.values(d.departures).flat().filter((x) => x?.notes?.length);
+
+  it('503: the main directions keep only the plain trips, the noted ones moved to their own directions', () => {
+    const main0 = byVariant('503', null, /funchal/i, /fonte/i);
+    const main1 = byVariant('503', null, /fonte/i, /funchal/i);
+    expect(times(main0, 'weekday_school')).toEqual(['12:30', '15:30']);
+    expect(times(main1, 'weekday_school')).toEqual(['07:20', '13:45']);
+    expect(noted(main0)).toHaveLength(0);
+    expect(noted(main1)).toHaveLength(0);
+  });
+  it('503: "De/Até Camacha" trips run from / to Camacha, not to Fonte Almocreves', () => {
+    const toCamacha = byVariant('503', 'De/Até Camacha', /funchal/i, /camacha/i);
+    expect(times(toCamacha, 'weekday_school')).toEqual(['09:45']);
+    expect(toCamacha.stops.at(-1)!.name).toBe('Camacha Shopping');
+    const viaNogueira = byVariant('503', 'De/Até Camacha, Via Bairro Nogueira', /funchal/i, /camacha/i);
+    expect(times(viaNogueira, 'weekday_school')).toEqual(['16:30']);
+    expect(viaNogueira.stops.at(-1)!.name).toBe('Camacha Shopping');
+    const fromCamacha = byVariant('503', 'De/Até Camacha', /camacha/i, /funchal/i);
+    expect(times(fromCamacha, 'weekday_school')).toEqual(['10:30']);
+    expect(fromCamacha.stops[0].name).toBe('CZ da Padaria');
+    const fromCamachaN = byVariant('503', 'De/Até Camacha, Via Bairro Nogueira', /camacha/i, /funchal/i);
+    expect(times(fromCamachaN, 'weekday_school')).toEqual(['17:15']);
+  });
+  it('503: "Via Ribeiro Serrão" and "Via Bairro Nogueira" trips have their own stop lists', () => {
+    const ribeiro = byVariant('503', 'Via Ribeiro Serrão', /funchal/i, /fonte/i);
+    expect(times(ribeiro, 'saturday')).toEqual(['12:30']);
+    expect(times(ribeiro, 'sunday')).toEqual(['18:30']);
+    const nogueira = byVariant('503', 'Via Bairro Nogueira', /funchal/i, /fonte/i);
+    expect(times(nogueira, 'weekday_school')).toEqual(['18:30']);
+    const back = byVariant('503', 'Via Ribeiro Serrão', /fonte/i, /funchal/i);
+    expect(times(back, 'weekday_school')).toEqual(['08:45']);
+    const main = byVariant('503', null, /funchal/i, /fonte/i);
+    for (const d of [ribeiro, nogueira]) {
+      expect(d.stops.length).toBeGreaterThan(main.stops.length - 5);
+      expect(d.stops.at(-1)!.name).toBe('Fonte Almocreves');
+      expect(d.stops.map((s) => s.code).join()).not.toBe(main.stops.map((s) => s.code).join());
+    }
+  });
+  it('503: every trip survived the split (counts per day unchanged)', () => {
+    const all = (days: 'weekday_school' | 'weekday_holiday' | 'saturday' | 'sunday') => line('503').directions.reduce((n, d) => n + (d.departures[days]?.length ?? 0), 0);
+    expect(all('weekday_school')).toBe(10);
+    expect(all('weekday_holiday')).toBe(10);
+    expect(all('saturday')).toBe(4);
+    expect(all('sunday')).toBe(3);
+  });
+  it('503: Funchal > Fonte Almocreves at 09:00 does not offer the 09:45 bus (it ends in Camacha), the next one is 12:30', () => {
+    const d = direct('Fonte Almocreves', 'Funchal', 8 * 60);
+    expect(d.length).toBeGreaterThan(0);
+    const from = direct('Funchal', 'Fonte Almocreves', 9 * 60);
+    expect(from.length).toBeGreaterThan(0);
+    expect(from[0].depart).toBeGreaterThanOrEqual(12 * 60 + 30);
+  });
+  it('503: Funchal > Camacha Shopping at 09:00 takes the 09:45 bus of 503', () => {
+    const d = direct('Funchal', 'Camacha Shopping', 9 * 60).filter((x) => x.legs.length === 1 && x.legs[0].trip.line.number === '503');
+    expect(d.length).toBeGreaterThan(0);
+    expect(d[0].depart).toBeGreaterThanOrEqual(9 * 60 + 45);
+    expect(d[0].depart).toBeLessThan(10 * 60);
+  });
+  it('604: "Via Ribeiro Serrão" trips have their own directions with their own stops', () => {
+    const out = byVariant('604', 'Via Ribeiro Serrão', /camacha/i, /santa cruz/i);
+    const back = byVariant('604', 'Via Ribeiro Serrão', /santa cruz/i, /camacha/i);
+    expect(times(out, 'weekday_school')).toEqual(['08:15', '12:15', '17:30']);
+    expect(times(out, 'weekday_holiday')).toEqual(['08:15', '13:00', '17:30']);
+    expect(times(back, 'weekday_school')).toEqual(['11:15', '18:50']);
+    expect(times(back, 'weekday_holiday')).toEqual(['11:15', '18:15']);
+    const main = byVariant('604', null, /camacha/i, /santa cruz/i);
+    expect(out.stops.length).toBeGreaterThan(main.stops.length);
+    expect(noted(main)).toHaveLength(0);
+    expect(noted(byVariant('604', null, /santa cruz/i, /camacha/i))).toHaveLength(0);
+  });
+  it('604: no trip was lost in the split', () => {
+    const all = (day: 'weekday_school' | 'weekday_holiday' | 'saturday' | 'sunday') => line('604').directions.reduce((n, d) => n + (d.departures[day]?.length ?? 0), 0);
+    expect(all('weekday_school')).toBe(12);
+    expect(all('weekday_holiday')).toBe(7);
+    expect(all('saturday')).toBe(2);
+    expect(all('sunday')).toBe(2);
+  });
+  it('the new directions have a road route and are estimated, and their stops lie on Madeira', () => {
+    for (const n of ['503', '604']) {
+      for (const d of line(n).directions) {
+        expect(d.stops.length, `${n} ${d.from} > ${d.to}`).toBeGreaterThanOrEqual(30);
+        expect(d.shapeId, `${n} ${d.from} > ${d.to} route`).not.toBeNull();
+        for (const s of d.stops) expect(s.lat! > 32.6 && s.lat! < 32.8 && s.lon! > -17.0 && s.lon! < -16.7, `${n} ${s.name}`).toBe(true);
+      }
+    }
+  });
+});

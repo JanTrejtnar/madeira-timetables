@@ -1,8 +1,11 @@
 // The pipeline from CLAUDE.md in one command: node scripts/verify.mjs [--skip-e2e]
+//   --skip-e2e  before a COMMIT: data build, tsc, vitest, vite build (a few minutes); the full run (E2E included) is for the PUSH.
+//   E2E suites run E2E_JOBS at a time (default 3; E2E_JOBS=1 = one after another), each one's output is printed when it ends.
 // E2E suites need the dev server: E2E_PORT (or PORT, default 5173) is used when it serves this app; when the port is free or taken by
 // another project's server, a Vite dev server of this project is started on a free port for the run. Stops at the first failing step.
 // Every step has its own time limit; the limits leave room for a loaded machine (e2e-ux alone takes ~105 s).
 import { spawn, spawnSync } from 'node:child_process';
+import { cpus } from 'node:os';
 import net from 'node:net';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -84,8 +87,55 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-for (const st of steps) {
-  if (st.name.startsWith('e2e ') && !process.env.E2E_PORT_RESOLVED) process.env.E2E_PORT_RESOLVED = process.env.E2E_PORT = String(await ensureServer());
+const jobs = Math.max(1, Number(process.env.E2E_JOBS ?? Math.min(3, Math.floor(cpus().length / 2))) || 1);
+
+/** One step in a child process with its own time limit; the output is collected so that parallel suites do not interleave. */
+const runAsync = (st) =>
+  new Promise((resolve) => {
+    const t0 = Date.now();
+    const child = spawn(st.cmd, st.args, { shell: process.platform === 'win32' });
+    let out = '';
+    child.stdout.on('data', (b) => (out += b));
+    child.stderr.on('data', (b) => (out += b));
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGKILL');
+    }, st.s * 1000);
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ st, out, code, timedOut, took: Math.round((Date.now() - t0) / 1000) });
+    });
+  });
+
+/** Runs the consecutive E2E steps `list` with at most `jobs` at once; stops (and fails) at the first failure after the running ones end. */
+async function runE2E(list) {
+  let next = 0;
+  let failed = null;
+  console.log(`\n=== ${list.length} E2E suites, ${jobs} at a time`);
+  const worker = async () => {
+    while (!failed && next < list.length) {
+      const r = await runAsync(list[next++]);
+      console.log(`\n=== ${r.st.name} (limit ${r.st.s} s)\n${r.out}`);
+      if (r.timedOut) failed ??= `FAILED: ${r.st.name} exceeded ${r.st.s} s (${r.took} s)`;
+      else if (r.code !== 0) failed ??= `FAILED: ${r.st.name} (exit ${r.code}, ${r.took} s)`;
+      else console.log(`ok: ${r.st.name} (${r.took} s)`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, list.length) }, worker));
+  if (failed) fail(failed);
+}
+
+for (let i = 0; i < steps.length; i++) {
+  const st = steps[i];
+  if (st.name.startsWith('e2e ')) {
+    process.env.E2E_PORT_RESOLVED ||= process.env.E2E_PORT = String(await ensureServer());
+    const group = [];
+    while (i < steps.length && steps[i].name.startsWith('e2e ')) group.push(steps[i++]);
+    i--;
+    await runE2E(group);
+    continue;
+  }
   if (st.onlyIfChanged && builtWith === routeFingerprint()) {
     console.log(`\n=== ${st.name}: skipped (the fetch step before it changed nothing)`);
     continue;

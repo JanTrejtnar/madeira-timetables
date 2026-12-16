@@ -87,7 +87,7 @@ Strana 2 tabulky SIGA linky 139 je spojovací tabulka: řádek nad každým slou
 
 ## Trasy podle poznámky u linek Porto Santa (991, 992, 993, 994)
 
-Spoje s poznámkou „Via Escola …“ (a), „Via Sitio Pé do Pico“ (e), „Termino Aeroporto“ (994 a) jedou jinou trasou než hlavní směr; PDF SIGA zastávky netiskne (jen odjezdy), zastávky jsou z plánovače SIGA (`siga-patterns.json`), kde mají tyto trasy vlastní vzory (`…EI` / `…EV`). `SPLIT_BY_NOTE` v `scripts/lib-enrich.mjs` (`splitDirectionsByNote`) z nich udělá samostatný směr s `variant` (text poznámky) a vlastními konci (993 a: Centro → **R da Ponta** a zpět z R da Ponta, ne Campo de Cima; 992 e: Porto dos Frades; 991 a: dvě smyčky Centro → Centro, spoje se rozdělí podle vytištěného času, který dump plánovače zná u každého vzoru). Čas vytištěný v PDF platí i tam, kde plánovač píše jiný (993 a: 07:30 × 07:40). Vzory, které si pravidlo vezme (`claimedRoutes`), se nepoužijí pro hlavní směr (992: hlavní směr je obrácený vzor `0V`). Po změně pravidla: `npm run build:data`, `npm run fetch:routes`, `npm run build:data`. Test `tests/porto-santo.test.ts`. Podobné rozdíly (poznámka = jiný vzor plánovače) mají kandidáti na Madeiře (503, 604, 525, 553, 555, 220, 258, 260–262), zatím nezpracováno.
+Spoje s poznámkou „Via Escola …“ (a), „Via Sitio Pé do Pico“ (e), „Termino Aeroporto“ (994 a) jedou jinou trasou než hlavní směr; PDF SIGA zastávky netiskne (jen odjezdy), zastávky jsou z plánovače SIGA (`siga-patterns.json`), kde mají tyto trasy vlastní vzory (`…EI` / `…EV`). `SPLIT_BY_NOTE` v `scripts/lib-enrich.mjs` (`splitDirectionsByNote`) z nich udělá samostatný směr s `variant` (text poznámky) a vlastními konci (993 a: Centro → **R da Ponta** a zpět z R da Ponta, ne Campo de Cima; 992 e: Porto dos Frades; 991 a: dvě smyčky Centro → Centro, spoje se rozdělí podle vytištěného času, který dump plánovače zná u každého vzoru). Čas vytištěný v PDF platí i tam, kde plánovač píše jiný (993 a: 07:30 × 07:40). Vzory, které si pravidlo vezme (`claimedRoutes`), se nepoužijí pro hlavní směr (992: hlavní směr je obrácený vzor `0V`). Po změně pravidla: `npm run build:data`, `npm run fetch:routes`, `npm run build:data`. Test `tests/porto-santo.test.ts`. Stejně je to zpracované na Madeiře u 503 („De/Até Camacha“ = BI/BV, s „Via Bairro Nogueira“ CI/CV, „Via Ribeiro Serrão“ AI/AV, „Via Bairro Nogueira“ DI) a 604 („Via Ribeiro Serrão“ AI/AV); test `tests/note-routes-madeira.test.ts`. Zbývají kandidáti 525, 553, 555, 552, 220, 258, 260–262, 221, 551 (každý zvlášť ověřit proti SIGA).
 
 ## Překlady a uložená místa
 
@@ -102,7 +102,7 @@ Pole `Picked.text` (formulář plánovače, Oblíbené, Nedávné v `localStorag
 
 ## Povinný verifikační proces před každým commitem/pushem
 
-Vývojář/asistent MUSÍ před každým commitem automaticky a bez vyzvání spustit a ověřit tuto kompletní pipeline (E2E sady potřebují běžící dev server `npx vite --port 5173`):
+Vývojář/asistent MUSÍ automaticky a bez vyzvání spustit a ověřit tuto pipeline. **Před commitem** stačí kroky 1, 2, 3 a 5 (`npm run verify -- --skip-e2e`, pár minut); **E2E sady (krok 4) se pouštějí jen před pushem** (`npm run verify`, jednou za sérii commitů, ne po každém). E2E sady potřebují dev server (`verify` si ho obstará sám):
 
 1. `npm run build:data` (přegenerování dat, kontrola chybějících zastávek a poznámek)
    - po každé změně poloh zastávek (override, `inheritSameSpot`, nové souřadnice) jsou uložené trasy zastaralé: spusť `npm run fetch:routes` (překreslí jen změněné směry) a pak znovu `npm run build:data`, jinak `shape-ends.test.ts` selže na odchylce konců tras (druhá, nahodilá příčina – timeout pod zátěží – je ošetřena v samotném testu)
@@ -112,9 +112,9 @@ Vývojář/asistent MUSÍ před každým commitem automaticky a bez vyzvání sp
 4. E2E kontrolní sady: `node scripts/e2e-line96.mjs`, `node scripts/e2e-line208.mjs`, `node scripts/e2e-trim-notes.mjs`, `node scripts/e2e-ux.mjs`, `node scripts/e2e-planner.mjs`, `node scripts/e2e-transfers.mjs`, `node scripts/e2e-fare.mjs`, `node scripts/e2e-map.mjs`, `node scripts/e2e-mobile.mjs`, `node scripts/e2e-robust.mjs`, `node scripts/e2e-offline-map.mjs`, `node scripts/e2e-gtfs-lines.mjs`, `node scripts/e2e-worker.mjs`
 5. `npm run build` (produkční vite build)
 
-Celý postup (včetně fetch:routes a časových limitů pro každý krok, `e2e-ux` trvá ~105 s, limit 240 s; druhý a třetí `build:data` se přeskočí, když `fetch:routes`/`fetch:via-routes` nic nezměnily) spustí `npm run verify` (`-- --skip-e2e` vynechá E2E). Dev server si `verify` obstará sám: použije `E2E_PORT`/`PORT` (výchozí 5173), pokud tam běží tato aplikace; jinak (port volný nebo obsazený cizím serverem) na dobu běhu spustí vlastní Vite na volném portu. E2E skripty používají stejné proměnné, takže jde i `E2E_PORT=5174 node scripts/e2e-ux.mjs`.
+Celý postup (včetně fetch:routes a časových limitů pro každý krok, `e2e-ux` trvá ~105 s, limit 240 s; druhý a třetí `build:data` se přeskočí, když `fetch:routes`/`fetch:via-routes` nic nezměnily) spustí `npm run verify` (`-- --skip-e2e` vynechá E2E; ostatní E2E sady běží souběžně po `E2E_JOBS` (výchozí 3, `E2E_JOBS=1` = za sebou), výstup každé sady se vypíše po jejím skončení). Dev server si `verify` obstará sám: použije `E2E_PORT`/`PORT` (výchozí 5173), pokud tam běží tato aplikace; jinak (port volný nebo obsazený cizím serverem) na dobu běhu spustí vlastní Vite na volném portu. E2E skripty používají stejné proměnné, takže jde i `E2E_PORT=5174 node scripts/e2e-ux.mjs`.
 
-**Pokud jakýkoliv krok selže, kód se nesmí pushnout na main, dokud není chyba opravena.**
+**Pokud jakýkoliv krok selže, kód se nesmí pushnout na main, dokud není chyba opravena.** Commit bez E2E je dovolený (jen lokální), push bez plného `npm run verify` na aktuálním stavu ne.
 
 ## Audit vyhledávače
 
