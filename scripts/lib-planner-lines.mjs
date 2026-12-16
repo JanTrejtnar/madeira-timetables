@@ -1,6 +1,6 @@
 // Lines that the SIGA journey planner knows but SIGA publishes no PDF timetable for (mostly school runs of Rodoeste): built from the planner dump
 // (data/sources/siga/siga-otp-dump.json). Every pattern is a direction of its own with the planner's full stop list, every trip carries the time
-// at every stop. The day comes from the trip id (`op2_222_A_1_0800_0829_0_UE`): UE = weekdays in school term, UNE = weekdays outside it, S, D.
+// at every stop. The day comes from the trip id (`op2_222_A_1_0800_0829_0_UE`): UE = weekdays in school term, UNE = weekdays outside it, S, D (`day` v záznamu linky, když id dne nemá: CAM 605).
 // Lines are listed in PLANNER_LINES; `npm run add:planner-lines` merges them into data/schedules.json (parse.mjs does the same after the PDF parsers).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -12,10 +12,13 @@ export const PLANNER_LINES = {
   231: { name: 'Campanário – Pedregal / Espigão / São Paulo', municipality: 'Ribeira Brava' },
   233: { name: 'Ribeira Brava – Pico – Tabúa (circuito)', municipality: 'Ribeira Brava' },
   249: { name: 'Ponta do Sol – Madalena do Mar', municipality: 'Ponta do Sol' },
+  243: { name: 'Ponta do Pargo – Escola Calheta (Prazeres)', municipality: 'Calheta' },
+  605: { name: 'Camacha – Santo da Serra (escola)', municipality: 'Santa Cruz', day: 'weekday_school' }, // CAM; id spoje bez dne, služba OTP „DU (PE)“ = všední dny ve škole
   247: { name: 'Ponta do Sol – Carvalhal / Salões / Lombo de São João', municipality: 'Ponta do Sol' },
   251: { name: 'Porto Moniz – Seixal', municipality: 'Porto Moniz' },
   252: { name: 'Porto Moniz – Achadas da Cruz', municipality: 'Porto Moniz' },
   264: { name: 'Calheta – Arco da Calheta / Lombos / Loreto', municipality: 'Calheta' },
+  265: { name: 'São Vicente – Terra Chã – Ginjas / Lameiros', municipality: 'São Vicente' },
   266: { name: 'São Vicente – Arco de São Jorge / Falca', municipality: 'São Vicente' },
   256: { name: 'Quinta Grande – Carmo', municipality: 'Câmara de Lobos' },
   257: { name: 'Carmo – Caldeira – Francelheira', municipality: 'Câmara de Lobos' },
@@ -53,7 +56,7 @@ export function plannerLines(root, numbers = Object.keys(PLANNER_LINES)) {
         };
         dirs.set(key, d);
         for (const t of p.trips) {
-          const day = DAY[t.gtfsId.match(/_(UE|UNE|S|D)$/)?.[1]];
+          const day = DAY[t.gtfsId.match(/_(UE|UNE|S|D)$/)?.[1]] ?? meta.day;
           if (!day || t.stoptimes.length !== p.stops.length) continue;
           const times = t.stoptimes.map((x) => hhmm(x.scheduledDeparture));
           const k = times.join(' ');

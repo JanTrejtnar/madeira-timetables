@@ -458,7 +458,7 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
               <Icon name="map" className="size-5" />
             </button>
           )}
-          {line.hasParsedSchedule && (
+          {line.hasParsedSchedule && pdfHref(line) && (
             <a href={pdfHref(line)} target="_blank" rel="noreferrer" aria-label={t('pdfShort')} title={t('pdfShort')} data-testid="open-pdf" className="inline-flex size-10 items-center justify-center rounded-full text-sky-700 transition-colors hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-400/10">
               <Icon name="file" className="size-5" />
             </a>

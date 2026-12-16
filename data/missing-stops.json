@@ -401,17 +401,6 @@
       ]
     },
     {
-      "name": "Ginjas",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 2,
-      "tripCount": 27,
-      "lines": [
-        "139",
-        "6"
-      ]
-    },
-    {
       "name": "Meia Légua",
       "code": null,
       "status": "name_match",
@@ -1311,26 +1300,6 @@
       ]
     },
     {
-      "name": "CAM do Boqueirão, 3A",
-      "code": "C202C",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "502"
-      ]
-    },
-    {
-      "name": "CAM do Boqueirão, 4A",
-      "code": "C202D",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "502"
-      ]
-    },
-    {
       "name": "CAM do Boqueirão, 5A",
       "code": "C202E",
       "status": "interpolated_road_point",
@@ -1361,16 +1330,6 @@
       ]
     },
     {
-      "name": "Capela-Fonte Almocreves",
-      "code": "C202G",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "502"
-      ]
-    },
-    {
       "name": "Covão",
       "code": null,
       "status": "settlement_center",
@@ -1388,16 +1347,6 @@
       "tripCount": 4,
       "lines": [
         "HF Areeiro"
-      ]
-    },
-    {
-      "name": "Fajã Ovelha (Igreja)",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "80"
       ]
     },
     {
@@ -1428,16 +1377,6 @@
       "tripCount": 4,
       "lines": [
         "785"
-      ]
-    },
-    {
-      "name": "LEV da Serra-ESTR Gaula",
-      "code": "C198",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "502"
       ]
     },
     {
@@ -1548,16 +1487,6 @@
       "tripCount": 4,
       "lines": [
         "785"
-      ]
-    },
-    {
-      "name": "Sítio do Boqueirão",
-      "code": "C202",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "502"
       ]
     },
     {
@@ -1681,16 +1610,6 @@
       ]
     },
     {
-      "name": "Antes LEV Serra-Gaula",
-      "code": "C253",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 2,
-      "lines": [
-        "502"
-      ]
-    },
-    {
       "name": "Arco Calheta ER 222",
       "code": null,
       "status": "name_match",
@@ -1761,16 +1680,6 @@
       ]
     },
     {
-      "name": "Depois LEV da Serra Faial",
-      "code": "C200",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 2,
-      "lines": [
-        "502"
-      ]
-    },
-    {
       "name": "Estreito Calheta ER 222",
       "code": null,
       "status": "name_match",
@@ -1828,26 +1737,6 @@
       "tripCount": 2,
       "lines": [
         "218"
-      ]
-    },
-    {
-      "name": "Fonte Almocreves",
-      "code": "C202H",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 2,
-      "lines": [
-        "502"
-      ]
-    },
-    {
-      "name": "Fonte Almocreves, T-110",
-      "code": "C202H",
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 2,
-      "lines": [
-        "502"
       ]
     },
     {
