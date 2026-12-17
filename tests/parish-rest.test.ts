@@ -23,7 +23,7 @@ describe.skipIf(!existsSync(file))('a whole parish: the centre first, the rest o
   it('Funchal > Arco de São Jorge: the Santana lines are listed (planner patterns reach the centre of the parish itself), no line is in both lists', () => {
     const r = runSearch(net, trips, funchal as never, parish('Arco de São Jorge') as never, 9 * 60, false)!;
     const main = new Set(r.plan.direct.flatMap(ids));
-    const santana = data.lines.filter((l) => ['56', '103', '138'].includes(l.number)).map((l) => l.id);
+    const santana = data.lines.filter((l) => ['801', '802', '803', '804', '850', '860', '875', '885'].includes(l.number)).map((l) => l.id);
     const rest = (r.rest?.itins ?? []).map((it) => it.legs[0].trip.line.number);
     expect(santana.some((id) => main.has(id)) || rest.length > 0).toBe(true);
     if (r.rest) {

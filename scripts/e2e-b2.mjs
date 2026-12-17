@@ -65,7 +65,7 @@ const paths = (page) => page.evaluate(() => [...document.querySelectorAll('.leaf
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   page.on('pageerror', (e) => errors.push(String(e)));
   const data = await (await fetch(`${base}data/schedules.json`)).json();
-  const l103 = data.lines.find((l) => l.number === '103');
+  const l103 = data.lines.find((l) => l.number === '850');
   await page.goto(`${base}#/line/${l103.id}/0`, { waitUntil: 'networkidle0' });
   await page.reload({ waitUntil: 'networkidle0' });
   await page.waitForSelector('.leaflet-container');

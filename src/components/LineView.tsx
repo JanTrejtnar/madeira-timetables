@@ -99,6 +99,9 @@ export function shortEnds(d: Direction, trip: { times: (string | null)[] } | und
   return start || end ? { start, end } : null;
 }
 
+/** more branches on a side than this are chosen from a list, not from buttons */
+const MAX_FILTER_CHIPS = 6;
+
 export function LineView({ line, initialDir, initialRide, initialWhen, initialEnds, shared, onBack }: { line: Line; initialDir?: number; initialRide?: { from: number; to: number }; initialWhen?: RideWhen; initialEnds?: RideEnds; shared: Shared; onBack: () => void }) {
   const { t, lang } = useT();
   const tn = (s: string) => translateNote(s, lang);
@@ -513,29 +516,56 @@ export function LineView({ line, initialDir, initialRide, initialWhen, initialEn
               </Chip>
             ))}
           </div>
-          {groups.sides[side].length > 1 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t(side === 0 ? 'allDestinations' : 'allOrigins')} data-testid="dir-filter">
-              <Chip active={allMode} onClick={() => setAllMode(true)}>
-                {t(side === 0 ? 'allDestinations' : 'allOrigins')}
-              </Chip>
-              {groups.sides[side].map((i) => {
+          {groups.sides[side].length > 1 &&
+            (() => {
+              const label = (i: number) => {
                 const d = line.directions[i];
                 const end = side === 0 ? d.to : d.from ?? d.stops[0]?.name ?? '';
-                return (
-                  <Chip
-                    key={i}
-                    active={!allMode && i === dirIndex}
-                    onClick={() => {
+                return t(side === 0 ? 'onlyDest' : 'onlyFrom').replace('{x}', `${d.variant ? `${variantLabel(d.variant, lang)} ` : ''}${end}`);
+              };
+              const all = t(side === 0 ? 'allDestinations' : 'allOrigins');
+              // a line with many branches (Santana 801: a dozen per side) would be a wall of buttons: a list instead
+              return groups.sides[side].length > MAX_FILTER_CHIPS ? (
+                <select
+                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-800"
+                  aria-label={all}
+                  data-testid="dir-filter"
+                  value={allMode ? 'all' : String(dirIndex)}
+                  onChange={(e) => {
+                    if (e.target.value === 'all') setAllMode(true);
+                    else {
                       setAllMode(false);
-                      setDirIndex(i);
-                    }}
-                  >
-                    {t(side === 0 ? 'onlyDest' : 'onlyFrom').replace('{x}', `${d.variant ? `${variantLabel(d.variant, lang)} ` : ''}${end}`)}
+                      setDirIndex(+e.target.value);
+                    }
+                  }}
+                >
+                  <option value="all">{all}</option>
+                  {groups.sides[side].map((i) => (
+                    <option key={i} value={i}>
+                      {label(i)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="flex flex-wrap gap-2" role="group" aria-label={all} data-testid="dir-filter">
+                  <Chip active={allMode} onClick={() => setAllMode(true)}>
+                    {all}
                   </Chip>
-                );
-              })}
-            </div>
-          )}
+                  {groups.sides[side].map((i) => (
+                    <Chip
+                      key={i}
+                      active={!allMode && i === dirIndex}
+                      onClick={() => {
+                        setAllMode(false);
+                        setDirIndex(i);
+                      }}
+                    >
+                      {label(i)}
+                    </Chip>
+                  ))}
+                </div>
+              );
+            })()}
         </div>
       ) : (
         line.directions.length > 1 &&

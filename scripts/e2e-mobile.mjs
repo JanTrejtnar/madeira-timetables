@@ -60,11 +60,11 @@ const hash = (page) => page.evaluate(() => location.hash);
   await page.goBack();
   await sleep(400);
   check('Back returns to the previous page', (await hash(page)) === '#/search' && (await page.$('[data-testid=line-catalog]')) !== null, await hash(page));
-  await page.goto(`${base}#/line/5004/1/3-10`, { waitUntil: 'networkidle0' });
+  await page.goto(`${base}#/line/9850/1/3-10`, { waitUntil: 'networkidle0' });
   await sleep(500);
   await page.reload({ waitUntil: 'networkidle0' });
   await sleep(500);
-  check('F5 on a line detail stays on it', (await hash(page)).startsWith('#/line/5004'));
+  check('F5 on a line detail stays on it', (await hash(page)).startsWith("#/line/9850"));
   check('no page errors (URLs)', errors.length === 0, errors.join(' | '));
   await page.close();
 }
@@ -155,7 +155,7 @@ const hash = (page) => page.evaluate(() => location.hash);
   await page.mouse.click(hit.x, hit.y);
   await sleep(500);
   const panel = await page.$eval('[data-testid=via-panel]', (e) => e.innerText).catch(() => '');
-  check('Ilha (a "Via" place) opens a panel with its name and lines', /Ilha/.test(panel) && /(56|103|138)/.test(panel), JSON.stringify(panel).slice(0, 160));
+  check('Ilha (a "Via" place) opens a panel with its name and lines', /Ilha/.test(panel) && /(801|850|875|885|56|103|138)/.test(panel), JSON.stringify(panel).slice(0, 160));
   check('no page errors (via place)', errors.length === 0, errors.join(' | '));
   await page.close();
   await ctx.clearPermissionOverrides();
@@ -165,10 +165,10 @@ const hash = (page) => page.evaluate(() => location.hash);
 {
   const ctx = browser.defaultBrowserContext();
   await ctx.overridePermissions(new URL(base).origin, ['geolocation']);
-  const { page, errors } = await open(`${base}#/line/5004/1/3-10`);
+  const { page, errors } = await open(`${base}#/line/9850/1/3-10`);
   await page.setGeolocation({ latitude: 32.65, longitude: -16.91, accuracy: 30 });
   // switch between routes and the network map as fast as a reader can (hashchange), while a fix arrives in between
-  for (const [i, h] of ['#/line/5004/0', '#/map', '#/line/5000/0', '#/line/4019/1', '#/map', '#/line/5004/1/3-10', '#/line/5011/1'].entries()) {
+  for (const [i, h] of ['#/line/9850/0', '#/map', '#/line/9801/0', '#/line/4019/1', '#/map', '#/line/9850/1/3-10', '#/line/9875/1'].entries()) {
     await page.evaluate((x) => { location.hash = x; }, h);
     await sleep(i % 2 ? 60 : 350);
     if (i === 2) await page.setGeolocation({ latitude: 32.7, longitude: -16.8, accuracy: 30 });
@@ -208,7 +208,7 @@ const hash = (page) => page.evaluate(() => location.hash);
 
 // ---- 4. stops outside the ridden stretch are faint, boarding / alighting stand out
 {
-  const { page } = await open(`${base}#/line/5004/1/3-10`);
+  const { page } = await open(`${base}#/line/9850/1/3-10`);
   await sleep(800);
   const st = await page.evaluate(() => {
     const dots = [...document.querySelectorAll('.leaflet-overlay-pane path')].filter((p) => p.getAttribute('fill') && p.getAttribute('fill') !== 'none');

@@ -40,6 +40,9 @@ describe('line-number-overrides.json on synthetic lines', () => {
   });
 });
 
+// the CAM Santana lines 56 / 103 / 138 (ids 5000 / 5004 / 5011) are split into one line per new number (scripts/lib-planner-lines.mjs SPLIT_LINES)
+const SPLIT_IDS = [5000, 5004, 5011];
+
 describe('the real overrides', () => {
   const data = read('schedules.json').lines as Line[];
   const applied = structuredClone(data);
@@ -52,15 +55,21 @@ describe('the real overrides', () => {
     for (const [q, id] of [['380', 2009], ['381', 2009], ['80', 2009], ['340', 2017], ['341', 2017], ['139', 2017]] as const) expect(searchLines(ix, q)[0]?.id, q).toBe(id);
   });
   it('every line without a number in SIGA\'s index has its new numbers (the 26 of the notice of 2026-03-09)', () => {
-    const missing = (read('lines.json') as { id: number; number: string; oldNumber: string }[]).filter((l) => !l.number && !overrides[String(l.id)]);
+    const missing = (read('lines.json') as { id: number; number: string; oldNumber: string }[]).filter((l) => !l.number && !overrides[String(l.id)] && !SPLIT_IDS.includes(l.id));
     expect(missing.map((l) => `${l.id} (${l.oldNumber})`)).toEqual([]);
   });
-  it('the numbers are found: CAM Santana 56 / 103 / 138 by the officially listed codes, 139 by 350-353, and a few of the others', () => {
+  it('the numbers are found: CAM Santana 801 - 885 (one line each, found by the old 56 / 103 / 138 too), 139 by 350-353, and a few of the others', () => {
     const ix = buildIndex(applied);
     const first = (q: string) => searchLines(ix, q)[0]?.id;
-    for (const q of ['801', '802', '803', '804']) expect(first(q), q).toBe(5000);
-    for (const q of ['850', '860']) expect(first(q), q).toBe(5004);
-    for (const q of ['875', '885']) expect(first(q), q).toBe(5011);
+    for (const q of ['801', '802', '803', '804', '850', '860', '875', '885']) expect(first(q), q).toBe(9000 + +q);
+    for (const [old, news] of [['56', ['801', '803', '804']], ['103', ['850', '860']], ['138', ['875', '885']]] as const) {
+      const ids = searchLines(ix, old).map((r) => r.id);
+      for (const n of news) expect(ids, `${old} -> ${n}`).toContain(9000 + +n);
+    }
+    // the old lines are gone, the new ones say "formerly 56"
+    for (const id of SPLIT_IDS) expect(applied.find((x) => x.id === id)).toBeUndefined();
+    expect(formerNumber(applied.find((x) => x.id === 9801)!)).toBe('56');
+    expect(formerNumber(applied.find((x) => x.id === 9802)!)).toBe('133');
     for (const q of ['350', '351', '352', '353', '340']) expect(first(q), q).toBe(2017);
     for (const [q, id] of [['320', 2003], ['244', 2002], ['202', 2001], ['300', 2004], ['290', 2010], ['372', 2012], ['390', 2018], ['324', 2019], ['750', 4000], ['826', 4003], ['827', 4019], ['504', 4006], ['328', 2007]] as const) expect(first(q), q).toBe(id);
   });
@@ -95,13 +104,20 @@ describe('the real overrides', () => {
 describe('trip numbers in the departure grid (CAM Santana)', () => {
   const data = read('schedules.json').lines as Line[];
   it('every trip of the Santana network carries the number printed in the "Car." column', () => {
-    for (const id of [5000, 5004, 5011]) {
+    for (const id of [9801, 9802, 9803, 9804, 9850, 9860, 9875, 9885]) {
       const l = data.find((x) => x.id === id)!;
-      for (const d of l.directions.filter((x) => !x.plannerNumber)) for (const t of d.trips) expect(t.number, `${id} ${d.from} ${t.times.find(Boolean)}`).toMatch(/^(801|802|850|860|875|885)$/);
+      expect(l.number, `${id}`).toBe(String(id - 9000));
+      expect(l.pdfUrl, `${id} keeps the SIGA PDF of its old line`).toMatch(/horarios_pdf/);
+      for (const d of l.directions) {
+        expect(d.number, `${id} ${d.from}`).toBe(l.number);
+        for (const t of d.trips) expect(t.number ?? l.number, `${id} ${d.from} ${t.times.find(Boolean)}`).toMatch(/^(80[1-4]|850|860|875|885)$/);
+      }
     }
-    // the planner trips take the number of the trip they replace (850 07:30 is a planner trip of line 103 now)
-    const l = data.find((x) => x.id === 5004)!;
+    // the planner trips take the number of the trip they replace (850 07:30 is a planner trip of line 850 now)
+    const l = data.find((x) => x.id === 9850)!;
     const p = l.directions.filter((x) => x.plannerNumber).flatMap((x) => x.trips).find((t) => t.times[0] === '07:30' && t.number === '850');
     expect(p).toBeTruthy();
+    // a printed direction that the planner does not replace goes to the number it is printed under (885 Arco > Funchal sits in the sheet of 56)
+    expect(data.find((x) => x.id === 9885)!.directions.some((d) => !d.plannerNumber && d.from === 'Arco de S. Jorge')).toBe(true);
   });
 });

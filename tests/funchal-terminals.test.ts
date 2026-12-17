@@ -118,7 +118,7 @@ describe.skipIf(!existsSync(file))('timetable rows repaired at parse time (real 
   });
   it('the most-used stops that had no coordinates now have a labelled position (Tabúa, Achada, P. Cruz (Túnel), Boqueirão, Meia Légua)', () => {
     const at = (line: string, name: string) => data.lines.filter((x) => x.number === line).flatMap((l) => l.directions.flatMap((d) => d.stops)).filter((s) => s.name === name);
-    for (const [line, name] of [['4', 'Tabúa'], ['6', 'Meia Légua'], ['56', 'P. Cruz (Túnel)'], ['525', 'Boqueirão'], ['525', 'Achada'], ['111', 'Achada'], ['208', 'Achada']]) {
+    for (const [line, name] of [['4', 'Tabúa'], ['6', 'Meia Légua'], ['850', 'P. Cruz (Túnel)'], ['525', 'Boqueirão'], ['525', 'Achada'], ['111', 'Achada'], ['208', 'Achada']]) {
       const found = at(line, name);
       expect(found.length, `${line} ${name}`).toBeGreaterThan(0);
       for (const s of found) {

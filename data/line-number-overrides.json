@@ -287,36 +287,6 @@
         }
       ],
       "source": "SIGA notice \"Nova numeração e denominação das carreiras\" (in force from 2026-03-09), https://siga.madeira.gov.pt/noticias/download/2181"
-    },
-    "5000": {
-      "newNumbers": [
-        "801",
-        "802",
-        "803",
-        "804"
-      ],
-      "oldNumbers": [
-        "56",
-        "133"
-      ],
-      "source": "SIGA notice \"Nova numeração e denominação das carreiras\" (in force from 2026-03-09), https://siga.madeira.gov.pt/noticias/download/2181",
-      "note": "Official numbers of old line 56 (801 Funchal - Santana, 803 Santana - Achada Cedro Gordo, 804 Santana - Arco S. Jorge / Lombo Galego) plus 802, the number of old line 133 Santana - Porto da Cruz, whose trips this transcription keeps in line 56. 850 and 860 are old line 103, 875 and 885 old line 138. NB: the transcription of the shared image-only PDF puts some trips on another old line than their \"Car.\" code says (850 Funchal 07:30 and 885 08:39 sit in line 56; 802 Funchal 13:45 in line 103)."
-    },
-    "5004": {
-      "newNumbers": [
-        "850",
-        "860"
-      ],
-      "source": "SIGA notice \"Nova numeração e denominação das carreiras\" (in force from 2026-03-09), https://siga.madeira.gov.pt/noticias/download/2181",
-      "note": "Old line 103: 850 Funchal - Arco S. Jorge, 860 back."
-    },
-    "5011": {
-      "newNumbers": [
-        "875",
-        "885"
-      ],
-      "source": "SIGA notice \"Nova numeração e denominação das carreiras\" (in force from 2026-03-09), https://siga.madeira.gov.pt/noticias/download/2181",
-      "note": "Old line 138: 875 Funchal - São Jorge, 885 back."
     }
   }
 }

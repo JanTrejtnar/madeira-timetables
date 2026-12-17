@@ -84,6 +84,21 @@
       ]
     },
     {
+      "name": "Faial",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 6,
+      "tripCount": 61,
+      "lines": [
+        "208",
+        "53",
+        "801",
+        "825",
+        "850",
+        "885"
+      ]
+    },
+    {
       "name": "Tabúa",
       "code": null,
       "status": "name_match",
@@ -96,20 +111,6 @@
         "146",
         "4",
         "8"
-      ]
-    },
-    {
-      "name": "Faial",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 5,
-      "tripCount": 61,
-      "lines": [
-        "103",
-        "208",
-        "53",
-        "56",
-        "825"
       ]
     },
     {
@@ -287,6 +288,18 @@
         "107",
         "115",
         "142"
+      ]
+    },
+    {
+      "name": "Funchal",
+      "code": null,
+      "status": "settlement_center",
+      "lineCount": 3,
+      "tripCount": 15,
+      "lines": [
+        "503",
+        "850",
+        "885"
       ]
     },
     {
@@ -661,8 +674,8 @@
       "lineCount": 2,
       "tripCount": 2,
       "lines": [
-        "103",
-        "56"
+        "850",
+        "885"
       ]
     },
     {
@@ -672,8 +685,8 @@
       "lineCount": 2,
       "tripCount": 2,
       "lines": [
-        "103",
-        "56"
+        "850",
+        "885"
       ]
     },
     {
@@ -683,8 +696,8 @@
       "lineCount": 2,
       "tripCount": 2,
       "lines": [
-        "103",
-        "56"
+        "850",
+        "885"
       ]
     },
     {
@@ -694,8 +707,8 @@
       "lineCount": 2,
       "tripCount": 2,
       "lines": [
-        "103",
-        "56"
+        "850",
+        "885"
       ]
     },
     {
@@ -716,8 +729,8 @@
       "lineCount": 2,
       "tripCount": 2,
       "lines": [
-        "103",
-        "56"
+        "850",
+        "885"
       ]
     },
     {
@@ -1088,16 +1101,6 @@
       "tripCount": 14,
       "lines": [
         "146"
-      ]
-    },
-    {
-      "name": "Funchal",
-      "code": null,
-      "status": "settlement_center",
-      "lineCount": 1,
-      "tripCount": 13,
-      "lines": [
-        "503"
       ]
     },
     {
@@ -1737,7 +1740,7 @@
       "lineCount": 1,
       "tripCount": 2,
       "lines": [
-        "56"
+        "801"
       ]
     },
     {

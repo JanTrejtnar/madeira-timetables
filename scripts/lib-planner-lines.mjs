@@ -208,6 +208,47 @@ export function mergePlannerInto(lines, root) {
   return n;
 }
 
+// Santana lines of the CAM renumbering: SIGA prints old lines 56 / 103 / 138 in three PDFs, but the traveller sees 801–804, 850 / 860, 875 / 885 (Google Maps,
+// the bus). `splitSantana` turns each old line into one line per new number (id 9000 + number, `Line.number` = the new number, `oldNumber` = "formerly"),
+// every one with the PDF link of the original; a printed direction that the planner does not replace goes to the number it is printed under (`leftover`).
+// Repeatable: when the old line is gone (schedules.json already split) nothing happens, and the split lines keep the family of the original (not `planner`).
+export const SPLIT_LINES = {
+  5000: { old: '56', numbers: { 801: 'Funchal – Santana', 802: 'Porto da Cruz – Achada do Cedro Gordo', 803: 'Santana (escola) – Faial / Achada do Cedro Gordo', 804: 'Santana – Arco de São Jorge / Ilha' }, oldOf: { 802: '133' }, leftover: { 'Arco de S. Jorge>Funchal': '885', 'Lº Galego>Santana': '801', 'Santana>Lº Galego': '801' } },
+  5004: { old: '103', numbers: { 850: 'Funchal – Santana – Arco de São Jorge', 860: 'Arco de São Jorge – Santana – Funchal' }, leftover: { 'Funchal>Arco de S. Jorge': '850' } },
+  5011: { old: '138', numbers: { 875: 'Funchal – Arco de São Jorge (Cabanas)', 885: 'Arco de São Jorge (Cabanas) – Funchal' }, leftover: {} },
+};
+
+/** splits the old Santana lines in `lines` in place (see SPLIT_LINES); returns the number of lines created */
+export function splitSantana(lines) {
+  // a printed direction goes to another old line's number when that is where it belongs (885 Arco > Funchal is printed in the sheet of 56)
+  const home = (d, spec) => d.plannerNumber ?? spec.leftover[`${d.from}>${d.to}`];
+  const pool = new Map(); // number -> directions
+  const specOf = new Map();
+  for (const [id, spec] of Object.entries(SPLIT_LINES)) for (const n of Object.keys(spec.numbers)) specOf.set(n, id);
+  for (const [id, spec] of Object.entries(SPLIT_LINES)) {
+    const src = lines.find((l) => String(l.id) === id);
+    if (!src) continue;
+    for (const d of src.directions) {
+      const n = home(d, spec);
+      if (!n) throw new Error(`splitSantana: direction ${d.from} > ${d.to} of line ${id} has no new number`);
+      // a printed direction that the planner does not replace keeps its printed stops (the planner pattern of the new number is another route)
+      (pool.get(n) ?? pool.set(n, []).get(n)).push({ ...d, number: n, ...(d.plannerNumber ? {} : { keepPrintedStops: true }) });
+    }
+  }
+  let made = 0;
+  for (const [id, spec] of Object.entries(SPLIT_LINES)) {
+    const at = lines.findIndex((l) => String(l.id) === id);
+    if (at < 0) continue;
+    const src = lines[at];
+    const created = Object.entries(spec.numbers).filter(([n]) => pool.get(n)?.length).map(([n, name]) => ({
+      ...src, id: 9000 + Number(n), number: n, newNumber: null, oldNumber: spec.oldOf?.[n] ?? spec.old, name, route: name, newNumbers: undefined, directions: pool.get(n),
+    }));
+    lines.splice(at, 1, ...created);
+    made += created.length;
+  }
+  return made;
+}
+
 const TELE = /telef/i;
 const PDF_DAY = { weekday: ['weekday_school', 'weekday_holiday'] };
 const dayKeys = (day) => PDF_DAY[day] ?? [day];

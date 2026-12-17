@@ -1,3 +1,4 @@
+import { RETIRED_LINE_IDS } from './lib/retiredLines';
 import { KofiSupport } from './components/KofiSupport';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pruneShapeCache, useDataset } from './data';
@@ -52,6 +53,8 @@ function parseHash(): { id: number; dir?: number; ride?: { from: number; to: num
   const dep = q.get('dep');
   const date = q.get('date');
   const when = dep && /^\d{1,2}:\d{2}$/.test(dep) && m[3] !== undefined ? { dep, ...(date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? { date } : {}) } : undefined;
+  const moved = RETIRED_LINE_IDS[+m[1]];
+  if (moved) return { id: moved };
   return { id: +m[1], dir: m[2] !== undefined ? +m[2] : undefined, ...(m[3] !== undefined && +m[3] < +m[4] ? { ride: { from: +m[3], to: +m[4] } } : {}), ...(when ? { when } : {}) };
 }
 

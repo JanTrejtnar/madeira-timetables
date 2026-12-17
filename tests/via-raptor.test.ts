@@ -34,7 +34,7 @@ describe.skipIf(!existsSync(file))('"Via" places on real data', () => {
 
   it('Ilha -> Funchal from 04:31: the first bus is the 138 that leaves Ilha at 05:43', () => {
     const r = planRaptor(net, trips, ilha, funchal, hhmm('04:31'));
-    expect(r.direct[0].legs[0].trip.line.number).toBe('138');
+    expect(r.direct[0].legs[0].trip.line.number).toBe('885');
     expect(r.direct[0].depart).toBe(hhmm('05:43'));
   });
 
@@ -47,7 +47,7 @@ describe.skipIf(!existsSync(file))('"Via" places on real data', () => {
   it('Funchal -> Ilha from 07:00 finds buses of 56 / 103 / 138', () => {
     const r = planRaptor(net, trips, funchal, ilha, hhmm('07:00'));
     expect(r.direct.length).toBeGreaterThan(0);
-    for (const it of r.direct) expect(['56', '103', '138']).toContain(it.legs[0].trip.line.number);
+    for (const it of r.direct) expect(['801', '802', '803', '804', '850', '860', '875', '885']).toContain(it.legs[0].trip.line.number);
   });
 
   it('the suggestions for "ilha" are words that start with it, not "Pavilhao" or "Maravilhas"', () => {

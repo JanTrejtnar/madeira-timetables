@@ -15,5 +15,7 @@ export function formerNumber(line: Pick<Line, 'number' | 'newNumber' | 'newNumbe
   if (!line.oldNumber || !/^\d+[a-z]?$/i.test(line.oldNumber)) return null;
   const now = lineNumbers(line);
   if (line.newNumbers?.length) return now.includes(line.oldNumber) ? null : line.oldNumber;
-  return line.newNumber && line.oldNumber !== String(Number(line.newNumber)) ? line.oldNumber : null;
+  // a line created under its new number (the Santana lines 801 - 885 of the CAM renumbering): `number` is the new one, `oldNumber` the line it grew out of
+  const cur = line.newNumber || line.number;
+  return cur && Number(cur) !== Number(line.oldNumber) && line.oldNumber !== cur ? line.oldNumber : null;
 }

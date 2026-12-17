@@ -31,12 +31,12 @@ describe.skipIf(!ds)('planner-only trips added to 221, 258, 260, 261, 262, 527',
   });
 });
 
-/** The rest of the lines the planner knows more about: 3, 6, 7, 56, 127, 154, 220, 263 get the trips the PDF lacks as directions of their own. */
-describe.skipIf(!ds)('planner-only trips added to 3, 6, 7, 56, 127, 154, 220, 263', () => {
+/** The rest of the lines the planner knows more about: 3, 6, 7, 127, 154, 220, 263 get the trips the PDF lacks as directions of their own. */
+describe.skipIf(!ds)('planner-only trips added to 3, 6, 7, 127, 154, 220, 263', () => {
   const planner = (n: string) => ds!.lines.find((l) => l.number === n)!.directions.filter((d) => d.plannerNumber);
   const all = (n: string) => planner(n).flatMap((d) => Object.entries(d.departures).flatMap(([day, v]) => v.map((x) => `${day} ${x.t}`)));
   it('adds directions with stops and a drawn route to every one of them', () => {
-    for (const n of ['3', '6', '7', '56', '127', '154', '220', '263']) {
+    for (const n of ['3', '6', '7', '127', '154', '220', '263']) {
       expect(planner(n).length, n).toBeGreaterThan(0);
       for (const d of planner(n)) { expect(d.stops.length, n).toBeGreaterThan(1); expect(d.shapeId, n).not.toBeNull(); }
     }

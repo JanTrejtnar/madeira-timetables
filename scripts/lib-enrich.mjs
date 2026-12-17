@@ -624,7 +624,7 @@ export function fillAutoStops(lines, root) {
     // "Via X" notes (Santana 56 / 103 / 138, Rodoeste 142 ...) name places only some trips drive through: those places are inserted per trip (lib-via), not all trips call at every stop of one planner pattern
     const viaCodes = new Set([...Object.entries(l.notes ?? {}).filter(([, t]) => viaNames(t)).map(([c]) => c)]);
     for (const [di, d] of l.directions.entries()) {
-      if (!d.trips?.length || d.stops.length < 2 || d.stopsFrom || d.enrichedFrom || d.stopOffsets || d.plannerNumber) continue;
+      if (!d.trips?.length || d.stops.length < 2 || d.stopsFrom || d.enrichedFrom || d.stopOffsets || d.plannerNumber || d.keepPrintedStops) continue;
       const note = (ok, why) => report.push({ line: l.number, dir: di, from: d.from, to: d.to, ok, why });
       if (l.family !== 'sam' && d.trips.some((t) => t.notes?.some((n) => viaCodes.has(n) || viaNames(n)))) { note(false, 'trips carry a "Via X" note'); continue; }
       if (d.stops.some((s) => s.lat === undefined)) { note(false, 'a printed stop has no position'); continue; }

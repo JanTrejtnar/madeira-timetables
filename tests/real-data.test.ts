@@ -24,7 +24,7 @@ describe.skipIf(!existsSync(file))('real data (run `npm run build:data` first)',
   const ctx = { now: { y: 2026, m: 10, d: 19, minutes: 8 * 60 }, school: true, municipalities: ['Funchal'] as const };
 
   it('has the expected scale', () => {
-    expect(data.lines.length).toBe(154); // 136 SIGA lines (Via Rápida is part of 701) + Pico do Areeiro + 17 planner-only lines (incl. CAM 560)
+    expect(data.lines.length).toBe(159); // 136 SIGA lines (Via Rápida is part of 701) + Pico do Areeiro + 17 planner-only lines (incl. CAM 560)
     expect(data.lines.filter((l) => l.hasParsedSchedule).length).toBeGreaterThan(70);
   });
   it('searches by number, destination and stop', () => {
@@ -326,7 +326,7 @@ describe.skipIf(!existsSync(file))('GTFS coordinates and municipality search (re
   });
   it('S. Roque do Faial (lines 56 / 103 / 138) is the village, not the Moinhos bus stop 1 km away', () => {
     const m = (a: [number, number], b: [number, number]) => Math.hypot((a[1] - b[1]) * 111320 * Math.cos((a[0] * Math.PI) / 180), (a[0] - b[0]) * 110540);
-    for (const n of ['56', '103', '138']) {
+    for (const n of ['801', '802', '803', '804', '850', '860', '875', '885']) {
       const st = data.lines.find((l) => l.number === n)!.directions.flatMap((d) => d.stops).find((s) => s.name === 'S. Roque do Faial' && s.lat !== undefined);
       if (!st) continue; // planner patterns list the official stops of the village instead
       expect(m([st.lat!, st.lon!], [32.770685, -16.856622]), n).toBeLessThan(30);
@@ -349,11 +349,11 @@ describe.skipIf(!existsSync(file))('GTFS coordinates and municipality search (re
     }
   });
   it('multi-place Via notes of the Santana network that the planner has not replaced (56) are split at commas and "e" and every place is resolved', () => {
-    const l56 = data.lines.find((l) => l.number === '56')!;
+    const l56 = data.lines.find((l) => l.number === '885')!;
     const names = l56.via!['Via Ilha, A. Marques, Silveira, Cº Chão e St. António'].map((p) => p.name);
     expect(names).toEqual(['Ilha', 'Achada do Marques', 'Silveira', 'Caminho Chão', 'Santo António']);
-    // the other trips of 56 / 103 / 138 are planner patterns with official stops (no "Via" places)
-    for (const n of ['56', '103', '138']) {
+    // the other trips of the Santana lines (801 - 885) are planner patterns with official stops (no "Via" places)
+    for (const n of ['801', '802', '803', '804', '850', '860', '875', '885']) {
       const l = data.lines.find((x) => x.number === n)!;
       expect(l.directions.filter((d) => d.plannerNumber).length, n).toBeGreaterThan(0);
     }
@@ -371,7 +371,7 @@ describe.skipIf(!existsSync(file))('GTFS coordinates and municipality search (re
     for (const x of p.direct) {
       const leg = x.legs[0];
       expect(net.nodes[leg.trip.nodes[leg.fromPos]].par).toBe('Ilha');
-      expect(['56', '103', '138']).toContain(leg.trip.line.number);
+      expect(['850', '860', '875', '885', '801', '802', '803', '804']).toContain(leg.trip.line.number);
     }
   });
   it('Funchal is the one city group: all its parishes, in addition to the parish groups of the countryside', () => {

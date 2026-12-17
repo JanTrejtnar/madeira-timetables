@@ -85,7 +85,7 @@ describe.skipIf(!existsSync(file))('operators of the catalogue (real data)', () 
     expect(numbers('hf')).toEqual(expect.arrayContaining(['001', '008', '131', '181']));
     expect(numbers('rodoeste')).toEqual(expect.arrayContaining(['3', '7', '154', '221', '250']));
     expect(numbers('sam')).toEqual(expect.arrayContaining(['20', '701', '725', '825']));
-    expect(numbers('cam')).toEqual(expect.arrayContaining(['551', '555', '56', '991']));
+    expect(numbers('cam')).toEqual(expect.arrayContaining(['551', '555', '801', '991']));
   });
 });
 

@@ -1,5 +1,5 @@
 // Builds data/schedules.json from data/lines.json + data/raw. Usage: node scripts/parse.mjs [--only <number|id>]
-import { plannerLines, mergePlannerInto } from './lib-planner-lines.mjs';
+import { plannerLines, mergePlannerInto, splitSantana } from './lib-planner-lines.mjs';
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -310,6 +310,7 @@ if (!ONLY) {
     report.push({ number: l.number, id: l.id, family: l.family, ok: l.hasParsedSchedule, warnings: l.warnings });
   }
   mergePlannerInto(result, ROOT);
+  splitSantana(result);
   for (const [id, poly] of gtfsShapesUsed) await writeFile(path.join(ROOT, 'data', 'shapes', `${id}.json`), JSON.stringify(poly));
   await writeFile(path.join(ROOT, 'data', 'schedules.json'), JSON.stringify({ generatedAt: new Date().toISOString(), source: 'https://siga.madeira.gov.pt/horarios', lines: result }));
   await writeFile(path.join(ROOT, 'data', 'parse-report.json'), JSON.stringify(report, null, 2));
