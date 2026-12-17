@@ -25,6 +25,7 @@ export const PASS_M = 120;
 export const END_M = 50; // the drawn line must end at the pin of the first / last stop (a pin 117 m off the pattern left the line starting in the air, 526 Achada)
 export const MISS_SHARE = 0;
 export const MAX_LONGER = 2.2;
+export const OWN_PASS_M = 200; // a stop of the pattern's own list may stand 150–160 m off its line (Aeroporto beside the expressway)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OFFICIAL = new Set(['exact', 'name_match', 'manual_osm_match', 'corridor_osm_match']);
 
@@ -73,13 +74,13 @@ const lengthM = (pl) => pl.slice(1).reduce((s, q, k) => s + metres(pl[k], q), 0)
  * Walks the stops along the polyline in order: each stop is matched to the first point of the line (from the previous match on) within
  * PASS_M of a segment. Returns the stops that could not be placed (`miss`) in that order.
  */
-export function passStops(pl, stops) {
+export function passStops(pl, stops, tol = PASS_M) {
   let from = 0;
   const miss = [];
   for (const s of stops) {
     let hit = -1;
     for (let k = from; k < pl.length - 1; k++) {
-      if (metresToSegment(s.p, pl[k], pl[k + 1]) <= PASS_M) { hit = k; break; }
+      if (metresToSegment(s.p, pl[k], pl[k + 1]) <= tol) { hit = k; break; }
     }
     if (hit < 0) miss.push(s); else from = hit;
   }
@@ -99,7 +100,7 @@ function foot(p, a, b) {
  * Cuts the pattern to the part between the first and the last stop of the direction (a SIGA pattern may start at another stop of the
  * same town, 800 m before our first one) and checks it. Returns { line } or { reason }.
  */
-export function fit(pl, d, pts) {
+export function fit(pl, d, pts, own = false) {
   const first = pts[0].p, last = pts.at(-1).p;
   // the segment nearest to the stop within the first (last) stretch of the pattern that passes it: the first one within END_M can be a stretch BEFORE the stop
   // (the pattern runs 60 m past the stop and back), which drew the line out beyond the end pin (526 Achada)
@@ -116,7 +117,12 @@ export function fit(pl, d, pts) {
   if (dist(last, z) > END_M) return { reason: 'end' };
   const line = [foot(first, pl[a], pl[a + 1]), ...pl.slice(a + 1, z + 1), foot(last, pl[z], pl[z + 1])];
   const chain = lengthM(pts.map((x) => x.p));
-  if (lengthM(line) > MAX_LONGER * Math.max(chain, 500)) return { reason: 'long' };
+  // `own`: the stops of the direction ARE the stops of a planner pattern (a PLANNER_INTO / planner-line direction), so the right pattern passes them all,
+  // a loop is its real route (no length guard) and a stop or two on the other platform side may lie off the line (OWN_MISS)
+  if (!own && lengthM(line) > MAX_LONGER * Math.max(chain, 500)) return { reason: 'long' };
+  if (own) {
+    return passStops(line, pts, OWN_PASS_M).length ? { reason: 'share' } : { line, miss: passStops(line, pts).length };
+  }
   const printed = new Set((d.printedIdx ?? []).map(Number));
   const must = pts.filter((x) => (printed.size ? printed.has(x.i) : OFFICIAL.has(x.prec)));
   if (passStops(line, must).length) return { reason: 'printed' };
@@ -165,8 +171,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const reasons = {};
   for (const l of data.lines) {
     if (only && l.number !== only) continue;
-    if (FAMILIES && !FAMILIES.has(l.family)) continue;
     for (const [i, d] of l.directions.entries()) {
+      // directions of planner patterns (any line family) take the geometry of their own pattern; the others follow the staged family list
+      const own = Boolean(d.plannerNumber) || l.family === 'planner';
+      if (FAMILIES && !own && !FAMILIES.has(l.family)) continue;
       // a SIGA PDF shape or a GTFS shape is the official one already
       if (d.shapeId != null && d.shapeSource !== 'osrm' && d.shapeSource !== 'siga-otp') continue;
       const pts = waypointsOf(d);
@@ -179,18 +187,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const why = [];
       for (const n of nums) {
         for (const p of await patternsOf(n)) {
-          const r = fit(p.pl, d, pts);
-          if (r.reason) why.push(r.reason); else accepted.push({ ...p, n, pl: r.line, len: lengthM(r.line) });
+          const r = fit(p.pl, d, pts, own);
+          if (r.reason) why.push(r.reason); else accepted.push({ ...p, n, pl: r.line, len: lengthM(r.line), miss: r.miss ?? 0 });
         }
       }
       if (!accepted.length) {
         none++;
+        if (own) console.log(`${l.number}#${i} ${d.from} -> ${d.to}: no pattern fits (${[...new Set(why)].join(', ') || 'no pattern'}), stays on OSRM`);
         reasons[why.sort()[0] ?? 'no pattern'] = (reasons[why.sort()[0] ?? 'no pattern'] ?? 0) + 1;
         // an entry of an earlier run that no longer fits goes back to OSRM (fetch:routes routes it again: the signature is cleared)
         if (old?.source === 'siga-otp') { delete store.routes[key]; console.log(`${l.number}#${i} ${d.from} -> ${d.to}: no pattern fits any more, back to OSRM`); }
         continue;
       }
-      accepted.sort((a, b) => a.len - b.len);
+      accepted.sort((a, b) => a.miss - b.miss || a.len - b.len);
       const best = accepted[0];
       const shapeFile = path.join(ROOT, 'data', 'shapes', `${routeShapeId(l.id, i)}.json`);
       const line = simplify(best.pl, 2);
