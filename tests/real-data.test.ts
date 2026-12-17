@@ -24,7 +24,7 @@ describe.skipIf(!existsSync(file))('real data (run `npm run build:data` first)',
   const ctx = { now: { y: 2026, m: 10, d: 19, minutes: 8 * 60 }, school: true, municipalities: ['Funchal'] as const };
 
   it('has the expected scale', () => {
-    expect(data.lines.length).toBe(155); // 137 SIGA lines + Pico do Areeiro + 17 planner-only lines (incl. CAM 560)
+    expect(data.lines.length).toBe(154); // 136 SIGA lines (Via Rápida is part of 701) + Pico do Areeiro + 17 planner-only lines (incl. CAM 560)
     expect(data.lines.filter((l) => l.hasParsedSchedule).length).toBeGreaterThan(70);
   });
   it('searches by number, destination and stop', () => {
@@ -112,7 +112,7 @@ describe.skipIf(!existsSync(file))('SAM (east of the island) lines', () => {
   const data: Dataset = JSON.parse(readFileSync(file, 'utf8'));
   const sam = data.lines.filter((l) => l.family === 'sam');
   it('parsed most of the SAM sheets, each trip has a time per stop slot', () => {
-    expect(sam.length).toBe(21);
+    expect(sam.length).toBe(20); // Via Rápida is part of 701
     expect(sam.filter((l) => l.hasParsedSchedule).length).toBeGreaterThanOrEqual(14);
     for (const l of sam.filter((x) => x.hasParsedSchedule)) {
       for (const d of l.directions) {
@@ -338,7 +338,8 @@ describe.skipIf(!existsSync(file))('GTFS coordinates and municipality search (re
     const names = new Set(vias.map((x) => x.v.name));
     // lines from the GTFS feed have no "Via" notes (the places are stops with times)
     // (a direction whose stops come from the SIGA planner lists the places as real stops: no "Via" place is inserted there)
-    for (const n of ['Aeroporto', 'Bemposta', 'Garajau']) expect(names.has(n), n).toBe(true);
+    // (Aeroporto / Bemposta were places of the old line "Via Rápida"; its directions are now part of 701 with the planner's stops)
+    for (const n of ['Garajau']) expect(names.has(n), n).toBe(true);
     for (const { l, c, v } of vias) {
       const text = l.notes[c] ?? c; // free-text notes of hand-made transcriptions are their own key
       expect(text, `${l.number}:${c}`).toMatch(/(^|\.\s+)via\s/i);

@@ -1449,16 +1449,6 @@
       ]
     },
     {
-      "name": "Porto Novo",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 4,
-      "lines": [
-        "526"
-      ]
-    },
-    {
       "name": "Santa P.Moniz",
       "code": null,
       "status": "corridor_osm_match",

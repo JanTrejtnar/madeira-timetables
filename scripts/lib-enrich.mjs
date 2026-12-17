@@ -624,7 +624,7 @@ export function fillAutoStops(lines, root) {
     // "Via X" notes (Santana 56 / 103 / 138, Rodoeste 142 ...) name places only some trips drive through: those places are inserted per trip (lib-via), not all trips call at every stop of one planner pattern
     const viaCodes = new Set([...Object.entries(l.notes ?? {}).filter(([, t]) => viaNames(t)).map(([c]) => c)]);
     for (const [di, d] of l.directions.entries()) {
-      if (!d.trips?.length || d.stops.length < 2 || d.stopsFrom || d.enrichedFrom || d.stopOffsets) continue;
+      if (!d.trips?.length || d.stops.length < 2 || d.stopsFrom || d.enrichedFrom || d.stopOffsets || d.plannerNumber) continue;
       const note = (ok, why) => report.push({ line: l.number, dir: di, from: d.from, to: d.to, ok, why });
       if (l.family !== 'sam' && d.trips.some((t) => t.notes?.some((n) => viaCodes.has(n) || viaNames(n)))) { note(false, 'trips carry a "Via X" note'); continue; }
       if (d.stops.some((s) => s.lat === undefined)) { note(false, 'a printed stop has no position'); continue; }
@@ -837,4 +837,40 @@ export function addConnectionTrips(lines) {
     n++;
   }
   return n;
+}
+
+/**
+ * "Via Rápida" (SIGA list id 4021, express Machico <-> Funchal) is a part of line 701 since the renumbering: the planner runs its trips as patterns of route 701.
+ * The directions of the old PDF move into 701 (variant "Via Rápida", the printed times stay), the planner trips of those patterns that the PDF already prints
+ * (same orientation, day and time) are dropped, and the old line disappears. Run after splitDirectionsByNote (the 701 note rules must not take the express trips).
+ * Returns { moved, dropped }.
+ */
+export function mergeExpressInto701(lines) {
+  const from = lines.find((l) => l.id === 4021);
+  const into = lines.find((l) => l.id === 4001);
+  if (!from || !into) return { moved: 0, dropped: 0 };
+  const toFunchal = (d) => /machico/i.test(d.from);
+  const printed = { true: {}, false: {} };
+  for (const d of from.directions) {
+    for (const [day, list] of Object.entries(d.departures)) for (const x of list) ((printed[toFunchal(d)][day] ??= new Set()).add(x.t));
+  }
+  const covers = (out, day, t) => {
+    const days = day === 'weekday_school' || day === 'weekday_holiday' ? ['weekday', day] : [day];
+    return days.some((k) => printed[out][k]?.has(t));
+  };
+  let dropped = 0;
+  for (const d of into.directions) {
+    if (!d.plannerNumber || !d.trips) continue;
+    const out = toFunchal(d);
+    d.trips = d.trips.map((t) => ({ ...t, days: t.days.filter((day) => !covers(out, day, t.times[0])) })).filter((t) => t.days.length || (dropped++, false));
+    d.departures = {};
+    for (const t of d.trips) for (const day of t.days) (d.departures[day] ??= []).push({ t: t.times[0] });
+    for (const list of Object.values(d.departures)) list.sort((a, b) => a.t.localeCompare(b.t));
+  }
+  into.directions = into.directions.filter((d) => !d.plannerNumber || Object.keys(d.departures).length);
+  for (const d of into.directions) if (d.plannerNumber) Object.assign(d, toFunchal(d) ? { from: 'Machico', to: 'Funchal' } : { from: 'Funchal', to: 'Machico' }, { variant: 'Via Rápida (SIGA planner)' });
+  for (const d of from.directions) into.directions.push({ ...d, variant: 'Via Rápida' });
+  into.notes = { ...from.notes, ...into.notes };
+  lines.splice(lines.indexOf(from), 1);
+  return { moved: from.directions.length, dropped };
 }

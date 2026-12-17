@@ -18,7 +18,7 @@ import { attachRoutes } from './lib-routes.mjs';
 import { addTerminalStops, estimateTerminals } from './lib-terminals.mjs';
 import { applyExpressRules } from './lib-express.mjs';
 import { applyConnections } from './lib-connections.mjs';
-import { enrichStops, fillSparseStops, fillAutoStops, dropRoadMarkers, enrichedKm, addPlannerDepartures, pinPatternStops, splitDirectionsByNote, extendByNote, joinConnectionPieces, addConnectionTrips } from './lib-enrich.mjs';
+import { enrichStops, fillSparseStops, fillAutoStops, dropRoadMarkers, enrichedKm, addPlannerDepartures, pinPatternStops, splitDirectionsByNote, mergeExpressInto701, extendByNote, joinConnectionPieces, addConnectionTrips } from './lib-enrich.mjs';
 import { applyOverrides, applyFunchalTerminals, terminalWalks } from './lib-overrides.mjs';
 import { applyGtfs, assignMunicipalities, gtfsAsLine } from './lib-gtfs.mjs';
 import { buildPois } from './lib-pois.mjs';
@@ -109,6 +109,7 @@ const terminalStops = addTerminalStops(data.lines, ROOT);
 const pinned = pinPatternStops(data.lines, ROOT);
 console.log('directions given the stops of a pinned planner route:', pinned);
 console.log('directions split by note onto another planner route:', splitDirectionsByNote(data.lines, ROOT));
+console.log('line "Via Rápida" merged into 701:', JSON.stringify(mergeExpressInto701(data.lines)));
 // Rodoeste prints a change at Ribeira Brava as two columns (head to the hub, tail from it): one journey, joined into one trip so the planner can find it
 console.log('connection pieces joined at the hub (Rodoeste):', joinConnectionPieces(data.lines));
 console.log('connections printed on rodoeste.com.pt but missing in the SIGA table added:', addConnectionTrips(data.lines));

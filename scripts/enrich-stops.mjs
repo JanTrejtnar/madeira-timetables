@@ -4,7 +4,7 @@
 // Output: data/siga-patterns.json (committed); build:data matches the patterns to the terminal-only directions (lib-enrich.mjs).
 // Horários do Funchal (agency 1:HF) has a GTFS feed of its own (data/gtfs) and is left out.
 // Usage: node scripts/enrich-stops.mjs     (`npm run enrich:stops`, then `npm run build:data`)
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -44,41 +44,34 @@ const ROUTES = `query($ids: [String]) {
 const clean = (name) => String(name).replace(/\s*\(\d+\)\s*$/, '').replace(/\s+/g, ' ').trim();
 const median = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
 
-const all = (await gql('{ routes { gtfsId agency { name } } }')).routes.filter((r) => !SKIP_AGENCY.test(r.agency?.name ?? ''));
-console.log('SIGA planner:', all.length, 'routes of CAM / Rodoeste');
+// Builds the patterns from the committed dump (data/sources/siga/siga-otp-dump.json, refresh it with `npm run fetch:siga-dump`);
+// it never rewrites the dump (an earlier version re-fetched it without service ids and dropped the HF routes).
+const dump = JSON.parse(readFileSync(path.join(ROOT, 'data', 'sources', 'siga', 'siga-otp-dump.json'), 'utf8')).routes.filter((r) => !SKIP_AGENCY.test(r.agency?.name ?? ''));
+console.log('SIGA planner dump:', dump.length, 'routes of CAM / Rodoeste');
 const lines = {};
 /** code -> [name, lat, lon]; patterns list codes only */
 const stops = {};
 let patterns = 0;
-/** raw GraphQL answer of every route, kept in the repository in case the planner goes down */
-const dump = [];
-for (let i = 0; i < all.length; i += BATCH) {
-  const { routes } = await gql(ROUTES, { ids: all.slice(i, i + BATCH).map((r) => r.gtfsId) });
-  dump.push(...routes);
-  for (const r of routes) {
-    for (const p of r.patterns ?? []) {
-      if (p.stops.length < 2 || !p.trips?.length) continue;
-      // minutes from the first stop, per trip; the median over the trips is the running time (a trip skipping a stop is left out)
-      const rows = p.trips.map((t) => t.stoptimes).filter((st) => st.length === p.stops.length);
-      if (!rows.length) continue;
-      const offsets = p.stops.map((_, k) => Math.round(median(rows.map((st) => (st[k].scheduledDeparture - st[0].scheduledDeparture) / 60))));
-      (lines[r.shortName] ??= []).push({
-        route: r.longName,
-        headsign: p.headsign ?? null,
-        trips: p.trips.length,
-        stops: p.stops.map((s) => {
-          stops[s.code] ??= [clean(s.name), +s.lat.toFixed(6), +s.lon.toFixed(6)];
-          return s.code;
-        }),
-        offsets,
-      });
-      patterns++;
-    }
+for (const r of dump) {
+  for (const p of r.patterns ?? []) {
+    if (p.stops.length < 2 || !p.trips?.length) continue;
+    // minutes from the first stop, per trip; the median over the trips is the running time (a trip skipping a stop is left out)
+    const rows = p.trips.map((t) => t.stoptimes).filter((st) => st.length === p.stops.length);
+    if (!rows.length) continue;
+    const offsets = p.stops.map((_, k) => Math.round(median(rows.map((st) => (st[k].scheduledDeparture - st[0].scheduledDeparture) / 60))));
+    (lines[r.shortName] ??= []).push({
+      route: r.longName,
+      headsign: p.headsign ?? null,
+      trips: p.trips.length,
+      stops: p.stops.map((s) => {
+        stops[s.code] ??= [clean(s.name), +s.lat.toFixed(6), +s.lon.toFixed(6)];
+        return s.code;
+      }),
+      offsets,
+    });
+    patterns++;
   }
-  await sleep(500);
 }
-mkdirSync(path.join(ROOT, 'data', 'sources', 'siga'), { recursive: true });
-writeFileSync(path.join(ROOT, 'data', 'sources', 'siga', 'siga-otp-dump.json'), JSON.stringify({ source: API, fetched: new Date().toISOString(), routes: dump }) + '\n');
 for (const list of Object.values(lines)) list.sort((a, b) => b.trips - a.trips);
 writeFileSync(path.join(ROOT, 'data', 'siga-patterns.json'), JSON.stringify({ source: 'SIGA journey planner (OpenTripPlanner), ' + API, stops, lines }) + '\n');
 console.log('data/siga-patterns.json:', Object.keys(lines).length, 'lines,', patterns, 'patterns');

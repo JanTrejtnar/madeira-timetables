@@ -26,7 +26,11 @@ export const PLANNER_LINES = {
 };
 // Planner services that SIGA numbers as part of a published line (renumbering notice): no line of their own, the directions are appended to that line
 // (`Direction.number` = the planner number, `plannerNumber` marks them so that the merge is repeatable). 286 São Paulo – Espigão is in the cell of old line 127.
-export const PLANNER_INTO = { 286: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava' } };
+export const PLANNER_INTO = {
+  286: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava' },
+  // 701 Machico – Funchal: the planner runs the former "Via Rápida" express (Estação Machico ⇄ Penteada, 11–16 stops) as patterns of route 701; `codes` limits the merge to those patterns
+  701: { lineId: '4001', name: 'Machico', municipality: 'Machico', codes: /701(EI|EV|FI|FV|GV)(:|$)/ },
+};
 // CAM trips carry no day in the id; their OTP service does ("DU (PE)" school-term weekdays, "DU (PNE)" weekdays out of term)
 const SERVICE_DAY = { 'DU (PE)': 'weekday_school', 'DU (PNE)': 'weekday_holiday', Sabado: 'saturday', 'Dom. e Fer.': 'sunday' };
 const serviceDay = (id) => SERVICE_DAY[String(id ?? '').replace(/^1:op\d+_/, '').replace(/\s*\/.*$/, '').trim()];
@@ -47,6 +51,7 @@ export function plannerLines(root, numbers = Object.keys(PLANNER_LINES), table =
     for (const r of routes.filter((x) => x.shortName === number)) {
       for (const p of r.patterns ?? []) {
         if (!p.trips?.length || p.stops.length < 2) continue;
+        if (meta.codes && !meta.codes.test(p.code)) continue;
         const key = p.stops.map((s) => s.code).join(',');
         const [head, via] = String(p.headsign ?? '').split('|').map((x) => x.trim());
         const d = dirs.get(key) ?? {

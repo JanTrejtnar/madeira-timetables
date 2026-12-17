@@ -10,8 +10,8 @@ describe.skipIf(!ds)('701 Machico > Funchal follows the planner patterns of its 
   const l = ds!.lines.find((x) => x.number === '701')!;
   const times = (d: (typeof l.directions)[number]) => Object.fromEntries(Object.entries(d.departures).map(([k, v]) => [k, v.map((x) => x.t)]));
   it('has the all-stops main direction and two note directions', () => {
-    expect(l.directions).toHaveLength(3);
-    const [main, aero, cruz] = l.directions;
+    const [main, aero, cruz] = l.directions.filter((d) => !/rápida/i.test(d.variant ?? ''));
+    expect(l.directions.filter((d) => !/rápida/i.test(d.variant ?? ''))).toHaveLength(3);
     expect(main.stops.length).toBeGreaterThan(70);
     expect(times(main)).toEqual({ weekday: ['07:30', '09:30'], saturday: ['15:45', '18:45'] });
     expect(aero.variant).toMatch(/aeroporto/i);
@@ -20,6 +20,25 @@ describe.skipIf(!ds)('701 Machico > Funchal follows the planner patterns of its 
     expect(cruz.to).toBe('Santa Cruz');
     expect(times(cruz)).toEqual({ saturday: ['14:25'] });
     expect(cruz.stops.at(-1)!.name).toMatch(/25 Junho/);
+  });
+});
+
+/** "Via Rápida" (the express Machico <-> Funchal) is part of 701 since the renumbering: the PDF times stay, the planner adds the trips the PDF lacks. */
+describe.skipIf(!ds)('701 Via Rápida', () => {
+  const l = ds!.lines.find((x) => x.number === '701')!;
+  const dirs = l.directions.filter((d) => /rápida/i.test(d.variant ?? ''));
+  const all = (to: string) => dirs.filter((d) => d.to === to).flatMap((d) => Object.entries(d.departures).flatMap(([day, v]) => v.map((x) => `${day} ${x.t}`)));
+  it('is no line of its own any more', () => {
+    expect(ds!.lines.find((x) => x.number === 'Via Rápida')).toBeUndefined();
+  });
+  it('has both directions with the printed (PDF) times and the planner-only extras, without duplicates', () => {
+    const toF = all('Funchal');
+    const toM = all('Machico');
+    expect(toF).toContain('weekday 07:05');
+    expect(toM).toContain('weekday 07:00');
+    expect(toM).toContain('weekday_school 16:15'); // planner only
+    expect(toM.filter((x) => x === 'weekday_school 16:15')).toHaveLength(1);
+    expect(toF.filter((x) => x === 'weekday 07:05')).toHaveLength(1);
   });
 });
 
