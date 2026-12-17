@@ -137,7 +137,7 @@
     },
     {
       "name": "Faial",
-      "label": "Faial, village by Santana (lines 208, 53, 825) - not the Funchal quarter",
+      "label": "NAME MATCH, NOT AN OFFICIAL SIGA POSITION: Faial, village by Santana (lines 208, 53, 825), centre of the village - not the Funchal quarter. The planner knows only stops with longer names there (Centro Saúde do Faial, Faial-Supermercado ...).",
       "lines": [
         "208",
         "53",
@@ -145,7 +145,7 @@
       ],
       "lat": 32.7915,
       "lon": -16.8535,
-      "locationPrecision": "exact"
+      "locationPrecision": "name_match"
     },
     {
       "name": "Moinhos",

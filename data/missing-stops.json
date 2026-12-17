@@ -99,6 +99,20 @@
       ]
     },
     {
+      "name": "Faial",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 5,
+      "tripCount": 63,
+      "lines": [
+        "103",
+        "208",
+        "53",
+        "56",
+        "825"
+      ]
+    },
+    {
       "name": "Lugar Baixo",
       "code": null,
       "status": "name_match",
@@ -213,78 +227,6 @@
         "208",
         "704",
         "727"
-      ]
-    },
-    {
-      "name": "Faial",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 42,
-      "lines": [
-        "103",
-        "138",
-        "56"
-      ]
-    },
-    {
-      "name": "Arco de S. Jorge",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 36,
-      "lines": [
-        "103",
-        "138",
-        "56"
-      ]
-    },
-    {
-      "name": "Cabanas",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 36,
-      "lines": [
-        "103",
-        "138",
-        "56"
-      ]
-    },
-    {
-      "name": "Cruzinhas",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 36,
-      "lines": [
-        "103",
-        "138",
-        "56"
-      ]
-    },
-    {
-      "name": "P. Cruz (Túnel)",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 36,
-      "lines": [
-        "103",
-        "138",
-        "56"
-      ]
-    },
-    {
-      "name": "São Jorge",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 36,
-      "lines": [
-        "103",
-        "138",
-        "56"
       ]
     },
     {
@@ -713,6 +655,50 @@
       ]
     },
     {
+      "name": "Arco de S. Jorge",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 2,
+      "lines": [
+        "103",
+        "56"
+      ]
+    },
+    {
+      "name": "Cabanas",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 2,
+      "lines": [
+        "103",
+        "56"
+      ]
+    },
+    {
+      "name": "Cruzinhas",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 2,
+      "lines": [
+        "103",
+        "56"
+      ]
+    },
+    {
+      "name": "P. Cruz (Túnel)",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 2,
+      "lines": [
+        "103",
+        "56"
+      ]
+    },
+    {
       "name": "Paúl do Mar",
       "code": null,
       "status": "name_match",
@@ -721,6 +707,17 @@
       "lines": [
         "263",
         "80"
+      ]
+    },
+    {
+      "name": "São Jorge",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 2,
+      "tripCount": 2,
+      "lines": [
+        "103",
+        "56"
       ]
     },
     {
@@ -1254,16 +1251,6 @@
       ]
     },
     {
-      "name": "Lº Galego",
-      "code": null,
-      "status": "place_centroid",
-      "lineCount": 1,
-      "tripCount": 6,
-      "lines": [
-        "56"
-      ]
-    },
-    {
       "name": "Pastel",
       "code": null,
       "status": "place_centroid",
@@ -1741,6 +1728,16 @@
       "tripCount": 2,
       "lines": [
         "123"
+      ]
+    },
+    {
+      "name": "Lº Galego",
+      "code": null,
+      "status": "place_centroid",
+      "lineCount": 1,
+      "tripCount": 2,
+      "lines": [
+        "56"
       ]
     },
     {

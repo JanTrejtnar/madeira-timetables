@@ -75,8 +75,8 @@ describe.skipIf(!existsSync(file))('parish as a destination, short trips (real d
       const b = [...back.plan.direct, ...back.plan.transfers].slice(0, 5);
       expect(o.length).toBeGreaterThan(0);
       expect(b.length).toBeGreaterThan(0);
-      for (const it of o) expect(ends(it, false)).toBe('ilha');
-      for (const it of b) expect(ends(it, true)).toBe('ilha');
+      for (const it of o) expect(ends(it, false)).toMatch(/ilha/);
+      for (const it of b) expect(ends(it, true)).toMatch(/ilha/);
     }
   }, 60_000);
 

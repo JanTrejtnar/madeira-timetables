@@ -67,7 +67,7 @@ describe.skipIf(!existsSync(file))('SAM stops from the planner pattern (real dat
   it('the directions with a "Via X" note keep their printed stops (the places are inserted per trip): Santana 56 / 103 / 138 to Arco de São Jorge', () => {
     for (const n of ['56', '103', '138']) {
       const l = data.lines.find((x: any) => x.number === n);
-      for (const d of l.directions.filter((x: any) => /Arco/.test(x.from + x.to))) expect(d.stopsAuto, `${n} ${d.from}>${d.to}`).toBeUndefined();
+      for (const d of l.directions.filter((x: any) => !x.plannerNumber && /Arco/.test(x.from + x.to) && x.trips.some((t: any) => t.notes?.some((n: string) => /^via/i.test(n))))) expect(d.stopsAuto, `${n} ${d.from}>${d.to}`).toBeUndefined();
     }
   });
 });

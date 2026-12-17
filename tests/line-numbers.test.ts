@@ -99,8 +99,9 @@ describe('trip numbers in the departure grid (CAM Santana)', () => {
       const l = data.find((x) => x.id === id)!;
       for (const d of l.directions.filter((x) => !x.plannerNumber)) for (const t of d.trips) expect(t.number, `${id} ${d.from} ${t.times.find(Boolean)}`).toMatch(/^(801|802|850|860|875|885)$/);
     }
-    const l = data.find((x) => x.id === 5000)!;
-    expect(l.directions[0]!.trips.find((t) => t.times[0] === '07:30')!.number).toBe('850');
-    expect(l.directions[0]!.departures.weekday!.find((x) => x.t === '07:30')!.number).toBe('850');
+    // the planner trips take the number of the trip they replace (850 07:30 is a planner trip of line 103 now)
+    const l = data.find((x) => x.id === 5004)!;
+    const p = l.directions.filter((x) => x.plannerNumber).flatMap((x) => x.trips).find((t) => t.times[0] === '07:30' && t.number === '850');
+    expect(p).toBeTruthy();
   });
 });

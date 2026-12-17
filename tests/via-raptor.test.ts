@@ -7,7 +7,6 @@ import { compactTrip, planRaptor, prepare } from '../src/lib/raptorAdapter';
 import type { Dataset } from '../src/types';
 
 const file = 'public/data/schedules.json';
-const NOTE = 'Via Ilha, A. Marques e Silveira';
 const hhmm = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
 
 describe.skipIf(!existsSync(file))('"Via" places on real data', () => {
@@ -15,22 +14,14 @@ describe.skipIf(!existsSync(file))('"Via" places on real data', () => {
   const net = buildNetwork(ds.lines, ds.terminalWalks);
   // a Wednesday outside school holidays
   const trips = servicesFor(net, ds.lines, { y: 2026, m: 10, d: 28 }, true, ['Funchal']);
-  const ilha = net.viaNodes.get(`5011:${NOTE}#0`)!;
-  const bus = trips.find((t) => t.line.number === '138' && t.dirIndex === 1 && t.notes?.includes(NOTE) && t.times.includes(hhmm('05:20')))!;
-  const funchal = new Set(net.nodes.filter((n) => n.name === 'Funchal').map((n) => n.id));
+  const funchal = new Set(net.nodes.filter((n) => n.muni === 'Funchal').map((n) => n.id));
+  // Ilha is a parish of official planner stops now (56 / 103 / 138 are planner patterns): its stops are boarded like any others
+  const ilha = new Set(net.nodes.filter((n) => n.par === 'Ilha').map((n) => n.id));
 
-  it('the via place is a call of the trip with a time between its neighbours', () => {
-    const i = bus.nodes.indexOf(ilha);
-    expect(i).toBeGreaterThan(0);
-    expect(bus.times[i]).toBeGreaterThan(hhmm('05:35')); // São Jorge
-    expect(bus.times[i]).toBeLessThan(hhmm('06:17')); // Santana
-  });
-
-  it('buildRaptorIndex keeps it: boardable and alightable in the compact trip, and the stop is served in the index', () => {
-    const ct = compactTrip(bus);
-    expect(ct.nodes).toContain(ilha);
+  it('the stops of Ilha are in the RAPTOR index and boardable', () => {
+    expect(ilha.size).toBeGreaterThan(5);
     const { index } = prepare(net, trips);
-    expect(index.paStart[ilha + 1] - index.paStart[ilha]).toBeGreaterThan(0);
+    expect([...ilha].some((id) => index.paStart[id + 1] - index.paStart[id] > 0)).toBe(true);
   });
 
   it('every line with "Via" notes: each place a trip calls at survives compaction', () => {
@@ -41,30 +32,22 @@ describe.skipIf(!existsSync(file))('"Via" places on real data', () => {
     }
   });
 
-  it('Ilha -> Funchal in the morning: the 138 that passes Ilha at 05:48 (Santana 06:17) is found for 05:30', () => {
-    const r = planRaptor(net, trips, new Set([ilha]), funchal, hhmm('05:30'));
-    const hit = r.direct.find((it) => it.legs[0].trip.line.number === '138' && it.depart === hhmm('05:48'));
-    expect(hit?.finish).toBe(hhmm('07:40'));
-  });
-
-  it('...and not for 06:30, when that bus has already passed Ilha (the next direct bus is the 103 at 17:04)', () => {
-    const r = planRaptor(net, trips, new Set([ilha]), funchal, hhmm('06:30'));
-    expect(r.direct.some((it) => it.legs[0].trip === bus)).toBe(false);
-    expect(r.direct.find((it) => it.legs[0].trip.line.number === '103' && it.depart === hhmm('17:04'))).toBeTruthy();
-  });
-
-  it('Ilha -> Funchal from 04:31: the first bus is the 138 that calls at Ilha at 05:48', () => {
-    const r = planRaptor(net, trips, new Set([ilha]), funchal, hhmm('04:31'));
+  it('Ilha -> Funchal from 04:31: the first bus is the 138 that leaves Ilha at 05:43', () => {
+    const r = planRaptor(net, trips, ilha, funchal, hhmm('04:31'));
     expect(r.direct[0].legs[0].trip.line.number).toBe('138');
-    expect(r.direct[0].depart).toBe(hhmm('05:48'));
+    expect(r.direct[0].depart).toBe(hhmm('05:43'));
   });
 
-  it('Funchal -> Ilha from 07:00: the 07:30 whose "Via Ilha" branch follows its last printed time (Santana 09:00) is found', () => {
-    const r = planRaptor(net, trips, funchal, new Set([ilha]), hhmm('07:00'));
-    const hit = r.direct.find((it) => it.depart === hhmm('07:30'));
-    expect(hit?.legs[0].trip.notes).toContain('Via Ilha');
-    expect(hit!.finish).toBeGreaterThan(hhmm('09:00'));
-    expect(hit!.finish).toBeLessThan(hhmm('09:30'));
+  it('...and for 06:30 it is the next bus, never one that has already left', () => {
+    const r = planRaptor(net, trips, ilha, funchal, hhmm('06:30'));
+    expect(r.direct.length).toBeGreaterThan(0);
+    for (const it of r.direct) expect(it.depart).toBeGreaterThanOrEqual(hhmm('06:30'));
+  });
+
+  it('Funchal -> Ilha from 07:00 finds buses of 56 / 103 / 138', () => {
+    const r = planRaptor(net, trips, funchal, ilha, hhmm('07:00'));
+    expect(r.direct.length).toBeGreaterThan(0);
+    for (const it of r.direct) expect(['56', '103', '138']).toContain(it.legs[0].trip.line.number);
   });
 
   it('the suggestions for "ilha" are words that start with it, not "Pavilhao" or "Maravilhas"', () => {

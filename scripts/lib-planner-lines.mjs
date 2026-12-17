@@ -38,6 +38,15 @@ export const PLANNER_INTO = {
   261: { lineId: '2026', name: 'Estreito – Jardim da Serra', municipality: 'Câmara de Lobos', dedupe: true },
   262: { lineId: '2027', name: 'Estreito – Corrida', municipality: 'Câmara de Lobos', dedupe: true },
   527: { lineId: '4016', name: 'Moinhos – Remédios', municipality: 'Santa Cruz', dedupe: true, tol: 12 },
+  // Santana lines 56 / 103 / 138 (CAM): every printed trip has its own planner pattern (the "Via X" notes are different roads), so the planner trips REPLACE the printed ones
+  801: { lineId: '5000', name: 'Santana', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  802: { lineId: '5000', name: 'Santana', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  803: { lineId: '5000', name: 'Santana', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  804: { lineId: '5000', name: 'Santana', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  850: { lineId: '5004', name: 'Santana – Funchal', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  860: { lineId: '5004', name: 'Santana – Funchal', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  875: { lineId: '5011', name: 'Arco de São Jorge – Funchal', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
+  885: { lineId: '5011', name: 'Arco de São Jorge – Funchal', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
   263: { lineId: '2028', name: 'Escola da Calheta – Paúl do Mar', municipality: 'Calheta', dedupe: true, tol: 5 },
   220: { lineId: '2011', name: 'Ribeira Brava – Serra de Água', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
   253: { lineId: '2022', name: 'Funchal – Fontainhas', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
@@ -63,10 +72,6 @@ export const PLANNER_INTO = {
   277: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
   283: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
   287: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
-  801: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
-  802: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
-  803: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
-  804: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
 };
 // CAM trips carry no day in the id; their OTP service does ("DU (PE)" school-term weekdays, "DU (PNE)" weekdays out of term)
 const SERVICE_DAY = { 'DU (PE)': 'weekday_school', 'DU (PNE)': 'weekday_holiday', Sabado: 'saturday', 'Dom. e Fer.': 'sunday' };
@@ -166,6 +171,9 @@ export function mergePlannerInto(lines, root) {
   for (const [number, meta] of Object.entries(PLANNER_INTO)) {
     const target = lines.find((l) => String(l.id) === meta.lineId);
     if (!target) continue;
+    // earlier merge of this number: its notes / numbers survive a repeat (printed trips that it replaced are gone from the line)
+    const prev = new Map();
+    for (const l of lines) for (const d of l.directions) if (d.plannerNumber === number) for (const t of d.trips ?? []) for (const day of t.days) prev.set(`${day}|${t.times[0]}`, t);
     target.directions = target.directions.filter((d) => d.plannerNumber !== number);
     const [built] = plannerLines(root, [number], PLANNER_INTO);
     // trips the PDF already prints (same day, first-stop time within meta.tol minutes) are not added again
@@ -173,7 +181,9 @@ export function mergePlannerInto(lines, root) {
     const printed = {};
     if (meta.dedupe) for (const d of target.directions) for (const [day, list] of Object.entries(d.departures ?? {})) for (const x of list) (printed[day] ??= []).push(min(x.t));
     const covered = (day, t) => !meta.keep?.includes(t) && (day.startsWith('weekday_') ? [day, 'weekday'] : [day]).some((k) => printed[k]?.some((m) => { const x = Math.abs(m - min(t)) % 1440; return Math.min(x, 1440 - x) <= (meta.tol ?? 0); }));
+    const pool = meta.replace ? (meta.group ?? [meta.lineId]).flatMap((id) => lines.find((l) => String(l.id) === id)?.directions.filter((x) => !x.plannerNumber) ?? []) : [];
     for (const d of built?.directions ?? []) {
+      if (meta.replace) { replaceTrips(d, pool, meta.tol ?? 2, prev); if (!d.trips.length) continue; }
       if (meta.dedupe) {
         d.trips = d.trips.map((t) => ({ ...t, days: t.days.filter((day) => !covered(day, t.times[0])) })).filter((t) => t.days.length);
         d.departures = {};
@@ -186,5 +196,68 @@ export function mergePlannerInto(lines, root) {
       n++;
     }
   }
+  for (const meta of Object.values(PLANNER_INTO)) if (meta.replace) for (const id of meta.group ?? [meta.lineId]) {
+    const l = lines.find((x) => String(x.id) === id);
+    if (l) l.directions = l.directions.filter((d) => d.plannerNumber || Object.keys(d.departures ?? {}).length || d.trips?.length);
+  }
   return n;
+}
+
+const TELE = /telef/i;
+const PDF_DAY = { weekday: ['weekday_school', 'weekday_holiday'] };
+const dayKeys = (day) => PDF_DAY[day] ?? [day];
+const firstT = (t) => t.times.find(Boolean);
+const lastT = (t) => [...t.times].reverse().find(Boolean);
+/**
+ * A planner direction takes over the printed trips it runs: an outbound pattern (starts at the Teleférico terminal) matches a printed trip by its departure
+ * time, an inbound one (ends there) by its arrival time, on the same day (a printed "weekday" covers school days and holidays). The matched printed
+ * trip is removed from its direction (its notes and number go to the planner trip), the days the planner does not run stay printed.
+ */
+function replaceTrips(d, pool, tol, prev) {
+  const out = TELE.test(d.stops[0].name);
+  const inn = TELE.test(d.stops.at(-1).name);
+  const notes = [];
+  for (const t of d.trips) {
+    const keep = [];
+    let hit = null;
+    for (const day of t.days) {
+      const covered = pool.some((pd) => (pd.trips ?? []).some((pt) => {
+        if (out ? !/^Funchal/.test(pd.from) : inn ? !/^Funchal/.test(pd.to) : /^Funchal/.test(pd.from) || /^Funchal/.test(pd.to)) return false;
+        const left = pt.days.flatMap(dayKeys);
+        if (!left.includes(day) || pt.__done?.includes(day)) return false;
+        // the first printed time equals the pattern's first stop; an inbound trip may also start at another printed point, then the arrival in Funchal decides
+        const same = (x, y) => x && y && Math.abs(sk(x) - sk(y)) <= tol;
+        if (!same(firstT(pt), t.times[0]) && !(inn && same(lastT(pt), t.times.at(-1)))) return false;
+        hit ??= pt;
+        (pt.__done ??= []).push(day);
+        return true;
+      }));
+      if (!covered) keep.push(day);
+    }
+    const old = prev.get(`${t.days[0]}|${t.times[0]}`);
+    const src = hit ?? old;
+    if (src) { t.notes = src.notes ?? []; t.number = src.number; notes.push(...(src.notes ?? [])); }
+    t.__matched = !!hit || !!old;
+  }
+  // printed trips: drop the covered days
+  for (const pd of pool) {
+    pd.trips = (pd.trips ?? []).map((pt) => {
+      if (!pt.__done) return pt;
+      const rest = pt.days.flatMap(dayKeys).filter((x) => !pt.__done.includes(x));
+      delete pt.__done;
+      const days = [...new Set(rest)];
+      const merged = days.includes('weekday_school') && days.includes('weekday_holiday') ? ['weekday', ...days.filter((x) => !x.startsWith('weekday_'))] : days;
+      return { ...pt, days: merged };
+    }).filter((pt) => pt.days.length);
+    const keepDep = {};
+    for (const pt of pd.trips) for (const day of pt.days) (keepDep[day] ??= new Set()).add(firstT(pt));
+    for (const [day, list] of Object.entries(pd.departures ?? {})) {
+      pd.departures[day] = list.filter((x) => keepDep[day]?.has(x.t));
+      if (!pd.departures[day].length) delete pd.departures[day];
+    }
+  }
+  const text = [...new Set(notes)].filter((x) => /^(Via|Até)/.test(x));
+  if (text.length === 1) d.variant = text[0];
+  if (!d.trips.some((t) => t.__matched)) d.variant = d.variant ? `${d.variant} (SIGA planner)` : 'SIGA planner';
+  for (const t of d.trips) delete t.__matched;
 }
