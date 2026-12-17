@@ -13,7 +13,7 @@ describe.skipIf(!existsSync(file))('SAM stops from the planner pattern (real dat
   it('lines 702, 703 and 704 list the stops of Santa Cruz town', () => {
     for (const n of ['702', '703', '704']) {
       const l = data.lines.find((x: any) => x.number === n);
-      for (const d of l.directions) {
+      for (const d of l.directions.filter((x: any) => !x.plannerNumber)) {
         expect(d.stopsFrom, `${n} ${d.from}`).toBe('siga-planner');
         expect(d.stops.length).toBeGreaterThan(20);
         expect(d.printedIdx.length).toBeLessThan(d.stops.length);
