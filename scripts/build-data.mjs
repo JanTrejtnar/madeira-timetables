@@ -128,7 +128,7 @@ const sparse = fillSparseStops(data.lines, ROOT);
 console.log('sparse directions given the planner stops between their printed ones:', sparse.n, 'of', sparse.report.length);
 const auto = fillAutoStops(data.lines, ROOT);
 console.log('directions with a few printed stops given the full stop list of the planner pattern:', auto.n, 'of', auto.report.length);
-if (process.env.ENRICH_REPORT) for (const r of auto.report) console.log(`  ${r.ok ? 'OK  ' : 'MISS'} ${r.line} ${r.from} > ${r.to}: ${r.why}`);
+if (process.env.ENRICH_REPORT) for (const r of auto.report) console.log(`  ${r.ok ? 'OK  ' : 'MISS'} ${r.line}:${r.dir} ${r.from} > ${r.to}: ${r.why}`);
 if (process.env.ENRICH_REPORT) for (const r of sparse.report) console.log(`  ${r.ok ? 'OK  ' : 'MISS'} ${r.line} ${r.from} > ${r.to}: ${r.why}`);
 // intermediate stops of the terminal-only directions from the SIGA planner (data/siga-patterns.json, `npm run enrich:stops`)
 const enrichReport = [];

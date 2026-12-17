@@ -35,7 +35,7 @@ describe.skipIf(!existsSync(file))('503 and 604: trips with a route note have th
     expect(viaNogueira.stops.at(-1)!.name).toBe('Camacha Shopping');
     const fromCamacha = byVariant('503', 'De/Até Camacha', /camacha/i, /funchal/i);
     expect(times(fromCamacha, 'weekday_school')).toEqual(['10:30']);
-    expect(fromCamacha.stops[0].name).toBe('CZ da Padaria');
+    expect(fromCamacha.stops[0].name).toMatch(/CZ da Padaria|Camacha Shopping/); // the Dec 2026 planner pattern starts at Camacha Shopping
     const fromCamachaN = byVariant('503', 'De/Até Camacha, Via Bairro Nogueira', /camacha/i, /funchal/i);
     expect(times(fromCamachaN, 'weekday_school')).toEqual(['17:15']);
   });

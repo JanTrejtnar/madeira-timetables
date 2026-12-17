@@ -21,6 +21,7 @@ const KNOWN_FAST: Record<string, string> = {
   // the stops of the SIGA planner pattern between two printed timing points (SAM 675, 208): their times are the planner's running times scaled to the printed anchors, so a stretch the planner times short stays short
   '675|Rotunda do Santo da Serra|ESTR Santo Antonio da Serra': 'planner pattern: 4.8 km between two listed stops, timed 2 min',
   '208|ESTR dos Maroços termino|CAM da Maiata GALP': 'planner pattern: 2.7 km between two listed stops, timed 1 min',
+  '208|CAM da Maiata GALP|ESTR dos Maroços termino': 'planner pattern (Dec 2026 dump): 2.7 km between two listed stops, timed 1 min',
   '139|Antes Tunel da Encumeada|Saida Tunel Encumeada': 'planner pattern: the 3.1 km Encumeada tunnel between two listed stops, timed 2 min',
   '208|Tribunal Santa Cruz|Parque Desportivo Agua Pena': 'planner pattern: 3.1 km between two listed stops, timed 2 min',
   '785|Rochão|Porto da Cruz': 'Rochão (Porto da Cruz loop) is placed at the Rochão near Santa Cruz (exact) 10 km away; the one by Porto da Cruz is not identified yet',

@@ -600,7 +600,16 @@ export function fillSparseStops(lines, root) {
 const AUTO_MEAN_M = 700;
 /** timetable families whose printed stops are filled from the planner (`AUTO_FAMILIES=a,b` overrides it for experiments); directions whose trips carry a "Via X" note are left alone outside SAM */
 const AUTO_FAMILIES = new Set((process.env.AUTO_FAMILIES ?? 'sam,passage,rowtables,manual').split(','));
-const AUTO_PREFER = { '6:0': 'Funchal - Arco de São Jorge via Encumeada e Falca', '701:0': 'MachicoAV' };
+const AUTO_PREFER = {
+  '6:0': 'Funchal - Arco de São Jorge via Encumeada e Falca',
+  '701:0': 'MachicoAV',
+  // Dec 2026 dump: more trips per pattern (all service days) reshuffled the ties; these keep the pattern that runs the whole printed route (208 via the airport, 142 / 115 / 107 the long Estrada Regional pattern, not a school variant)
+  '208:0': 'FaialAV',
+  '142:0': 'Funchal - Ponta Pargo via Estrada Regional, Cabo Girão, Canhas, Arco Calheta e Vila da Calheta',
+  '115:0': 'Paul do Mar - Funchal via Madalena do Mar, Estrada Regional e Fte. Rocha',
+  '107:1': 'Fajã Ovelha - Funchal via Ribeira Funda, Escola Calheta, Canhas Via Rápida',
+  '505:0': 'Santa Cruz-MoinhosBI',
+};
 export function fillAutoStops(lines, root) {
   const file = path.join(root, 'data', 'siga-patterns.json');
   const report = [];

@@ -19,7 +19,7 @@ describe.skipIf(!existsSync(file))('Porto Santo (lines 991-995, CAM)', () => {
       expect(l, n).toBeDefined();
       for (const d of l.directions) {
         expect(Object.values(d.departures).some((v) => v?.length), `${n} ${d.from}`).toBe(true);
-        expect(d.stops.length, `${n} ${d.from} stops`).toBeGreaterThanOrEqual(3);
+        expect(d.stops.length, `${n} ${d.from} stops`).toBeGreaterThanOrEqual(n === '995' ? 2 : 3); // 995 Centro – Porto de Abrigo: the Dec 2026 planner pattern has just the two terminals
         for (const s of d.stops) {
           expect(s.lat! > 33.0 && s.lat! < 33.15 && s.lon! > -16.45 && s.lon! < -16.25, `${n} ${s.name}`).toBe(true);
         }

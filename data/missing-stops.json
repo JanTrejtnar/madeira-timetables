@@ -82,20 +82,6 @@
       ]
     },
     {
-      "name": "Vila Baleira",
-      "code": "99800",
-      "status": "name_match",
-      "lineCount": 5,
-      "tripCount": 220,
-      "lines": [
-        "991",
-        "992",
-        "993",
-        "994",
-        "995"
-      ]
-    },
-    {
       "name": "Lugar Baixo",
       "code": null,
       "status": "name_match",
@@ -121,6 +107,19 @@
         "260",
         "261",
         "262"
+      ]
+    },
+    {
+      "name": "Vila Baleira",
+      "code": "99800",
+      "status": "name_match",
+      "lineCount": 4,
+      "tripCount": 180,
+      "lines": [
+        "991",
+        "992",
+        "993",
+        "994"
       ]
     },
     {
