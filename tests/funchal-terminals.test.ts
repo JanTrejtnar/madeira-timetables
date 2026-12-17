@@ -82,9 +82,9 @@ describe.skipIf(!existsSync(file))('timetable rows repaired at parse time (real 
   const times = (num: string) => data.lines.find((l) => l.number === num)!.directions.flatMap((d) => (d.trips ?? []).flatMap((t) => t.times.filter(Boolean) as string[]));
 
   it('line 785 keeps the third printed trip and leaves out only its typo', () => {
-    const trips = data.lines.find((l) => l.number === '785')!.directions[0].trips!;
+    const trips = data.lines.find((l) => l.number === '785')!.directions.find((d) => !d.plannerNumber)!.trips!;
     expect(trips.map((t) => t.times.filter(Boolean).length)).toEqual([6, 5, 5]);
-    expect(times('785')).not.toContain('18:25');
+    expect(trips.flatMap((t) => t.times.filter(Boolean))).not.toContain('18:25');
   });
   it('line 526 has the Porto Novo / Fazenda / Santa Cruz table next to Achada - Salão', () => {
     const l = data.lines.find((x) => x.number === '526')!;

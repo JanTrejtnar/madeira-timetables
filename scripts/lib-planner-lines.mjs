@@ -48,6 +48,7 @@ export const PLANNER_INTO = {
   875: { lineId: '5011', name: 'Arco de São Jorge – Funchal', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
   885: { lineId: '5011', name: 'Arco de São Jorge – Funchal', municipality: 'Santana', replace: true, group: ['5000', '5004', '5011'], tol: 3 },
   263: { lineId: '2028', name: 'Escola da Calheta – Paúl do Mar', municipality: 'Calheta', dedupe: true, tol: 5 },
+  785: { lineId: '4017', name: 'Porto da Cruz', municipality: 'Porto da Cruz', dedupe: true, tol: 5 },
   220: { lineId: '2011', name: 'Ribeira Brava – Serra de Água', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
   253: { lineId: '2022', name: 'Funchal – Fontainhas', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
   254: { lineId: '2022', name: 'Funchal – Fontainhas', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
