@@ -24,7 +24,7 @@ describe.skipIf(!existsSync(file))('the drawn line reaches the end stops (run `n
     }
   });
   it('line 6 passes Falca (32.79681, -16.96904) in both directions', () => {
-    for (const d of data.lines.find((l) => l.number === '6')!.directions) expect(Math.min(...shape(d.shapeId!).map((p) => m(p, [32.79681, -16.96904])))).toBeLessThan(30);
+    for (const d of data.lines.find((l) => l.number === '6')!.directions.filter((x) => !x.plannerNumber)) expect(Math.min(...shape(d.shapeId!).map((p) => m(p, [32.79681, -16.96904])))).toBeLessThan(30);
   });
   it('every direction: first and last stop within 120 m of the line ends', () => {
     const bad: string[] = [];

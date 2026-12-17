@@ -10,7 +10,7 @@ describe.skipIf(!existsSync(file))('line 7 express departures (real data)', () =
   const data: Dataset = JSON.parse(readFileSync(file, 'utf8'));
   const l7 = data.lines.find((l) => l.id === 2006)!;
   it('the direction is marked express for E and keeps only Funchal + the Ribeira Brava town stops', () => {
-    for (const [di, dir] of l7.directions.entries()) {
+    for (const [di, dir] of [...l7.directions.entries()].filter(([, x]) => !x.plannerNumber)) {
       expect(dir.express?.notes, `dir ${di}`).toEqual(['E']);
       const n = dir.stops.length;
       const kept = dir.stops.filter((_, i) => !expressSkips(dir, ['E'], i, n)).length;

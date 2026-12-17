@@ -16,6 +16,7 @@ describe.skipIf(!existsSync(file))('São Vicente: a platform per direction of tr
       // planner-only lines (family 'planner', e.g. 266) keep the official SIGA position of their stops (10 m from the measured platform)
       if (l.family === 'planner') continue;
       for (const d of l.directions) {
+        if (d.plannerNumber) continue; // planner directions keep the official SIGA position
         const idx = d.stops.flatMap((s, i) => (/^São Vicente( \(Partida\))?$/.test(s.name) ? [i] : []));
         if (!idx.length) continue;
         const fromFunchal = l.number === '250' ? d.from === 'São Vicente' : /^Funchal/.test(d.from);

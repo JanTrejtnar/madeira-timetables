@@ -30,3 +30,28 @@ describe.skipIf(!ds)('planner-only trips added to 221, 258, 260, 261, 262, 527',
     for (const n of ['221', '258', '260', '261', '262', '527']) for (const d of extra(n)) { expect(d.stops.length, n).toBeGreaterThan(2); expect(d.shapeId, n).not.toBeNull(); }
   });
 });
+
+/** The rest of the lines the planner knows more about: 3, 6, 7, 56, 127, 154, 220, 263 get the trips the PDF lacks as directions of their own. */
+describe.skipIf(!ds)('planner-only trips added to 3, 6, 7, 56, 127, 154, 220, 263', () => {
+  const planner = (n: string) => ds!.lines.find((l) => l.number === n)!.directions.filter((d) => d.plannerNumber);
+  const all = (n: string) => planner(n).flatMap((d) => Object.entries(d.departures).flatMap(([day, v]) => v.map((x) => `${day} ${x.t}`)));
+  it('adds directions with stops and a drawn route to every one of them', () => {
+    for (const n of ['3', '6', '7', '56', '127', '154', '220', '263']) {
+      expect(planner(n).length, n).toBeGreaterThan(0);
+      for (const d of planner(n)) { expect(d.stops.length, n).toBeGreaterThan(1); expect(d.shapeId, n).not.toBeNull(); }
+    }
+  });
+  it('has the known extra trips', () => {
+    expect(all('263')).toContain('weekday_school 08:45');
+    expect(all('220')).toContain('sunday 05:35');
+    expect(all('7')).toContain('weekday_school 10:00');
+    expect(all('6')).toContain('weekday_school 13:00');
+    expect(all('3')).toContain('sunday 12:15');
+  });
+  it('does not repeat the midnight trip of line 3 that the PDF prints as 00:00', () => {
+    expect(all('3')).not.toContain('weekday_school 24:00');
+  });
+  it('line 6 keeps a position for Qª Grande in the PDF directions', () => {
+    for (const d of ds!.lines.find((l) => l.number === '6')!.directions.filter((x) => !x.plannerNumber)) for (const s of d.stops.filter((x) => x.name === 'Qª Grande')) expect(s.lat).toBeTypeOf('number');
+  });
+});

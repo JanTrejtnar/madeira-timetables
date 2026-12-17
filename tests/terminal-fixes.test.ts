@@ -11,7 +11,7 @@ describe.skipIf(!existsSync(file))('terminals (real data)', () => {
 
   it('line 3 has no Fajã das Galinhas anywhere and no FG note', () => {
     const l = line('3');
-    for (const d of l.directions) {
+    for (const d of l.directions.filter((x) => !x.plannerNumber)) { // the planner's own patterns (203) do end at CZ Faja das Galinhas
       expect(d.to + d.from).not.toMatch(/gal/i);
       expect(d.stops.some((s) => /gal/i.test(s.name))).toBe(false);
     }

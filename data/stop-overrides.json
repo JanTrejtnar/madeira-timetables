@@ -1371,6 +1371,13 @@
       "lat": 32.672204,
       "lon": -16.80321,
       "locationPrecision": "interpolated_road_point"
+    },
+    {
+      "name": "Qª Grande",
+      "label": "NAME MATCH, NOT CONFIRMED BY THE OPERATOR: Quinta Grande the village position found by name (OSM). Pinned for every line that prints it (4, 6, 8, 115, 142, 146 …) because the planner-only directions added to other lines created a second 'Qª Grande' elsewhere and the name no longer resolved on its own.",
+      "lat": 32.658817,
+      "lon": -17.012955,
+      "locationPrecision": "name_match"
     }
   ],
   "funchalTerminals": {

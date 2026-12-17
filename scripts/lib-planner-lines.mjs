@@ -38,6 +38,35 @@ export const PLANNER_INTO = {
   261: { lineId: '2026', name: 'Estreito – Jardim da Serra', municipality: 'Câmara de Lobos', dedupe: true },
   262: { lineId: '2027', name: 'Estreito – Corrida', municipality: 'Câmara de Lobos', dedupe: true },
   527: { lineId: '4016', name: 'Moinhos – Remédios', municipality: 'Santa Cruz', dedupe: true, tol: 12 },
+  263: { lineId: '2028', name: 'Escola da Calheta – Paúl do Mar', municipality: 'Calheta', dedupe: true, tol: 5 },
+  220: { lineId: '2011', name: 'Ribeira Brava – Serra de Água', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  253: { lineId: '2022', name: 'Funchal – Fontainhas', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
+  254: { lineId: '2022', name: 'Funchal – Fontainhas', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
+  255: { lineId: '2022', name: 'Funchal – Fontainhas', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
+  202: { lineId: '2001', name: 'Funchal – Castelejo', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
+  203: { lineId: '2001', name: 'Funchal – Castelejo', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
+  226: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  227: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  232: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  300: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  301: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  304: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  305: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  306: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  307: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  310: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  311: { lineId: '2004', name: 'Arco de São Jorge', municipality: 'São Vicente', dedupe: true, tol: 5 },
+  200: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  207: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  209: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  267: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  277: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  283: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  287: { lineId: '2006', name: 'Funchal – Ribeira Brava', municipality: 'Ribeira Brava', dedupe: true, tol: 5 },
+  801: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
+  802: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
+  803: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
+  804: { lineId: '5000', name: 'Santana', municipality: 'Santana', dedupe: true, tol: 5 },
 };
 // CAM trips carry no day in the id; their OTP service does ("DU (PE)" school-term weekdays, "DU (PNE)" weekdays out of term)
 const SERVICE_DAY = { 'DU (PE)': 'weekday_school', 'DU (PNE)': 'weekday_holiday', Sabado: 'saturday', 'Dom. e Fer.': 'sunday' };
@@ -143,7 +172,7 @@ export function mergePlannerInto(lines, root) {
     const min = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
     const printed = {};
     if (meta.dedupe) for (const d of target.directions) for (const [day, list] of Object.entries(d.departures ?? {})) for (const x of list) (printed[day] ??= []).push(min(x.t));
-    const covered = (day, t) => !meta.keep?.includes(t) && (day.startsWith('weekday_') ? [day, 'weekday'] : [day]).some((k) => printed[k]?.some((m) => Math.abs(m - min(t)) <= (meta.tol ?? 0)));
+    const covered = (day, t) => !meta.keep?.includes(t) && (day.startsWith('weekday_') ? [day, 'weekday'] : [day]).some((k) => printed[k]?.some((m) => { const x = Math.abs(m - min(t)) % 1440; return Math.min(x, 1440 - x) <= (meta.tol ?? 0); }));
     for (const d of built?.directions ?? []) {
       if (meta.dedupe) {
         d.trips = d.trips.map((t) => ({ ...t, days: t.days.filter((day) => !covered(day, t.times[0])) })).filter((t) => t.days.length);

@@ -20,6 +20,23 @@
       ]
     },
     {
+      "name": "Qª Grande",
+      "code": null,
+      "status": "name_match",
+      "lineCount": 8,
+      "tripCount": 74,
+      "lines": [
+        "115",
+        "123",
+        "139",
+        "142",
+        "146",
+        "4",
+        "6",
+        "8"
+      ]
+    },
+    {
       "name": "Cª Lobos",
       "code": null,
       "status": "name_match",
@@ -199,18 +216,6 @@
       ]
     },
     {
-      "name": "Santana",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 3,
-      "tripCount": 45,
-      "lines": [
-        "103",
-        "138",
-        "56"
-      ]
-    },
-    {
       "name": "Faial",
       "code": null,
       "status": "name_match",
@@ -345,7 +350,7 @@
     {
       "name": "Jardim Mar",
       "code": null,
-      "status": "inherited_split_stop",
+      "status": "name_match",
       "lineCount": 3,
       "tripCount": 14,
       "lines": [
@@ -1169,6 +1174,16 @@
       ]
     },
     {
+      "name": "Faja Areia",
+      "code": "86169",
+      "status": "corridor_osm_match",
+      "lineCount": 1,
+      "tripCount": 9,
+      "lines": [
+        "6"
+      ]
+    },
+    {
       "name": "Maiato",
       "code": null,
       "status": "interpolated_road_point",
@@ -1361,7 +1376,7 @@
     {
       "name": "Jardim do Mar",
       "code": null,
-      "status": "inherited_split_stop",
+      "status": "name_match",
       "lineCount": 1,
       "tripCount": 4,
       "lines": [
@@ -1976,16 +1991,6 @@
       "tripCount": 1,
       "lines": [
         "107"
-      ]
-    },
-    {
-      "name": "Qª Grande",
-      "code": null,
-      "status": "name_match",
-      "lineCount": 1,
-      "tripCount": 1,
-      "lines": [
-        "123"
       ]
     },
     {

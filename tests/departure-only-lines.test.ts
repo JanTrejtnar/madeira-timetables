@@ -12,6 +12,7 @@ describe.skipIf(!existsSync(file))('departure-only Rodoeste lines (real data)', 
   it.each([[3, 2001], [7, 2006], [27, 2008], [154, 2022]])('line %i (id %i): every direction with departures has stops and estimated times', (n, id) => {
     const l = data.lines.find((x) => x.id === id)!;
     for (const d of l.directions) {
+      if (d.plannerNumber) continue; // directions added from the SIGA planner carry their own stops and times
       const deps = Object.values(d.departures ?? {}).reduce((s, v) => s + v.length, 0);
       if (!deps) continue;
       expect(d.stops.length, `${n} ${d.from} > ${d.to}`).toBeGreaterThan(2);

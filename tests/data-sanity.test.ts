@@ -18,6 +18,8 @@ const MIN_HOP_KM = 0.5;
  * no longer occurs, so the list cannot go stale). Key: `line|from stop|to stop`.
  */
 const KNOWN_FAST: Record<string, string> = {
+  '263|Jardim do Mar Centro|Paul do Mar Tunel': 'planner pattern (263): 2.3 km through the Paúl do Mar tunnel, timed 1 min',
+  '263|Paul do Mar Tunel|CZ Ribeira Funda': 'planner pattern (263): 3.4 km, timed 2 min',
   // the stops of the SIGA planner pattern between two printed timing points (SAM 675, 208): their times are the planner's running times scaled to the printed anchors, so a stretch the planner times short stays short
   '675|Rotunda do Santo da Serra|ESTR Santo Antonio da Serra': 'planner pattern: 4.8 km between two listed stops, timed 2 min',
   '208|ESTR dos Maroços termino|CAM da Maiata GALP': 'planner pattern: 2.7 km between two listed stops, timed 1 min',
