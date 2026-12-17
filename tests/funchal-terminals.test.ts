@@ -50,7 +50,7 @@ describe.skipIf(!existsSync(file))('Funchal terminals (real data)', () => {
 describe.skipIf(!existsSync(file))('terminals of lines without a stop list (real data)', () => {
   const data: Dataset = JSON.parse(readFileSync(file, 'utf8'));
   // the planner may add intermediate stops (enrich:stops): the terminals are the first and the last
-  const stopNames = (num: string) => data.lines.find((l) => l.number === num)!.directions.map((d) => [d.stops[0].name, d.stops.at(-1)!.name]);
+  const stopNames = (num: string) => data.lines.find((l) => l.number === num)!.directions.filter((d) => !d.plannerNumber).map((d) => [d.stops[0].name, d.stops.at(-1)!.name]); // directions added from the SIGA planner have their own stops
 
   it('puts the places found by resolve:terminals on their lines', () => {
     expect(stopNames('221')).toEqual([['Ribeira Brava', 'Furna'], ['Furna', 'Ribeira Brava']]);
@@ -73,7 +73,7 @@ describe.skipIf(!existsSync(file))('terminals of lines without a stop list (real
   });
   it('estimates times and routes for them', () => {
     const l = data.lines.find((x) => x.number === '260')!;
-    expect(l.directions.every((d) => d.terminalsOnly && d.isEstimated && d.shapeId != null)).toBe(true);
+    expect(l.directions.filter((d) => !d.plannerNumber).every((d) => d.terminalsOnly && d.isEstimated && d.shapeId != null)).toBe(true);
   });
 });
 

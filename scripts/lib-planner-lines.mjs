@@ -30,6 +30,14 @@ export const PLANNER_INTO = {
   286: { lineId: '2015', name: 'São Paulo – Espigão', municipality: 'Ribeira Brava' },
   // 701 Machico – Funchal: the planner runs the former "Via Rápida" express (Estação Machico ⇄ Penteada, 11–16 stops) as patterns of route 701; `codes` limits the merge to those patterns
   701: { lineId: '4001', name: 'Machico', municipality: 'Machico', codes: /701(EI|EV|FI|FV|GV)(:|$)/ },
+  // Lines whose PDF prints only a few trips: the planner trips that the PDF does not print (same day, first-stop time within `tol` minutes of a printed one) are added as directions
+  // marked "SIGA planner"; what the PDF prints stays as it is (`dedupe`)
+  221: { lineId: '2005', name: 'Furna', municipality: 'Ribeira Brava', dedupe: true, tol: 10, keep: ['19:20', '19:40'] }, // planner times of the Furna trips are 5-10 min before the printed ones (another timing point); the Fonte Cruzada school trips are real extras
+  258: { lineId: '2023', name: 'Torre – Covão', municipality: 'Câmara de Lobos', dedupe: true, tol: 5 },
+  260: { lineId: '2025', name: 'Estreito – Castelejo', municipality: 'Câmara de Lobos', dedupe: true },
+  261: { lineId: '2026', name: 'Estreito – Jardim da Serra', municipality: 'Câmara de Lobos', dedupe: true },
+  262: { lineId: '2027', name: 'Estreito – Corrida', municipality: 'Câmara de Lobos', dedupe: true },
+  527: { lineId: '4016', name: 'Moinhos – Remédios', municipality: 'Santa Cruz', dedupe: true, tol: 12 },
 };
 // CAM trips carry no day in the id; their OTP service does ("DU (PE)" school-term weekdays, "DU (PNE)" weekdays out of term)
 const SERVICE_DAY = { 'DU (PE)': 'weekday_school', 'DU (PNE)': 'weekday_holiday', Sabado: 'saturday', 'Dom. e Fer.': 'sunday' };
@@ -131,8 +139,21 @@ export function mergePlannerInto(lines, root) {
     if (!target) continue;
     target.directions = target.directions.filter((d) => d.plannerNumber !== number);
     const [built] = plannerLines(root, [number], PLANNER_INTO);
+    // trips the PDF already prints (same day, first-stop time within meta.tol minutes) are not added again
+    const min = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+    const printed = {};
+    if (meta.dedupe) for (const d of target.directions) for (const [day, list] of Object.entries(d.departures ?? {})) for (const x of list) (printed[day] ??= []).push(min(x.t));
+    const covered = (day, t) => !meta.keep?.includes(t) && (day.startsWith('weekday_') ? [day, 'weekday'] : [day]).some((k) => printed[k]?.some((m) => Math.abs(m - min(t)) <= (meta.tol ?? 0)));
     for (const d of built?.directions ?? []) {
-      target.directions.push({ ...d, variant: d.variant === 'Ribeira Brava' ? null : d.variant, number, plannerNumber: number });
+      if (meta.dedupe) {
+        d.trips = d.trips.map((t) => ({ ...t, days: t.days.filter((day) => !covered(day, t.times[0])) })).filter((t) => t.days.length);
+        d.departures = {};
+        for (const t of d.trips) for (const day of t.days) (d.departures[day] ??= []).push({ t: t.times[0] });
+        for (const l of Object.values(d.departures)) l.sort((a, b) => min(a.t) - min(b.t));
+        if (!d.trips.length) continue;
+        d.variant = d.variant ? `${d.variant} (SIGA planner)` : 'SIGA planner';
+      }
+      target.directions.push({ ...d, variant: number === '286' && d.variant === 'Ribeira Brava' ? null : d.variant, number, plannerNumber: number });
       n++;
     }
   }
