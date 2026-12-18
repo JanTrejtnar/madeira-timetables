@@ -216,12 +216,15 @@ export const SPLIT_LINES = {
   5000: { old: '56', numbers: { 801: 'Funchal – Santana', 802: 'Porto da Cruz – Achada do Cedro Gordo', 803: 'Santana (escola) – Faial / Achada do Cedro Gordo', 804: 'Santana – Arco de São Jorge / Ilha' }, oldOf: { 802: '133' }, leftover: { 'Arco de S. Jorge>Funchal': '885', 'Lº Galego>Santana': '801', 'Santana>Lº Galego': '801' } },
   5004: { old: '103', numbers: { 850: 'Funchal – Santana – Arco de São Jorge', 860: 'Arco de São Jorge – Santana – Funchal' }, leftover: { 'Funchal>Arco de S. Jorge': '850' } },
   5011: { old: '138', numbers: { 875: 'Funchal – Arco de São Jorge (Cabanas)', 885: 'Arco de São Jorge (Cabanas) – Funchal' }, leftover: {} },
+  // 127 Boa Morte: the notice gives 226 / 227 / 232 / 286 for one cell of the old sheet and not which printed direction is which; by the place names
+  // (`rules`: first match wins, tested on "from>to|variant"): Lugar da Serra / São Paulo = 226, Boa Morte / São João = 227, Moreno = 232
+  2015: { old: '127', keepOld: true, numbers: { 226: 'Ribeira Brava – Lugar da Serra / São Paulo', 227: 'Ribeira Brava – Boa Morte / São João', 232: 'Ribeira Brava – Moreno', 286: 'Espigão – São Paulo' }, leftover: {}, rules: [[/Lugar da Serra|São Paulo/, '226'], [/^Moreno>|>Moreno/, '232'], [/Boa Morte|São João/, '227']] },
 };
 
 /** splits the old Santana lines in `lines` in place (see SPLIT_LINES); returns the number of lines created */
 export function splitSantana(lines) {
   // a printed direction goes to another old line's number when that is where it belongs (885 Arco > Funchal is printed in the sheet of 56)
-  const home = (d, spec) => d.plannerNumber ?? spec.leftover[`${d.from}>${d.to}`];
+  const home = (d, spec) => d.plannerNumber ?? spec.leftover[`${d.from}>${d.to}`] ?? spec.rules?.find(([re]) => re.test(`${d.from}>${d.to}|${d.variant ?? ''}`))?.[1];
   const pool = new Map(); // number -> directions
   const specOf = new Map();
   for (const [id, spec] of Object.entries(SPLIT_LINES)) for (const n of Object.keys(spec.numbers)) specOf.set(n, id);
@@ -241,7 +244,7 @@ export function splitSantana(lines) {
     if (at < 0) continue;
     const src = lines[at];
     const created = Object.entries(spec.numbers).filter(([n]) => pool.get(n)?.length).map(([n, name]) => ({
-      ...src, id: 9000 + Number(n), number: n, newNumber: null, oldNumber: spec.oldOf?.[n] ?? spec.old, name, route: name, newNumbers: undefined, directions: pool.get(n),
+      ...src, id: 9000 + Number(n), number: n, newNumber: null, oldNumber: spec.oldOf?.[n] ?? spec.old, name, route: name, newNumbers: undefined, splitFrom: spec.old, directions: pool.get(n),
     }));
     lines.splice(at, 1, ...created);
     made += created.length;

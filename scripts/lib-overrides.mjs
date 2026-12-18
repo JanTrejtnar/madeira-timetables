@@ -17,7 +17,7 @@ export function applyOverrides(lines, file) {
         // `before` / `after`: the position belongs to one direction of travel only - the stop stands after one of the names in
         // `before` or ahead of one of the names in `after` (a terminus has only one neighbour, so either may match)
         const sideOk = (x) => !x.before && !x.after ? true : (prev && x.before?.some((a) => keyOf(a) === prev)) || (next && x.after?.some((a) => keyOf(a) === next));
-        const o = list.find((x) => x.key === k && (!x.lines || x.lines.includes(l.number)) && (!x.adjacent || x.adjacent.some((a) => near.includes(keyOf(a)))) && sideOk(x));
+        const o = list.find((x) => x.key === k && (!x.lines || x.lines.includes(l.number) || (l.splitFrom && x.lines.includes(l.splitFrom))) && (!x.adjacent || x.adjacent.some((a) => near.includes(keyOf(a)))) && sideOk(x));
         if (!o) continue;
         for (const f of ['approx', 'isEstimatedLocation']) delete s[f];
         const precision = o.locationPrecision ?? 'exact';

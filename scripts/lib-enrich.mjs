@@ -37,7 +37,7 @@ const sameName = (x, y) => {
 const EXTRA_KEYS = { 27: ['270', '271', '272'] };
 /** Planner route numbers a line may be listed under: its own, the 2026 one, and the 200-series number of a one-digit Rodoeste line (3 <-> 203) and 154 -> 254. */
 const keysOf = (line) =>
-  [...new Set([...(line.number === '201' ? ['236'] : []), ...(EXTRA_KEYS[line.number] ?? []), line.number, line.newNumber, +line.number < 100 ? String(200 + +line.number) : null, /^2\d\d$/.test(line.number) ? String(+line.number - 200) : null].filter(Boolean))];
+  [...new Set([...(line.number === '201' ? ['236'] : []), ...(EXTRA_KEYS[line.number] ?? []), line.number, line.newNumber, ...(line.splitFrom ? [line.splitFrom] : []), +line.number < 100 ? String(200 + +line.number) : null, /^2\d\d$/.test(line.number) ? String(+line.number - 200) : null].filter(Boolean))];
 
 /** Share of the pattern's stops that lie within ON_ROUTE_M of the polyline. */
 function onRoute(poly, codes, table) {

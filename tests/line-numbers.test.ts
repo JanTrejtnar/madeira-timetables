@@ -41,7 +41,7 @@ describe('line-number-overrides.json on synthetic lines', () => {
 });
 
 // the CAM Santana lines 56 / 103 / 138 (ids 5000 / 5004 / 5011) are split into one line per new number (scripts/lib-planner-lines.mjs SPLIT_LINES)
-const SPLIT_IDS = [5000, 5004, 5011];
+const SPLIT_IDS = [5000, 5004, 5011, 2015];
 
 describe('the real overrides', () => {
   const data = read('schedules.json').lines as Line[];

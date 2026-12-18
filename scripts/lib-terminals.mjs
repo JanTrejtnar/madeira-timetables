@@ -9,7 +9,7 @@ import { stopDistances, speedFor } from './lib-estimate.mjs';
 /** The terminal entry of a printed name for a line: an entry, or a list of entries when namesakes (Vargem, Moinhos, Corrida ...) exist, each limited by `lines`. */
 export function findTerminal(terminals, line, name) {
   const v = terminals[keyOf(name.replace(/�/g, ''))];
-  return (Array.isArray(v) ? v : v ? [v] : []).find((t) => !t.lines || t.lines.includes(String(line.number))) ?? null;
+  return (Array.isArray(v) ? v : v ? [v] : []).find((t) => !t.lines || t.lines.includes(String(line.number)) || (line.splitFrom && t.lines.includes(String(line.splitFrom)))) ?? null;
 }
 const resolve = findTerminal;
 

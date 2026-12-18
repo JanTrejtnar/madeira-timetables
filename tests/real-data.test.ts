@@ -24,7 +24,7 @@ describe.skipIf(!existsSync(file))('real data (run `npm run build:data` first)',
   const ctx = { now: { y: 2026, m: 10, d: 19, minutes: 8 * 60 }, school: true, municipalities: ['Funchal'] as const };
 
   it('has the expected scale', () => {
-    expect(data.lines.length).toBe(159); // 136 SIGA lines (Via Rápida is part of 701) + Pico do Areeiro + 17 planner-only lines (incl. CAM 560)
+    expect(data.lines.length).toBe(162); // 136 SIGA lines (Via Rápida is part of 701) + Pico do Areeiro + 17 planner-only lines (incl. CAM 560)
     expect(data.lines.filter((l) => l.hasParsedSchedule).length).toBeGreaterThan(70);
   });
   it('searches by number, destination and stop', () => {
